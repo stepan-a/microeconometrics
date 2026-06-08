@@ -1,0 +1,448 @@
+% stephane [DOT] adjemian [AT] univ [DASH] lemans [DOT] fr
+\documentclass[11pt,a4paper,notitlepage]{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[T1]{fontenc}
+\usepackage[utf8x]{inputenc}
+\usepackage{palatino}
+\usepackage{scrtime}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{float}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\exercice}[1]{\textsc{\textbf{Exercice}} #1}
+\newcommand{\question}[1]{\textbf{(#1)}}
+\setlength{\parindent}{0cm}
+\setlength{\parskip}{0.4em}
+
+\begin{document}
+
+
+\title{\textsc{Économétrie des Variables Qualitatives}\\
+       \large Examen 2nd session L3 --- Corrigé détaillé}
+\author{\textsc{Université du Mans}}
+\date{Mardi 16 juin 2026}
+
+
+\maketitle
+
+\thispagestyle{empty}
+
+%======================================================================
+\section*{\exercice{I} \textmd{--- Estimation par maximum de vraisemblance d'une loi géométrique}}
+%======================================================================
+
+\question{1} Calcul de l'espérance et de la variance.
+
+On rappelle que pour $|x|<1$, $\sum_{k=0}^\infty x^k = (1-x)^{-1}$,
+d'où, en dérivant, $\sum_{k=1}^\infty k\,x^{k-1} = (1-x)^{-2}$ et
+$\sum_{k=2}^\infty k(k-1)\,x^{k-2} = 2(1-x)^{-3}$. En posant $q=1-p$,
+l'espérance vaut
+\[
+  \mathbb E[y] = \sum_{k=0}^{\infty} k\,(1-p)^k p
+              = p\,q \sum_{k=1}^{\infty} k\,q^{k-1}
+              = p\,q\,\frac{1}{(1-q)^2}
+              = \frac{q}{p} = \frac{1-p}{p}.
+\]
+Pour la variance, on calcule d'abord
+\[
+  \mathbb E[y(y-1)] = \sum_{k=0}^{\infty} k(k-1)\,q^k p
+                   = p\,q^2 \sum_{k=2}^{\infty} k(k-1)\,q^{k-2}
+                   = p\,q^2\,\frac{2}{(1-q)^3}
+                   = \frac{2q^2}{p^2},
+\]
+d'où $\mathbb E[y^2] = \dfrac{2q^2}{p^2} + \dfrac{q}{p}$ et donc
+\[
+  \mathbb V[y] = \mathbb E[y^2] - \mathbb E[y]^2
+              = \frac{2q^2}{p^2} + \frac{q}{p} - \frac{q^2}{p^2}
+              = \frac{q^2 + qp}{p^2}
+              = \frac{q}{p^2} = \frac{1-p}{p^2}.
+\]
+
+\textit{Comparaison~:} on a $\mathbb V[y] = \mathbb E[y]/p > \mathbb
+E[y]$ puisque $p\in\,]0,1[$. Contrairement à la loi de Poisson
+(équidispersée), la loi géométrique est \textit{sur-dispersée}~: sa
+variance excède toujours son espérance. C'est l'une des raisons pour
+lesquelles elle constitue une alternative à la Poisson lorsque les
+données de comptage présentent une variance supérieure à la moyenne.
+
+\question{2} Log-vraisemblance.
+
+Les observations étant i.i.d.,
+\[
+  L(p;y) = \prod_{i=1}^N (1-p)^{y_i}\,p,
+\]
+et donc
+\[
+  \log L(p;y) = \log(1-p)\sum_{i=1}^N y_i + N\log p.
+\]
+
+\question{3} Estimateur du maximum de vraisemblance.
+
+La condition du premier ordre s'écrit
+\[
+  \frac{\partial \log L}{\partial p}
+   = -\frac{1}{1-p}\sum_{i=1}^N y_i + \frac{N}{p} = 0
+   \;\Longleftrightarrow\;
+   N(1-p) = p\sum_{i=1}^N y_i,
+\]
+soit $N = p\,(N + \sum_i y_i)$ et donc
+\[
+  \hat p = \frac{N}{N + \sum_{i=1}^N y_i} = \frac{1}{1+\bar y}.
+\]
+La condition du second ordre,
+$\partial^2\log L/\partial p^2 = -\,(1-p)^{-2}\sum_i y_i - N p^{-2} < 0$,
+confirme qu'il s'agit bien d'un maximum.
+
+\question{4} Variance asymptotique par la méthode delta.
+
+L'estimateur $\hat p = g(\bar y)$ avec $g(m) = (1+m)^{-1}$ est une
+fonction lisse de la moyenne empirique. Le théorème central limite
+appliqué à $\bar y$ (moyenne de variables i.i.d. d'espérance
+$\mu = \mathbb E[y] = (1-p)/p$ et de variance
+$\mathbb V[y] = (1-p)/p^2$) donne
+\[
+  \sqrt N\,(\bar y - \mu) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;\tfrac{1-p}{p^2}\right).
+\]
+La méthode delta fournit alors
+\[
+  \sqrt N\,(\hat p - p) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;g'(\mu)^2\,\mathbb V[y]\right).
+\]
+On a $g'(m) = -(1+m)^{-2}$. Or $1+\mu = 1 + \frac{1-p}{p} =
+\frac{1}{p}$, donc $g'(\mu) = -p^2$ (on retrouve au passage
+$g(\mu)=p$). D'où
+\[
+  g'(\mu)^2\,\mathbb V[y] = p^4 \cdot \frac{1-p}{p^2} = p^2(1-p),
+\]
+et finalement
+\[
+  \sqrt N\,(\hat p - p) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;p^2(1-p)\right),
+  \qquad
+  \mathbb V[\hat p] \approx \frac{p^2(1-p)}{N}.
+\]
+On a donc $f(N) = \sqrt N$, et la loi limite est centrée de variance
+$p^2(1-p)$. Comme $\mathbb V[\hat p]\to 0$, $\hat p$ est convergent.
+
+\textit{Vérification par l'information de Fisher.} La log-vraisemblance
+d'une observation est $\ell(p) = y\log(1-p) + \log p$, de dérivée
+seconde $\ell''(p) = -y\,(1-p)^{-2} - p^{-2}$. En prenant l'espérance
+et en utilisant $\mathbb E[y] = (1-p)/p$,
+\[
+  \mathcal I_1(p) = -\mathbb E[\ell''(p)]
+   = \frac{1}{p(1-p)} + \frac{1}{p^2}
+   = \frac{1}{p^2(1-p)}.
+\]
+La variance asymptotique de l'EMV est $\mathcal I_1(p)^{-1}/N = p^2(1-p)/N$,
+ce qui confirme le résultat obtenu par la méthode delta (l'EMV est
+asymptotiquement efficace).
+
+\question{5} Régression géométrique.
+
+Le paramètre et l'espérance sont liés par $\mu_i = (1-p_i)/p_i$, soit,
+en inversant,
+\[
+  p_i = \frac{1}{1+\mu_i} = \frac{1}{1+\exp(X_i\beta)},
+  \qquad
+  1-p_i = \frac{\mu_i}{1+\mu_i} = \frac{\exp(X_i\beta)}{1+\exp(X_i\beta)}.
+\]
+La log-vraisemblance d'une observation devient
+\[
+  \ell_i(\beta) = y_i\log(1-p_i) + \log p_i
+   = y_i\,X_i\beta - (1+y_i)\log\!\bigl(1+e^{X_i\beta}\bigr),
+\]
+d'où
+\[
+  \log L(\beta) = \sum_{i=1}^N \Bigl[\,y_i\,X_i\beta - (1+y_i)\log\!\bigl(1+e^{X_i\beta}\bigr)\,\Bigr].
+\]
+Le score s'obtient en dérivant. Comme
+$\partial_\beta \log(1+e^{X_i\beta}) = \frac{e^{X_i\beta}}{1+e^{X_i\beta}}\,X_i'
+= (1-p_i)\,X_i'$,
+\[
+  \frac{\partial \log L}{\partial \beta}
+   = \sum_{i=1}^N \bigl[\,y_i - (1+y_i)(1-p_i)\,\bigr]X_i'.
+\]
+En remplaçant $1-p_i = \mu_i/(1+\mu_i)$, le crochet se simplifie~:
+\[
+  y_i - (1+y_i)\frac{\mu_i}{1+\mu_i}
+   = \frac{y_i(1+\mu_i) - (1+y_i)\mu_i}{1+\mu_i}
+   = \frac{y_i - \mu_i}{1+\mu_i},
+\]
+de sorte que
+\[
+  \frac{\partial \log L}{\partial \beta}
+   = \sum_{i=1}^N \frac{y_i - \mu_i}{1+\mu_i}\,X_i',
+   \qquad \mu_i = \exp(X_i\beta).
+\]
+On retrouve la structure « résidu $\times$ régresseur » du modèle de
+Poisson, ici pondérée par $1/(1+\mu_i)$~; à l'optimum, l'erreur de
+prévision $y_i-\mu_i$ est orthogonale aux régresseurs (au poids près).
+
+\textit{Pourquoi la forme exponentielle~?} L'espérance d'une loi
+géométrique est strictement positive ($\mu_i = (1-p_i)/p_i > 0$), et le
+paramètre doit vérifier $p_i\in\,]0,1[$. La forme $\mu_i =
+\exp(X_i\beta)$ garantit $\mu_i>0$ quel que soit $\beta\in\mathbb R^K$,
+donc automatiquement $p_i = 1/(1+\mu_i)\in\,]0,1[$. Une forme linéaire
+$\mu_i = X_i\beta$ pourrait produire une espérance négative (donc un
+$p_i$ hors de $]0,1[$), ce qui n'a pas de sens et rendrait la
+log-vraisemblance non définie sur une partie de l'espace des
+paramètres.
+
+%======================================================================
+\section*{\exercice{II} \textmd{--- Variables explicatives qualitatives et interactions}}
+%======================================================================
+
+\question{1} On note $N_0$ et $N_1$ le nombre d'individus tels que
+$D_i=0$ et $D_i=1$, avec $N_0 + N_1 = N$. Les conditions du premier
+ordre des MCO sont~:
+\[
+  \sum_{i=1}^N\left( y_i - \hat\alpha - \hat\delta D_i\right) = 0,
+  \qquad
+  \sum_{i=1}^N D_i\left( y_i - \hat\alpha - \hat\delta D_i\right) = 0.
+\]
+La seconde équation, en utilisant $D_i^2 = D_i$, donne
+\[
+  \sum_{i\,:\,D_i=1} y_i = (\hat\alpha + \hat\delta)\,N_1
+  \;\Longleftrightarrow\;
+  \hat\alpha + \hat\delta = \bar y_{D=1}.
+\]
+La première équation se réécrit
+$N\bar y = N\hat\alpha + \hat\delta N_1$, soit
+$\bar y = \hat\alpha + \hat\delta\,(N_1/N)$. En décomposant
+$\bar y = (N_0 \bar y_{D=0} + N_1 \bar y_{D=1})/N$ et en utilisant
+$\hat\alpha + \hat\delta = \bar y_{D=1}$, on obtient après
+simplification
+\[
+  \hat\alpha = \bar y_{D=0},\qquad \hat\delta = \bar y_{D=1} - \bar y_{D=0}.
+\]
+
+\textit{Interprétation~:} $\hat\delta$ est l'écart de salaire moyen
+entre syndiqués et non-syndiqués dans l'échantillon. Sous l'hypothèse
+d'exogénéité $\mathbb E[u_i\mid D_i] = 0$, c'est aussi l'écart de
+salaire \textit{moyen} dans la population~; mais sans contrôle d'autres
+caractéristiques (type de contrat, ancienneté, secteur), il ne peut
+être interprété comme un effet « causal » de l'appartenance syndicale.
+
+\question{2} La somme $C_{1,i} + C_{2,i} + C_{3,i} = 1$ pour tout $i$
+est exactement la colonne de constante. Les quatre régresseurs
+constante, $C_1$, $C_2$, $C_3$ sont parfaitement colinéaires~: la
+matrice $X'X$ n'est pas inversible et l'estimateur MCO n'est pas
+défini (\textit{trappe à variables muettes}).
+
+Deux solutions équivalentes~:
+\begin{itemize}
+\item \textbf{Catégorie de référence~:} on conserve la constante et
+  on retire une indicatrice (par exemple $C_3$), et l'on estime
+  $y_i = \alpha + \gamma_1 C_{1,i} + \gamma_2 C_{2,i} + u_i$. Alors
+  $\hat\alpha = \bar y_{C_3=1}$ est le salaire moyen de la catégorie
+  de référence et $\hat\gamma_j$ ($j=1,2$) est l'écart de salaire
+  moyen entre la catégorie $j$ et la catégorie $3$.
+\item \textbf{Sans constante~:} on garde les trois indicatrices mais
+  on supprime la constante~; les coefficients sont alors directement
+  les salaires moyens de chaque catégorie.
+\end{itemize}
+
+\question{3} Effets marginaux dans le modèle avec interaction.
+
+L'effet marginal de $X$ sur $y$ vaut
+\[
+  \frac{\partial \mathbb E[y\mid D,X]}{\partial X} = \gamma + \theta D.
+\]
+Pour un non-syndiqué ($D=0$), il vaut $\gamma$~; pour un syndiqué
+($D=1$), il vaut $\gamma + \theta$. Les deux effets coïncident si et
+seulement si $\theta = 0$ (on retrouve alors un modèle « à pentes
+communes »). La significativité de $\hat\theta$ teste l'égalité du
+rendement de l'ancienneté entre les deux groupes.
+
+\question{4} Interprétation de $\hat\delta$ et centrage.
+
+Pour $X = 0$, le modèle donne
+$\mathbb E[y\mid D=0,X=0] = \alpha$ et
+$\mathbb E[y\mid D=1,X=0] = \alpha + \delta$. Donc $\hat\delta$
+représente l'écart de salaire entre syndiqués et non-syndiqués
+\textit{pour un individu d'ancienneté nulle}. Si $X=0$ est hors du
+support empirique (par exemple si tous les individus ont au moins
+quelques années d'ancienneté), ce coefficient est extrapolé en dehors
+des données et n'est pas directement interprétable.
+
+En remplaçant $X_i$ par $\tilde X_i = X_i - \bar X$, le modèle
+devient
+\begin{align*}
+  y_i &= \alpha + \delta D_i + \gamma(\tilde X_i + \bar X) + \theta D_i(\tilde X_i + \bar X) + u_i\\
+      &= \underbrace{(\alpha + \gamma\bar X)}_{\alpha^*}
+        + \underbrace{(\delta + \theta\bar X)}_{\delta^*} D_i
+        + \gamma \tilde X_i + \theta D_i \tilde X_i + u_i.
+\end{align*}
+Le nouveau coefficient $\delta^* = \delta + \theta\bar X$ s'interprète
+comme l'écart de salaire entre syndiqués et non-syndiqués \textit{pour
+  un individu d'ancienneté moyenne $\bar X$}. C'est en général un point
+du support empirique, donc une quantité économiquement pertinente. Les
+coefficients $\gamma$ et $\theta$ sont, eux, inchangés~: le centrage
+ne déplace que la lecture de la constante et de $\delta$.
+
+\question{5} Hétéroscédasticité par blocs.
+
+L'estimateur MCO $\hat\beta_{\text{MCO}}$ reste sans biais et
+convergent (sa cohérence ne dépend pas de l'hypothèse
+d'homoscédasticité, mais seulement de
+$\mathbb E[u_i\mid D_i,X_i]=0$). En revanche, la matrice de variance
+asymptotique usuelle $\sigma^2(X'X)^{-1}$ \textit{n'est plus
+  correcte}~: les variances de $\hat\delta$ et $\hat\theta$ estimées
+sous homoscédasticité sont biaisées (généralement vers le bas), ce qui
+invalide les tests de Student et de Fisher classiques.
+
+Deux solutions usuelles~:
+\begin{itemize}
+\item \textbf{Variances robustes (White)~:} on remplace
+  l'estimateur naïf par
+  $\widehat{\mathbb V}(\hat\beta) = (X'X)^{-1}\bigl(\sum_i \hat u_i^2 X_i'X_i\bigr)(X'X)^{-1}$,
+  qui est convergent sous hétéroscédasticité de forme arbitraire.
+\item \textbf{Moindres carrés généralisés (Aitken)~:} on estime
+  $\sigma_0^2$ et $\sigma_1^2$ par sous-échantillon, puis on ré-estime
+  par MCO pondérés en pondérant chaque observation par
+  $1/\hat\sigma_{D_i}$. L'estimateur obtenu est plus efficace que les
+  MCO sous hétéroscédasticité.
+\end{itemize}
+
+%======================================================================
+\section*{\exercice{III} \textmd{--- Modèle Logit et interprétation}}
+%======================================================================
+
+\question{1} On a~:
+\begin{align*}
+  \mathbb P(y_i=1\mid X_i)
+   &= \mathbb P(z_i > 0 \mid X_i)
+    = \mathbb P(u_i > -X_i\beta \mid X_i)\\
+   &= \mathbb P\!\left(\frac{u_i}{s} > -\frac{X_i\beta}{s}\right)
+    = 1 - \Lambda\!\left(-\frac{X_i\beta}{s}\right)\\
+   &= \Lambda\!\left(\frac{X_i\beta}{s}\right),
+\end{align*}
+en utilisant le fait que $u_i/s$ suit une loi logistique standard (de
+fonction de répartition $\Lambda$) et la symétrie de cette loi
+($1-\Lambda(-t)=\Lambda(t)$, qui découle de
+$\Lambda(-t) = \frac{1}{1+e^{t}} = 1-\Lambda(t)$).
+
+\question{2} Non-identification.
+
+Seul le rapport $\beta/s$ apparaît dans la probabilité~: pour toute
+constante $c>0$, les couples $(\beta,s)$ et $(c\beta,cs)$ produisent la
+même probabilité conditionnelle. Le modèle n'identifie donc qu'un
+\textit{rapport}, pas $\beta$ et $s$ séparément.
+
+\textit{Normalisation conventionnelle~:} on impose $s = 1$, c'est-à-dire
+que $u_i$ suit la loi logistique standard, de variance $\pi^2/3$. Ce
+choix est sans perte de généralité puisque seul $\beta/s$ est
+identifié~; les coefficients estimés doivent alors s'interpréter comme
+des estimations de $\beta/s$ et non de $\beta$ en niveau. Cette
+normalisation est faite implicitement par tous les logiciels qui
+estiment un Logit.
+
+\question{3} Densité, log-vraisemblance et score.
+
+La densité de la loi logistique standard est la dérivée de $\Lambda$~:
+\[
+  \Lambda'(t) = \frac{d}{dt}\,\frac{1}{1+e^{-t}}
+   = \frac{e^{-t}}{(1+e^{-t})^2}
+   = \frac{1}{1+e^{-t}}\cdot\frac{e^{-t}}{1+e^{-t}}
+   = \Lambda(t)\bigl(1-\Lambda(t)\bigr),
+\]
+puisque $\dfrac{e^{-t}}{1+e^{-t}} = 1 - \Lambda(t)$.
+
+Avec $s=1$, $\Lambda_i = \Lambda(X_i\beta)$ et la vraisemblance d'une
+Bernoulli i.i.\!d.~:
+\[
+  L(\beta) = \prod_{i=1}^N \Lambda_i^{y_i} (1-\Lambda_i)^{1-y_i},
+\]
+soit
+\[
+  \log L(\beta) = \sum_{i=1}^N \bigl[y_i \log\Lambda_i + (1-y_i)\log(1-\Lambda_i)\bigr].
+\]
+On a $\partial \Lambda_i/\partial\beta = \Lambda_i(1-\Lambda_i)\,X_i'$,
+d'où le score~:
+\begin{align*}
+  \frac{\partial \log L}{\partial \beta}
+   &= \sum_{i=1}^N \left[\frac{y_i}{\Lambda_i} - \frac{1-y_i}{1-\Lambda_i}\right]\Lambda_i(1-\Lambda_i)\,X_i'\\
+   &= \sum_{i=1}^N \bigl[y_i(1-\Lambda_i) - (1-y_i)\Lambda_i\bigr]X_i'
+    = \sum_{i=1}^N (y_i - \Lambda_i)\,X_i'.
+\end{align*}
+Le score prend exactement la forme « résidu $\times$ régresseur »,
+$\sum_i (y_i-\Lambda_i)X_i'$~: c'est une simplification spécifique au
+Logit (le facteur de pondération $\Lambda_i(1-\Lambda_i)$ disparaît,
+ce qui n'est pas le cas pour le Probit). La condition du premier ordre
+n'a néanmoins pas de solution analytique en $\beta$ (puisque
+$\Lambda_i$ dépend de $\beta$ de façon non linéaire)~: l'estimation
+passe par un algorithme numérique (Newton-Raphson, BHHH, etc.).
+
+\question{4} Information de Fisher.
+
+Soit $a\in\mathbb R^K$ un vecteur non nul. Alors
+\[
+  a'\,I(\beta)\,a = \sum_{i=1}^N \Lambda_i\bigl(1-\Lambda_i\bigr)\,(X_i a)^2.
+\]
+Chaque terme est positif puisque
+\begin{itemize}
+\item $\Lambda_i\in(0,1)$ donc $\Lambda_i(1-\Lambda_i)>0$~;
+\item $(X_i a)^2 \geq 0$.
+\end{itemize}
+La somme est donc positive ou nulle. Si la matrice
+$X = (X_1';\dots;X_N')$ est de rang plein (rang $K$), il existe au
+moins une observation $i$ telle que $X_i a \neq 0$ (sinon $a$
+appartiendrait à $\ker X$ et serait nul, ce qui contredit
+$a\neq 0$). On a alors $a'I(\beta)a > 0$~: $I(\beta)$ est
+\textbf{définie positive}.
+
+\textit{Conséquences~:} la matrice hessienne de la log-vraisemblance
+vaut exactement $\partial^2\log L/\partial\beta\partial\beta' =
+-\sum_i \Lambda_i(1-\Lambda_i)X_i'X_i = -I(\beta)$ (elle ne dépend pas
+de $y$). Elle est définie négative, donc la log-vraisemblance du Logit
+est \textit{globalement} strictement concave. L'éventuel maximum est
+donc unique, et l'estimateur du maximum de vraisemblance $\hat\beta$
+existe asymptotiquement, est convergent et asymptotiquement normal~:
+\[
+  \sqrt{N}(\hat\beta - \beta) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;\bigl[\tfrac{1}{N}I(\beta)\bigr]^{-1}\right).
+\]
+
+\question{5} Cote, rapport de cotes et lien avec le Probit.
+
+Sous la normalisation $s=1$, $\mathbb P(y_i=1\mid X_i) =
+\Lambda(X_i\beta) = \frac{1}{1+e^{-X_i\beta}}$, donc
+$\mathbb P(y_i=0\mid X_i) = 1-\Lambda(X_i\beta) =
+\frac{e^{-X_i\beta}}{1+e^{-X_i\beta}}$. La cote (\textit{odds}) est le
+rapport de ces deux probabilités~:
+\[
+  \frac{\mathbb P(y_i=1\mid X_i)}{\mathbb P(y_i=0\mid X_i)}
+   = \frac{1}{e^{-X_i\beta}} = e^{X_i\beta},
+\]
+d'où, en prenant le logarithme,
+\[
+  \log\frac{\mathbb P(y_i=1\mid X_i)}{\mathbb P(y_i=0\mid X_i)} = X_i\beta.
+\]
+Le Logit est donc linéaire \textit{dans le log de la cote} (d'où son
+nom). En conséquence, augmenter $x_k$ d'une unité (les autres
+variables étant fixées) multiplie la cote par $e^{\beta_k}$~: la
+quantité $e^{\beta_k}$ est le \textbf{rapport de cotes} (\textit{odds
+  ratio}) associé à $x_k$. Si $\beta_k>0$ ($e^{\beta_k}>1$) la cote
+augmente avec $x_k$~; si $\beta_k<0$ elle diminue. C'est l'avantage
+interprétatif du Logit sur le Probit.
+
+\textit{Lien avec le Probit.} Le modèle latent n'identifie que
+$\beta/\sigma_u$. Le Probit fixe $\sigma_u = 1$ tandis que le Logit
+fixe $\sigma_u = \pi/\sqrt 3$~; en raisonnant comme à la question (2)
+sur un même modèle générateur, on obtient la règle empirique
+\[
+  \hat\beta_{\text{Logit}} \approx \frac{\pi}{\sqrt 3}\,\hat\beta_{\text{Probit}}
+   \approx 1{,}81\,\hat\beta_{\text{Probit}},
+  \quad\text{soit}\quad
+  \hat\beta_{\text{Probit}} \approx \frac{\sqrt 3}{\pi}\,\hat\beta_{\text{Logit}}.
+\]
+Cette correspondance n'est qu'approximative, car les deux lois n'ont
+pas la même forme (la logistique a des queues plus épaisses que la
+normale). En revanche, les \textit{probabilités} prédites
+$\hat F(X_i\hat\beta)$ sont presque identiques d'un modèle à l'autre~:
+le choix entre Logit et Probit est, en pratique, surtout une affaire
+de convention et de commodité (le Logit fournissant des rapports de
+cotes faciles à interpréter via $e^{\beta}$).
+
+\end{document}
