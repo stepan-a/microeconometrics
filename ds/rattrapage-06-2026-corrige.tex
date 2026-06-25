@@ -42,42 +42,46 @@ d'où, en dérivant, $\sum_{k=1}^\infty k\,x^{k-1} = (1-x)^{-2}$ et
 $\sum_{k=2}^\infty k(k-1)\,x^{k-2} = 2(1-x)^{-3}$. En posant $q=1-p$,
 l'espérance vaut
 \[
-  \mathbb E[y] = \sum_{k=0}^{\infty} k\,(1-p)^k p
-              = p\,q \sum_{k=1}^{\infty} k\,q^{k-1}
-              = p\,q\,\frac{1}{(1-q)^2}
-              = \frac{q}{p} = \frac{1-p}{p}.
+  \mathbb E[y] = \sum_{k=1}^{\infty} k\,(1-p)^{k-1} p
+              = p \sum_{k=1}^{\infty} k\,q^{k-1}
+              = p\,\frac{1}{(1-q)^2}
+              = \frac{p}{p^2} = \frac{1}{p}.
 \]
-Pour la variance, on calcule d'abord
+Pour la variance, on calcule d'abord (le terme $k=1$ étant nul)
 \[
-  \mathbb E[y(y-1)] = \sum_{k=0}^{\infty} k(k-1)\,q^k p
-                   = p\,q^2 \sum_{k=2}^{\infty} k(k-1)\,q^{k-2}
-                   = p\,q^2\,\frac{2}{(1-q)^3}
-                   = \frac{2q^2}{p^2},
+  \mathbb E[y(y-1)] = \sum_{k=1}^{\infty} k(k-1)\,q^{k-1} p
+                   = p\,q \sum_{k=2}^{\infty} k(k-1)\,q^{k-2}
+                   = p\,q\,\frac{2}{(1-q)^3}
+                   = \frac{2q}{p^2},
 \]
-d'où $\mathbb E[y^2] = \dfrac{2q^2}{p^2} + \dfrac{q}{p}$ et donc
+d'où $\mathbb E[y^2] = \dfrac{2q}{p^2} + \dfrac{1}{p}$ et donc
 \[
   \mathbb V[y] = \mathbb E[y^2] - \mathbb E[y]^2
-              = \frac{2q^2}{p^2} + \frac{q}{p} - \frac{q^2}{p^2}
-              = \frac{q^2 + qp}{p^2}
+              = \frac{2q}{p^2} + \frac{1}{p} - \frac{1}{p^2}
+              = \frac{2q - 1 + p}{p^2}
               = \frac{q}{p^2} = \frac{1-p}{p^2}.
 \]
 
-\textit{Comparaison~:} on a $\mathbb V[y] = \mathbb E[y]/p > \mathbb
-E[y]$ puisque $p\in\,]0,1[$. Contrairement à la loi de Poisson
-(équidispersée), la loi géométrique est \textit{sur-dispersée}~: sa
-variance excède toujours son espérance. C'est l'une des raisons pour
-lesquelles elle constitue une alternative à la Poisson lorsque les
-données de comptage présentent une variance supérieure à la moyenne.
+\textit{Comparaison~:} on a $\mathbb E[y] = 1/p$ et $\mathbb V[y] =
+(1-p)/p^2$, soit $\mathbb V[y] - \mathbb E[y] = (1-2p)/p^2$. La loi
+géométrique est donc \textit{sur-dispersée} ($\mathbb V[y] > \mathbb
+E[y]$) lorsque $p < \tfrac12$, \textit{équi-dispersée} en $p=\tfrac12$
+et \textit{sous-dispersée} lorsque $p > \tfrac12$. C'est notamment
+lorsque $p$ est faible (espérance élevée, variance encore plus élevée)
+qu'elle constitue une alternative à la loi de Poisson (équidispersée)
+pour des données de comptage présentant une variance supérieure à la
+moyenne.
 
 \question{2} Log-vraisemblance.
 
 Les observations étant i.i.d.,
 \[
-  L(p;y) = \prod_{i=1}^N (1-p)^{y_i}\,p,
+  L(p;y) = \prod_{i=1}^N (1-p)^{y_i-1}\,p
+         = p^N\,(1-p)^{\sum_i y_i - N},
 \]
 et donc
 \[
-  \log L(p;y) = \log(1-p)\sum_{i=1}^N y_i + N\log p.
+  \log L(p;y) = \Bigl(\sum_{i=1}^N y_i - N\Bigr)\log(1-p) + N\log p.
 \]
 
 \question{3} Estimateur du maximum de vraisemblance.
@@ -85,24 +89,24 @@ et donc
 La condition du premier ordre s'écrit
 \[
   \frac{\partial \log L}{\partial p}
-   = -\frac{1}{1-p}\sum_{i=1}^N y_i + \frac{N}{p} = 0
+   = -\frac{1}{1-p}\Bigl(\sum_{i=1}^N y_i - N\Bigr) + \frac{N}{p} = 0
    \;\Longleftrightarrow\;
-   N(1-p) = p\sum_{i=1}^N y_i,
+   N(1-p) = p\Bigl(\sum_{i=1}^N y_i - N\Bigr),
 \]
-soit $N = p\,(N + \sum_i y_i)$ et donc
+soit $N = p\sum_i y_i$ et donc
 \[
-  \hat p = \frac{N}{N + \sum_{i=1}^N y_i} = \frac{1}{1+\bar y}.
+  \hat p = \frac{N}{\sum_{i=1}^N y_i} = \frac{1}{\bar y}.
 \]
 La condition du second ordre,
-$\partial^2\log L/\partial p^2 = -\,(1-p)^{-2}\sum_i y_i - N p^{-2} < 0$,
-confirme qu'il s'agit bien d'un maximum.
+$\partial^2\log L/\partial p^2 = -\,(\sum_i y_i - N)\,(1-p)^{-2} - N p^{-2} < 0$
+(puisque $\sum_i y_i \ge N$), confirme qu'il s'agit bien d'un maximum.
 
 \question{4} Variance asymptotique par la méthode delta.
 
-L'estimateur $\hat p = g(\bar y)$ avec $g(m) = (1+m)^{-1}$ est une
+L'estimateur $\hat p = g(\bar y)$ avec $g(m) = 1/m$ est une
 fonction lisse de la moyenne empirique. Le théorème central limite
 appliqué à $\bar y$ (moyenne de variables i.i.d. d'espérance
-$\mu = \mathbb E[y] = (1-p)/p$ et de variance
+$\mu = \mathbb E[y] = 1/p$ et de variance
 $\mathbb V[y] = (1-p)/p^2$) donne
 \[
   \sqrt N\,(\bar y - \mu) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;\tfrac{1-p}{p^2}\right).
@@ -111,9 +115,8 @@ La méthode delta fournit alors
 \[
   \sqrt N\,(\hat p - p) \;\xrightarrow{\mathcal L}\; \mathcal N\!\left(0,\;g'(\mu)^2\,\mathbb V[y]\right).
 \]
-On a $g'(m) = -(1+m)^{-2}$. Or $1+\mu = 1 + \frac{1-p}{p} =
-\frac{1}{p}$, donc $g'(\mu) = -p^2$ (on retrouve au passage
-$g(\mu)=p$). D'où
+On a $g'(m) = -1/m^2$. Or $\mu = 1/p$, donc $g'(\mu) = -p^2$ (on
+retrouve au passage $g(\mu)=p$). D'où
 \[
   g'(\mu)^2\,\mathbb V[y] = p^4 \cdot \frac{1-p}{p^2} = p^2(1-p),
 \]
