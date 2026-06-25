@@ -130,11 +130,12 @@ On a donc $f(N) = \sqrt N$, et la loi limite est centrée de variance
 $p^2(1-p)$. Comme $\mathbb V[\hat p]\to 0$, $\hat p$ est convergent.
 
 \textit{Vérification par l'information de Fisher.} La log-vraisemblance
-d'une observation est $\ell(p) = y\log(1-p) + \log p$, de dérivée
-seconde $\ell''(p) = -y\,(1-p)^{-2} - p^{-2}$. En prenant l'espérance
-et en utilisant $\mathbb E[y] = (1-p)/p$,
+d'une observation est $\ell(p) = (y-1)\log(1-p) + \log p$, de dérivée
+seconde $\ell''(p) = -(y-1)\,(1-p)^{-2} - p^{-2}$. En prenant l'espérance
+et en utilisant $\mathbb E[y] = 1/p$ (donc $\mathbb E[y]-1 = (1-p)/p$),
 \[
   \mathcal I_1(p) = -\mathbb E[\ell''(p)]
+   = \frac{\mathbb E[y]-1}{(1-p)^2} + \frac{1}{p^2}
    = \frac{1}{p(1-p)} + \frac{1}{p^2}
    = \frac{1}{p^2(1-p)}.
 \]
@@ -144,54 +145,57 @@ asymptotiquement efficace).
 
 \question{5} Régression géométrique.
 
-Le paramètre et l'espérance sont liés par $\mu_i = (1-p_i)/p_i$, soit,
-en inversant,
+Le paramètre et l'espérance sont liés par $\mu_i = 1/p_i$, soit, en
+inversant,
 \[
-  p_i = \frac{1}{1+\mu_i} = \frac{1}{1+\exp(X_i\beta)},
+  p_i = \frac{1}{\mu_i} = \exp(-X_i\beta),
   \qquad
-  1-p_i = \frac{\mu_i}{1+\mu_i} = \frac{\exp(X_i\beta)}{1+\exp(X_i\beta)}.
+  1-p_i = \frac{\mu_i-1}{\mu_i} = 1 - \exp(-X_i\beta).
 \]
 La log-vraisemblance d'une observation devient
 \[
-  \ell_i(\beta) = y_i\log(1-p_i) + \log p_i
-   = y_i\,X_i\beta - (1+y_i)\log\!\bigl(1+e^{X_i\beta}\bigr),
+  \ell_i(\beta) = (y_i-1)\log(1-p_i) + \log p_i
+   = (y_i-1)\log\!\bigl(e^{X_i\beta}-1\bigr) - y_i\,X_i\beta,
 \]
 d'où
 \[
-  \log L(\beta) = \sum_{i=1}^N \Bigl[\,y_i\,X_i\beta - (1+y_i)\log\!\bigl(1+e^{X_i\beta}\bigr)\,\Bigr].
+  \log L(\beta) = \sum_{i=1}^N \Bigl[\,(y_i-1)\log\!\bigl(e^{X_i\beta}-1\bigr) - y_i\,X_i\beta\,\Bigr].
 \]
 Le score s'obtient en dérivant. Comme
-$\partial_\beta \log(1+e^{X_i\beta}) = \frac{e^{X_i\beta}}{1+e^{X_i\beta}}\,X_i'
-= (1-p_i)\,X_i'$,
+$\partial_\beta \log\!\bigl(e^{X_i\beta}-1\bigr)
+= \frac{e^{X_i\beta}}{e^{X_i\beta}-1}\,X_i'
+= \frac{\mu_i}{\mu_i-1}\,X_i'$,
 \[
   \frac{\partial \log L}{\partial \beta}
-   = \sum_{i=1}^N \bigl[\,y_i - (1+y_i)(1-p_i)\,\bigr]X_i'.
+   = \sum_{i=1}^N \Bigl[\,(y_i-1)\frac{\mu_i}{\mu_i-1} - y_i\,\Bigr]X_i'.
 \]
-En remplaçant $1-p_i = \mu_i/(1+\mu_i)$, le crochet se simplifie~:
+Le crochet se simplifie~:
 \[
-  y_i - (1+y_i)\frac{\mu_i}{1+\mu_i}
-   = \frac{y_i(1+\mu_i) - (1+y_i)\mu_i}{1+\mu_i}
-   = \frac{y_i - \mu_i}{1+\mu_i},
+  (y_i-1)\frac{\mu_i}{\mu_i-1} - y_i
+   = \frac{(y_i-1)\mu_i - y_i(\mu_i-1)}{\mu_i-1}
+   = \frac{y_i - \mu_i}{\mu_i-1},
 \]
 de sorte que
 \[
   \frac{\partial \log L}{\partial \beta}
-   = \sum_{i=1}^N \frac{y_i - \mu_i}{1+\mu_i}\,X_i',
+   = \sum_{i=1}^N \frac{y_i - \mu_i}{\mu_i-1}\,X_i',
    \qquad \mu_i = \exp(X_i\beta).
 \]
 On retrouve la structure « résidu $\times$ régresseur » du modèle de
-Poisson, ici pondérée par $1/(1+\mu_i)$~; à l'optimum, l'erreur de
+Poisson, ici pondérée par $1/(\mu_i-1)$~; à l'optimum, l'erreur de
 prévision $y_i-\mu_i$ est orthogonale aux régresseurs (au poids près).
 
 \textit{Pourquoi la forme exponentielle~?} L'espérance d'une loi
-géométrique est strictement positive ($\mu_i = (1-p_i)/p_i > 0$), et le
-paramètre doit vérifier $p_i\in\,]0,1[$. La forme $\mu_i =
-\exp(X_i\beta)$ garantit $\mu_i>0$ quel que soit $\beta\in\mathbb R^K$,
-donc automatiquement $p_i = 1/(1+\mu_i)\in\,]0,1[$. Une forme linéaire
-$\mu_i = X_i\beta$ pourrait produire une espérance négative (donc un
-$p_i$ hors de $]0,1[$), ce qui n'a pas de sens et rendrait la
-log-vraisemblance non définie sur une partie de l'espace des
-paramètres.
+géométrique sur $\mathbb N^*$ vaut $\mu_i = 1/p_i > 1$, donc en
+particulier strictement positive. La forme $\mu_i = \exp(X_i\beta)$
+garantit $\mu_i>0$ quel que soit $\beta\in\mathbb R^K$, donc
+$p_i = 1/\mu_i > 0$. Une forme linéaire $\mu_i = X_i\beta$ pourrait au
+contraire produire une espérance négative (donc un $p_i$ négatif), ce
+qui n'a pas de sens et rendrait la log-vraisemblance non définie sur
+une partie de l'espace des paramètres. (On notera que le lien
+exponentiel n'impose pas mécaniquement la borne supérieure $p_i<1$,
+c'est-à-dire $\mu_i>1$~; il reste néanmoins le choix canonique — lien
+log — pour modéliser une espérance positive.)
 
 %======================================================================
 \section*{\exercice{II} \textmd{--- Variables explicatives qualitatives et interactions}}
