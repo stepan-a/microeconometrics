@@ -358,9 +358,9 @@
         \draw[->] (0,0) -- (0,4) node[above] {$\ell(\theta)$};
         \draw[thick, darkblue, domain=0.5:7.5, samples=100] plot (\x, {-0.15*(\x-4)^2 + 3.5});
         \fill[darkred] (1.5,2.56) circle (3pt) node[below left] {$\theta_{(p)}$};
-        \fill[orange] (5.5,3.16) circle (3pt) node[below right] {$\lambda = 1$};
+        \fill[orange] (7,2.15) circle (3pt) node[below=3pt] {$\lambda = 1$};
         \fill[darkgreen] (3.5,3.46) circle (3pt) node[above] {$\lambda < 1$};
-        \draw[->, thick, darkred] (1.5,2.56) -- (5.3,3.1);
+        \draw[->, thick, darkred] (1.5,2.56) -- (6.8,2.17);
         \draw[->, thick, dashed, darkgreen] (1.5,2.56) -- (3.4,3.4);
     \end{tikzpicture}
 \end{center}
@@ -400,7 +400,7 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
     ]
     \node[mainbox] (grad) {Méthodes de gradient\\$\theta_{(p+1)} = \theta_{(p)} + \lambda W_{(p)} s_{(p)}$};
     \node[box, below left=1.2cm and 0.8cm of grad] (nr) {\textbf{Newton-Raphson}\\$W = -H^{-1}$};
-    \node[box, below=1.2cm of grad] (bhhh) {\textbf{BHHH}\\$W = (ss')^{-1}$};
+    \node[box, below=1.2cm of grad] (bhhh) {\textbf{BHHH}\\$W = (S'S)^{-1}$};
     \node[box, below right=1.2cm and 0.8cm of grad] (score) {\textbf{Score}\\$W = I^{-1}$};
     \draw[arrow] (grad) -- (nr);
     \draw[arrow] (grad) -- (bhhh);
@@ -435,14 +435,18 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
     \begin{tikzpicture}[scale=0.7]
         \draw[->] (-1,0) -- (6,0) node[right] {$\theta$};
         \draw[->] (0,0) -- (0,4) node[above] {$\ell$};
-        \draw[thick, darkblue, domain=-0.5:5.5, samples=100] plot (\x, {-0.12*(\x-4)^2 + 3.2});
-        \draw[thick, dashed, darkred, domain=-0.2:5, samples=50] plot (\x, {-0.2*(\x-3)^2 + 2.9});
-        \fill[darkred] (1.5,2.45) circle (3pt);
-        \fill[darkgreen] (3,2.9) circle (3pt);
-        \node[below, darkred] at (1.5,0) {$\theta_{(p)}$};
-        \node[below, darkgreen] at (3,0) {$\theta_{(p+1)}$};
-        \node[right, darkred] at (4.8,1.2) {approx.};
-        \node[right, darkblue] at (5.2,2.7) {$\ell(\theta)$};
+        % l(theta) = 4 ln(theta) - theta + 1.5 ; approximation de Taylor d'ordre 2 en theta = 1.5
+        \draw[thick, darkblue, domain=1:5.5, samples=100] plot (\x, {4*ln(\x) - \x + 1.5});
+        \draw[thick, dashed, darkred, domain=0.8:4.08, samples=50] plot (\x, {2.403 - 0.8889*(\x-2.4375)^2});
+        \draw[dotted, gray] (1.5,0) -- (1.5,1.622);
+        \draw[dotted, gray] (2.4375,0) -- (2.4375,2.627);
+        \fill[darkred] (1.5,1.622) circle (3pt);
+        \fill[darkred] (2.4375,2.403) circle (2pt);
+        \fill[darkgreen] (2.4375,2.627) circle (3pt);
+        \node[below left, darkred] at (1.6,0) {$\theta_{(p)}$};
+        \node[below right, darkgreen] at (2.3,0) {$\theta_{(p+1)}$};
+        \node[right, darkred] at (4.1,0.5) {approx.};
+        \node[right, darkblue] at (5.5,2.82) {$\ell(\theta)$};
     \end{tikzpicture}
 \end{center}
 
@@ -502,17 +506,20 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
     \begin{tikzpicture}[scale=1]
         \draw[->] (0,0) -- (9,0) node[right] {$\theta$};
         \draw[->] (0,0) -- (0,4.5) node[above] {$\ell(\theta)$};
-        \draw[thick, darkblue, domain=0.5:8.5, samples=100] plot (\x, {-0.08*(\x-5)^2 + 4});
-        \fill[darkred] (1.5,3.02) circle (3pt);
+        % l(theta) = 4 ln(theta) - theta + 1.5, maximum en theta = 4 ;
+        % Newton-Raphson (lambda = 1) : theta_{p+1} = 2 theta_p - theta_p^2 / 4
+        \draw[thick, darkblue, domain=1:8.5, samples=100] plot (\x, {4*ln(\x) - \x + 1.5});
+        \fill[darkred] (1.5,1.622) circle (3pt);
         \node[below, darkred] at (1.5,0) {$\theta_{(0)}$};
-        \fill[orange] (3.8,3.88) circle (3pt);
-        \node[below, orange] at (3.8,0) {$\theta_{(1)}$};
-        \fill[darkgreen] (4.85,4.0) circle (3pt);
-        \node[below, darkgreen] at (4.85,0) {$\theta_{(2)}$};
-        \fill[violet] (5,4) circle (3pt);
-        \node[above, violet] at (5,4.1) {$\hat{\theta}$};
-        \draw[->, thick, darkred] (1.5,3.02) to[bend left=15] (3.7,3.85);
-        \draw[->, thick, orange] (3.8,3.88) to[bend left=10] (4.8,3.98);
+        \fill[orange] (2.4375,2.627) circle (3pt);
+        \node[below, orange] at (2.4375,0) {$\theta_{(1)}$};
+        \fill[darkgreen] (3.39,2.993) circle (3pt);
+        \node[below, darkgreen] at (3.39,0) {$\theta_{(2)}$};
+        \fill[violet] (4,3.045) circle (3pt);
+        \node[above, violet] at (4,3.15) {$\hat{\theta}$};
+        \draw[->, thick, darkred] (1.5,1.622) to[bend left=15] (2.38,2.6);
+        \draw[->, thick, orange] (2.4375,2.627) to[bend left=10] (3.33,2.98);
+        \draw[->, thick, darkgreen] (3.39,2.993) to[bend left=10] (3.92,3.04);
     \end{tikzpicture}
 \end{center}
 
@@ -590,8 +597,8 @@ Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèm
   \begin{itemize}
     \item Ne nécessite que les dérivées premières\newline
     \item Facile à programmer\newline
-    \item $W_{(p)} = (S'S)^{-1}$ est toujours définie positive\newline
-    \item Algorithme toujours croissant\newline
+    \item $W_{(p)} = (S'S)^{-1}$ est définie positive dès que $S$ est de rang colonne plein\newline
+    \item Algorithme croissant pour un pas $\lambda$ assez petit\newline
   \end{itemize}
 
 \item \textbf{Inconvénients :}
@@ -643,9 +650,9 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \item Approximation :
   \[
-  -H(\theta) \approx \sum_{i=1}^{N} \mathbb{E}_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = N \cdot I_1(\theta)
+  -H(\theta) \approx \sum_{i=1}^{N} \mathbb{E}_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = \sum_{i=1}^{N} I_i(\theta) = I_N(\theta)
   \]
-  où $I_1(\theta)$ est l'information de Fisher pour une observation.
+  où $I_i(\theta)$ est l'information de Fisher de l'observation $i$ (elle dépend de $X_i$). Sans variable explicative, les $I_i$ sont égales et $I_N = N \cdot I_1$.
 
 \end{itemize}
 
@@ -662,7 +669,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \item Simplification :
   \[
-  W_{(p)} = I_N(\theta_{(p)})^{-1} = \frac{1}{N} I_1(\theta_{(p)})^{-1}
+  W_{(p)} = I_N(\theta_{(p)})^{-1}
   \]
 
 \item L'algorithme du Score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique.
@@ -774,14 +781,16 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \item Règle complète :
   \[
   \theta_{(p+1)} = \begin{cases}
-      \theta_{(p)} - \lambda \left(H(\theta_{(p)}) - (1+\alpha)\mu_H I_k\right)^{-1} s(\theta_{(p)}) & \text{si } \mu_H \geq 0 \\[0.3cm]
+      \theta_{(p)} - \lambda \left(H(\theta_{(p)}) - (1+\alpha)\mu_H I_k\right)^{-1} s(\theta_{(p)}) & \text{si } \mu_H > 0 \\[0.3cm]
       \theta_{(p)} - \lambda H(\theta_{(p)})^{-1} s(\theta_{(p)}) & \text{si } \mu_H < 0
   \end{cases}
   \]
 
 \item Si $\mu_H < 0$ : $H \prec 0$ donc on utilise Newton-Raphson standard.\newline
 
-\item Si $\mu_H \geq 0$ : on modifie $H$ pour le rendre défini négatif.
+\item Si $\mu_H > 0$ : on modifie $H$ pour le rendre défini négatif.\newline
+
+\item Cas limite $\mu_H = 0$ : $H$ est singulière et la correction $(1+\alpha)\mu_H$ est nulle ; on prend $\tilde{H}_{(p)} = H(\theta_{(p)}) - \alpha I_k$.
 
 \end{itemize}
 
@@ -845,7 +854,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
         \textbf{Algorithme} & \textbf{Matrice $W$} & \textbf{Dérivées} & \textbf{Vitesse} & \textbf{Robustesse} \\
         \midrule
         Newton-Raphson & $-H^{-1}$ & 2nd ordre & $\star\star\star$ & $\star$ \\
-        BHHH & $(SS')^{-1}$ & 1er ordre & $\star$ & $\star\star$ \\
+        BHHH & $(S'S)^{-1}$ & 1er ordre & $\star$ & $\star\star$ \\
         Score & $I^{-1}$ & $\mathbb{E}[ss']$ & $\star\star$ & $\star\star$ \\
         Levenberg-Marquardt & $-\tilde{H}^{-1}$ & 2nd ordre & $\star\star$ & $\star\star\star$ \\
         \bottomrule
@@ -981,9 +990,9 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
         % 2D
         \begin{scope}[shift={(3.5,0)}]
             \draw[->] (0,0) -- (4,0) node[right] {$\theta_1$};
-            \draw[->] (0,0) -- (0,3.5) node[above] {$\theta_2$};
+            \draw[->] (0,0) -- (0,4) node[above] {$\theta_2$};
             \foreach \x in {0.5, 1.0, ..., 3.5} {
-                \foreach \y in {0.5, 1.0, ..., 3.0} {
+                \foreach \y in {0.5, 1.0, ..., 3.5} {
                     \fill[darkred] (\x, \y) circle (1.5pt);
                 }
             }
@@ -1086,7 +1095,7 @@ En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs 
 
 \item \textbf{Avantage :} pour un budget de $M$ évaluations, la couverture de l'espace est garantie. L'erreur d'approximation décroît en $O((\log M)^k / M)$ au lieu de $O(1/\sqrt{M})$.\newline
 
-\item \textbf{Exemples classiques :} suite de Halton, suite de Sobol', hypercube latin.
+\item \textbf{Exemples classiques :} suite de Halton, suite de Sobol'. L'hypercube latin poursuit le même objectif avec un tirage aléatoire stratifié.
 
 \end{itemize}
 
@@ -1123,13 +1132,13 @@ En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs 
 
 \begin{itemize}
 
-\item \textbf{Suite de Sobol' :} construit des suites récurrentes \textbf{en base 2} à l'aide d'opérations binaires (XOR). Chaque dimension utilise un polynôme générateur différent sur le corps $\mathbb{F}_2 = \{0, 1\}$, ce qui garantit l'indépendance entre dimensions.\newline
+\item \textbf{Suite de Sobol' :} construit des suites récurrentes \textbf{en base 2} à l'aide d'opérations binaires (XOR). Chaque dimension utilise un polynôme générateur différent sur le corps $\mathbb{F}_2 = \{0, 1\}$, ce qui évite les corrélations entre coordonnées.\newline
 
-\item Les polynômes générateurs sont choisis \textbf{irréductibles} sur $\mathbb{F}_2$ (analogue des nombres premiers pour les polynômes). Des tables de ces polynômes sont disponibles dans les bibliothèques standard.\newline
+\item Les polynômes générateurs sont choisis \textbf{primitifs} sur $\mathbb{F}_2$ (analogue des nombres premiers pour les polynômes). Des tables de ces polynômes sont disponibles dans les bibliothèques standard.\newline
 
 \item La suite de Sobol' est la plus utilisée en pratique (notamment en finance et en optimisation).\newline
 
-\item \textbf{Hypercube latin} (\textit{Latin Hypercube Sampling}, LHS) : on découpe $[0,1]$ en $M$ strates de taille $1/M$ dans chaque dimension, et on place \textbf{exactement un point par strate}. Les strates sont appariées par une permutation aléatoire.
+\item \textbf{Hypercube latin} (\textit{Latin Hypercube Sampling}, LHS) : on découpe $[0,1]$ en $M$ strates de taille $1/M$ dans chaque dimension, et on place \textbf{exactement un point par strate}. Les strates sont appariées par une permutation aléatoire (ce n'est donc pas une suite déterministe).
 
 \end{itemize}
 
@@ -1306,7 +1315,7 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 \item Schémas classiques :
   \begin{itemize}
     \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0.9, \, 0.99)$\newline
-    \item \textbf{Logarithmique :} $T_p = \dfrac{T_0}{\ln(1+p)}$ \quad (convergence théorique garantie)\newline
+    \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (convergence théorique garantie)\newline
     \item \textbf{Linéaire :} $T_p = T_0\left(1 - \dfrac{p}{P}\right)$, \quad $P$ = nombre total d'itérations\newline
   \end{itemize}
 
@@ -1321,11 +1330,11 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
         \draw[->] (0,0) -- (7,0) node[right] {$p$};
         \draw[->] (0,0) -- (0,3.5) node[above] {$T_p$};
         \draw[thick, darkblue, domain=0:6.5, samples=100] plot (\x, {3*0.7^\x});
-        \draw[thick, darkred, dashed, domain=0.1:6.5, samples=100] plot (\x, {3/ln(1+\x+1)});
+        \draw[thick, darkred, dashed, domain=0:6.5, samples=100] plot (\x, {3*ln(2)/ln(\x+2)});
         \draw[thick, darkgreen, dotted, domain=0:6.5, samples=100] plot (\x, {3*(1-\x/7)});
-        \node[right, darkblue, font=\small] at (5,0.5) {géom.};
-        \node[right, darkred, font=\small] at (5,1.5) {log.};
-        \node[right, darkgreen, font=\small] at (5,0.15) {lin.};
+        \draw[thick, darkred, dashed] (7.5,3) -- (8.1,3) node[right, font=\small] {log.};
+        \draw[thick, darkgreen, dotted] (7.5,2.5) -- (8.1,2.5) node[right, font=\small] {lin.};
+        \draw[thick, darkblue] (7.5,2) -- (8.1,2) node[right, font=\small] {géom.};
     \end{tikzpicture}
 \end{center}
 
@@ -1537,7 +1546,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
   \]
   avec $\text{tol} \approx 10^{-4}$ à $10^{-6}$.\newline
 
-\item Cette étape permet de détecter les erreurs dans $\ell$ et dans $s$.
+\item Cette étape détecte une \textbf{incohérence} entre $\ell$ et $s$ (typiquement une erreur dans $s$), mais pas une erreur dans $\ell$ elle-même si $s$ en est la dérivée exacte.
 
 \end{itemize}
 
@@ -1619,8 +1628,8 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
         arrow/.style={->, >=stealth, thick, darkblue}
     ]
     \node[box] (nr) at (0,0) {\textbf{Newton-Raphson}\\[0.2cm]$W = -H^{-1}$\\[0.1cm]Rapide\\Dérivées 2nd};
-    \node[box] (bhhh) at (4.5,0) {\textbf{BHHH}\\[0.2cm]$W = (SS')^{-1}$\\[0.1cm]Simple\\Dérivées 1er};
-    \node[box] (score) at (9,0) {\textbf{Score}\\[0.2cm]$W = I^{-1}$\\[0.1cm]Théorique\\$= $ N-R si $H(y)$};
+    \node[box] (bhhh) at (4.5,0) {\textbf{BHHH}\\[0.2cm]$W = (S'S)^{-1}$\\[0.1cm]Simple\\Dérivées 1er};
+    \node[box] (score) at (9,0) {\textbf{Score}\\[0.2cm]$W = I^{-1}$\\[0.1cm]Théorique\\$=$ N-R si $H$ ne dépend pas de $y$};
     \node[box, fill=lightorange, draw=orange] (lm) at (4.5,-3) {\textbf{Levenberg-M.}\\[0.2cm]$W = -\tilde{H}^{-1}$\\[0.1cm]Robuste\\Non concave};
     \draw[<->, thick, gray] (nr) -- (bhhh);
     \draw[<->, thick, gray] (bhhh) -- (score);
