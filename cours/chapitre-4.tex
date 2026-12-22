@@ -354,12 +354,12 @@ La densité logistique ressemble à la densité normale mais avec des
 
 \item \textbf{BHHH} :
   \[
-  W_{BHHH}^{-1} = -\sum_{i=1}^{N} X_i' X_i (y_i - F(m_i))^2
+  W_{BHHH}^{-1} = \sum_{i=1}^{N} X_i' X_i (y_i - F(m_i))^2
   \]
 
 \item \textbf{Newton-Raphson} (= Score) :
   \[
-  W_{NR}^{-1} = -\sum_{i=1}^{N} X_i' X_i f(m_i)
+  W_{NR}^{-1} = \sum_{i=1}^{N} X_i' X_i f(m_i)
   \]
 
 \item En pratique, Newton-Raphson converge très rapidement (3--5 itérations
@@ -443,12 +443,20 @@ La densité logistique ressemble à la densité normale mais avec des
 
 \item \textbf{Hessien} :
   \[
-  H = \sum_{i=1}^{N} X_i' X_i \varphi_i \left[ \frac{(y_i - \Phi_i) m_i}{\Phi_i(1-\Phi_i)} + \frac{(1-2\Phi_i)\varphi_i}{\Phi_i(1-\Phi_i)} - \frac{\varphi_i}{\Phi_i(1-\Phi_i)} \right]
+  H = -\sum_{i=1}^{N} X_i' X_i \, \lambda_i (\lambda_i + m_i)
+  \]
+  où $\lambda_i$ est le terme du score ($s = \sum_i X_i' \lambda_i$) :
+  \[
+  \lambda_i = \frac{\varphi_i (y_i - \Phi_i)}{\Phi_i(1-\Phi_i)} =
+  \begin{cases}
+    \varphi_i / \Phi_i & \text{si } y_i = 1 \\
+    -\varphi_i / (1-\Phi_i) & \text{si } y_i = 0
+  \end{cases}
   \]
 
 \item \textbf{Information de Fisher} :
   \[
-  I_1(\beta) = \E[-H \mid X, \beta] = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
+  I(\beta) = \E[-H \mid X, \beta] = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
   \]
 
 \end{itemize}
@@ -465,12 +473,12 @@ Le hessien \textbf{dépend de $y$} $\Rightarrow$ Score $\neq$ Newton-Raphson.
 
 \item \textbf{BHHH} :
   \[
-  W_{BHHH}^{-1} = -\sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i^2(1-\Phi_i)^2} (y_i - \Phi_i)^2
+  W_{BHHH}^{-1} = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i^2(1-\Phi_i)^2} (y_i - \Phi_i)^2
   \]
 
 \item \textbf{Score} :
   \[
-  W_{SC}^{-1} = -\sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
+  W_{SC}^{-1} = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
   \]
 
 \item \textbf{Newton-Raphson} : expression complète du hessien.\newline
@@ -582,7 +590,7 @@ Les paramètres $b$ et $\sigma$ ne sont \textbf{pas identifiables séparément}.
 \end{center}
 
 Les deux courbes sont très proches. La logistique a des \textbf{queues plus
-épaisses} (coefficient d'aplatissement 1.2 vs 1 pour la normale).
+épaisses} (kurtosis 4,2 contre 3 pour la normale).
 
 \end{frame}
 
@@ -641,7 +649,7 @@ préféré pour sa simplicité d'interprétation (odds ratio).
 
 \begin{itemize}
 
-\item Pour $X \in \{0, 1\}$, les \textbf{odds} (rapport des cotes) sont :
+\item Pour $X \in \{0, 1\}$, les \textbf{odds} (la cote) sont :
   \[
   R(X) = \frac{\PP(Y=1 \mid X)}{\PP(Y=0 \mid X)} = \frac{F(\beta_0 + \beta_1 X)}{1 - F(\beta_0 + \beta_1 X)}
   \]
@@ -755,7 +763,7 @@ préféré pour sa simplicité d'interprétation (odds ratio).
 \item L'effet interdécile donne une bonne idée du \textbf{potentiel
   d'influence} de $X$ sur la probabilité.\newline
 
-\item Pour une loi normale, cela correspond à $X \pm 1.645 \sigma_X$.
+\item Pour une loi normale, cela correspond à $\E[X] \pm 1{,}2816\, \sigma_X$.
 
 \end{itemize}
 
@@ -949,7 +957,9 @@ plus le risque de défaut est faible.
 
 \begin{frame}[fragile]{Application 1 -- Syntaxe Python}
 
+\scriptsize
 \begin{verbatim}
+import numpy as np
 import statsmodels.api as sm
 
 # Estimation Logit
@@ -993,7 +1003,7 @@ odds_ratios = np.exp(logit.params)
         Âge & $+0.005$** & $(0.002)$ & $+0.003$** & $(0.001)$ \\
         Retard paiement sept. & $+1.751$*** & $(0.031)$ & $+1.042$*** & $(0.019)$ \\
         \midrule
-        Log-vraisemblance & \multicolumn{2}{c}{$-13\,822$} & \multicolumn{2}{c}{$-13\,827$} \\
+        Log-vraisemblance & \multicolumn{2}{c}{$-13\,822$} & \multicolumn{2}{c}{$-13\,826$} \\
         $N$ & \multicolumn{2}{c}{$30\,000$} & \multicolumn{2}{c}{$30\,000$} \\
         \bottomrule
     \end{tabular}
@@ -1299,8 +1309,8 @@ discriminantes : 48,7\% des diplômés Bachelor+ gagnent $>$50K contre
             x tick label style={font=\small},
         ]
         \addplot coordinates {
-            (1--10, 1.7) (11--20, 6.2) (21--30, 6.6) (31--39, 7.7)
-            (40, 47.2) (41--45, 7.8) (46--50, 11.2) (51--60, 8.0) (61--99, 3.5)
+            (1--10, 1.7) (11--20, 6.2) (21--30, 6.5) (31--39, 7.9)
+            (40, 47.2) (41--45, 7.7) (46--50, 11.2) (51--60, 8.0) (61--99, 3.5)
         };
         \end{axis}
     \end{tikzpicture}
@@ -1342,8 +1352,9 @@ marginal et l'élasticité ont ici un intérêt limité. L'effet
 \end{center}
 
 Relation en \textbf{cloche} : le taux de revenu élevé croît avec l'âge
-jusqu'à 45--54 ans, puis décroît. Cela justifie un modèle linéaire en
-âge comme approximation sur la population active.
+jusqu'à 45--54 ans, puis décroît. Un modèle linéaire en âge est donc une
+\textbf{simplification} : il faudrait ajouter $\text{âge}^2$ pour capter la
+non-monotonie.
 
 \end{frame}
 
@@ -1617,7 +1628,7 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
   Cambridge.\newline
 
 \item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics: Methods
-  and Applications}, Cambridge University Press, ch.~16.
+  and Applications}, Cambridge University Press, ch.~14.
 
 \end{itemize}
 
