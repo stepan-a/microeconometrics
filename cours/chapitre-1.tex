@@ -91,7 +91,7 @@
 \begin{frame}{Plan du cours}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            \begin{block}{\textcolor{darkblue}{\textbf{PARTIE I}} — Variables explicatives}
+            \begin{block}{\textbf{PARTIE I} — Variables explicatives}
                 \small
                 Variables qualitatives \textbf{à droite} de l'équation
                 \vspace{0.2cm}
@@ -104,7 +104,7 @@
             \end{block}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{block}{\textcolor{darkgreen}{\textbf{PARTIE II}} — Variables expliquées}
+            \begin{block}{\textbf{PARTIE II} — Variables expliquées}
                 \small
                 Variables qualitatives \textbf{à gauche} de l'équation
                 \vspace{0.2cm}
@@ -208,7 +208,7 @@
         \[
         G_j = \{i : \text{individu } i \text{ appartient au groupe } j\}, \quad j = 1, \ldots, p
         \]
-        avec $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$ (partition).
+        où les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$.
     \end{definitionfr}
     
     \vspace{0.3cm}
@@ -257,7 +257,7 @@
         \]
         avec les hypothèses classiques sur les perturbations :
         \[
-        \E(u_i) = 0, \quad \E(u_i^2) = \sigma_u^2, \quad \E(u_i u_j) = 0 \text{ pour } i \neq j
+        \E(u_i \mid D_{1i}, \ldots, D_{pi}) = 0, \quad \E(u_i^2) = \sigma_u^2, \quad \E(u_i u_j) = 0 \text{ pour } i \neq j
         \]
     \end{block}
     
@@ -266,7 +266,7 @@
     \begin{propositionfr}[Interprétation des coefficients]
         L'espérance conditionnelle dans le groupe $j$ est :
         \[
-        \E(y_i \mid D) = b_j \quad \text{si } i \in G_j
+        \E(y_i \mid D_{1i}, \ldots, D_{pi}) = b_j \quad \text{si } i \in G_j
         \]
         Les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
     \end{propositionfr}
@@ -358,13 +358,9 @@
         \sum_{i=1}^{N} D_i' y_i = \begin{pmatrix}
             \sum_{i=1}^{N} D_{1i} y_i \\
             \vdots \\
-            \sum_{i=1}^{N} D_{ji} y_i \\
-            \vdots \\
             \sum_{i=1}^{N} D_{pi} y_i
         \end{pmatrix} = \begin{pmatrix}
             \sum_{i \in G_1} y_i \\
-            \vdots \\
-            \sum_{i \in G_j} y_i \\
             \vdots \\
             \sum_{i \in G_p} y_i
         \end{pmatrix}
@@ -395,7 +391,7 @@
 
 \begin{frame}{Le problème de la multicolinéarité parfaite}
     \begin{alertblock}{Observation clé}
-        Le terme constant $e$ (vecteur unitaire) est égal à la somme des indicatrices :
+        Le terme constant $e = (1, \ldots, 1)'$ (vecteur de uns, de dimension $N \times 1$) est égal à la somme des indicatrices :
         \[
         e = \sum_{j=1}^{p} D_j
         \]
@@ -429,21 +425,15 @@
 \end{frame}
 
 \begin{frame}{Démonstration}
+    \small
     \begin{proof}
-        La prévision du modèle avec constante s'écrit :
-        \[
-        \hat{y} = c_0 e + \sum_{j \neq k} c_j D_j
-        \]
-        
-        En remplaçant $e = \sum_{j=1}^{p} D_j$ :
+        La prévision du modèle avec constante s'écrit $\hat{y} = c_0 e + \sum_{j \neq k} c_j D_j$. En remplaçant $e = \sum_{j=1}^{p} D_j$ :
         \begin{align*}
             \hat{y} &= c_0 \sum_{j=1}^{p} D_j + \sum_{j \neq k} c_j D_j \\
             &= (c_0 + c_1) D_1 + \cdots + c_0 D_k + \cdots + (c_0 + c_p) D_p
         \end{align*}
         
-        La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{p} b_j D_j$.
-        
-        Par unicité de la décomposition, on identifie :
+        La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{p} b_j D_j$. Les deux modèles engendrent le même espace (celui des $D_j$, puisque $e = \sum_j D_j$) : leurs prévisions MCO coïncident. Les $D_j$ étant linéairement indépendants, la décomposition est unique et on identifie :
         \[
         c_0 + c_j = b_j \text{ pour } j \neq k \quad \text{et} \quad c_0 = b_k
         \]
@@ -495,11 +485,11 @@
 
 \begin{frame}{Extension avec variables quantitatives}
     \begin{block}{Spécification}
-        On introduit une matrice de variables explicatives $X_i$ :
+        On introduit un vecteur ligne de variables explicatives $X_i$ :
         \[
-        y_i = X_i a + D_i b + u_i
+        y_i = X_i a + D_i b + u_i, \qquad \E(u_i \mid X_i, D_i) = 0
         \]
-        où $X_i$ est de dimension $(1 \times m)$ et $D_i$ de dimension $(1 \times p)$.
+        où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times p)$.
     \end{block}
     
     \vspace{0.3cm}
@@ -526,7 +516,7 @@
     \begin{block}{Conclusion}
         Les résultats précédents restent valables :
         \begin{itemize}
-            \item Le terme constant représente le coefficient de l'indicatrice retirée
+            \item Avec une constante et $p-1$ indicatrices, le terme constant représente le coefficient de l'indicatrice retirée
             \item Les autres coefficients mesurent l'écart à cette référence
             \item Ces écarts sont \alert{contrôlés pour les autres variables} $X$
         \end{itemize}
@@ -575,7 +565,7 @@
             y_{0i} &= a_0 + X_i c_0 + u_{0i} \\
             y_{1i} &= a_1 + X_i c_1 + u_{1i}
         \end{align*}
-        où $X_i$ représente les déterminants de la performance.
+        où $X_i$ représente les déterminants de la performance, avec $\E(u_{0i} \mid X_i) = \E(u_{1i} \mid X_i) = 0$.
     \end{block}
 \end{frame}
 
@@ -655,7 +645,7 @@
     \end{propositionfr}
     
     \begin{block}{Estimation}
-        Un estimateur convergent est :
+        L'affectation étant aléatoire ($D_i$ indépendant de $(X_i, u_{0i}, u_{1i})$), un estimateur convergent est :
         \[
         \hat{\delta} = \hat{a} + \bar{X} \hat{c}
         \]
@@ -674,7 +664,7 @@
     \begin{remarquefr}[Structure de la variance]
         La perturbation composite $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ implique :
         \[
-        \Var [u_i] = \begin{cases}
+        \Var [u_i \mid D_i] = \begin{cases}
             \Var[u_{0i}] & \text{si } D_i = 0 \\
             \Var[u_{1i}] & \text{si } D_i = 1
         \end{cases}
@@ -696,9 +686,9 @@
     \begin{block}{Extension}
         Avec $p$ groupes et des produits croisés :
         \[
-        y_i = D_i b + (X_i \otimes D_i) c + u_i
+        y_i = D_i b + (D_i \otimes X_i) c + u_i, \qquad c = (c_1', \ldots, c_p')'
         \]
-        où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.
+        où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.
     \end{block}
     
     \begin{propositionfr}
@@ -1029,12 +1019,10 @@ Les résidus ne peuvent prendre que \textbf{deux valeurs} :
 \end{cases}
 \]
 
-\bigskip
-
 \begin{center}
 \begin{tikzpicture}[scale=0.85]
 \begin{axis}[
-    width=10cm, height=5.5cm,
+    width=10cm, height=4cm,
     xlabel={Résidu $\varepsilon$},
     ylabel={Fréquence},
     ybar,
@@ -1171,8 +1159,9 @@ Y_i^* = X_i'\beta + \varepsilon_i, \qquad Y_i = \mathbf{1}(Y_i^* > 0)
 
 Si $\varepsilon_i \sim F$ (fonction de répartition), alors :
 \[
-P(Y_i = 1 | X_i) = P(Y_i^* > 0 | X_i) = P(\varepsilon_i > -X_i'\beta) = F(X_i'\beta)
+P(Y_i = 1 | X_i) = P(Y_i^* > 0 | X_i) = P(\varepsilon_i > -X_i'\beta) = 1 - F(-X_i'\beta) = F(X_i'\beta)
 \]
+la dernière égalité supposant $F$ symétrique (c'est le cas de $\Phi$ et de $\Lambda$).
 
 \bigskip
 
@@ -1364,20 +1353,18 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     \begin{propositionfr}
         La probabilité d'observer la modalité $j$ est :
         \begin{align*}
-            \Prob(y_i = j) &= \Prob(\alpha_{j-1} < y_i^* \leq \alpha_j) \\
-            &= \Prob(y_i^* \leq \alpha_j) - \Prob(y_i^* \leq \alpha_{j-1})
+            \Prob(y_i = j \mid X_i) &= \Prob(\alpha_{j-1} < y_i^* \leq \alpha_j \mid X_i) \\
+            &= \Prob(y_i^* \leq \alpha_j \mid X_i) - \Prob(y_i^* \leq \alpha_{j-1} \mid X_i)
         \end{align*}
         pour $j = 1, \ldots, r$.
     \end{propositionfr}
     
-    \vspace{0.3cm}
-    
     \begin{block}{Modèle Probit ordonné}
         Si $u_i \sim \mathcal{N}(0, \sigma^2)$ :
         \[
-        \Prob(y_i = j) = \Phi\left(\frac{\alpha_j - X_i b}{\sigma}\right) - \Phi\left(\frac{\alpha_{j-1} - X_i b}{\sigma}\right)
+        \Prob(y_i = j \mid X_i) = \Phi\left(\frac{\alpha_j - X_i b}{\sigma}\right) - \Phi\left(\frac{\alpha_{j-1} - X_i b}{\sigma}\right)
         \]
-        où $\Phi$ est la fonction de répartition de la loi normale centrée réduite.
+        où $\Phi$ est la fonction de répartition de la loi normale centrée réduite. Si les seuils sont inconnus, seuls les rapports $\alpha_j/\sigma$ et $b/\sigma$ sont identifiés : on normalise $\sigma = 1$, et $X_i$ ne contient pas de constante (elle se confond avec les seuils).
     \end{block}
 \end{frame}
 
@@ -1406,17 +1393,18 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     \begin{block}{Espérance conditionnelle}
         L'espérance étant toujours strictement positive, on utilise une forme exponentielle :
         \[
-        \E(y_i \mid X_i, b) = \exp(X_i b + u_i) > 0
+        \E(y_i \mid X_i, u_i) = \exp(X_i b + u_i) > 0, \qquad \E(e^{u_i} \mid X_i) = 1
         \]
     \end{block}
     
     \vspace{0.3cm}
     
     \begin{block}{Loi de Poisson}
-        On suppose que $y_i$ suit une \alert{loi de Poisson} de paramètre $\lambda_i = \exp(X_i b)$ :
+        Conditionnellement à $(X_i, u_i)$, $y_i$ suit une \alert{loi de Poisson} de paramètre $\lambda_i = \exp(X_i b + u_i)$ :
         \[
-        \Prob(y_i = k) = \frac{\exp(-\lambda_i) \lambda_i^k}{k!}, \quad k = 0, 1, 2, \ldots
+        \Prob(y_i = k \mid X_i, u_i) = \frac{\exp(-\lambda_i) \lambda_i^k}{k!}, \quad k = 0, 1, 2, \ldots
         \]
+        Sans hétérogénéité inobservée ($u_i = 0$) : $\lambda_i = \exp(X_i b)$.
     \end{block}
 \end{frame}
 
@@ -1528,10 +1516,9 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 \begin{frame}{Pour aller plus loin}
     \begin{block}{Chapitres suivants}
         \begin{itemize}
-            \item \textbf{Chapitre 2} : Maximum de vraisemblance (théorie et propriétés)
-            \item \textbf{Chapitre 3} : Modèles Logit et Probit en détail
-            \item \textbf{Chapitre 4} : Variables polytomiques
-            \item \textbf{Chapitres 5} : Extensions
+            \item \textbf{Chapitre 2} : Maximum de vraisemblance (exemples)
+            \item \textbf{Chapitre 3} : Algorithmes d'optimisation numérique
+            \item \textbf{Chapitre 4} : Modèles dichotomiques (Logit et Probit)
         \end{itemize}
     \end{block}
     
@@ -1539,7 +1526,6 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     
     \begin{block}{Références}
       \begin{itemize}
-        \item
             \item Gouriéroux, C. (1989). \textit{Économétrie des variables qualitatives}
             \item Maddala, G.S. (1983). \textit{Limited-Dependent and Qualitative Variables in Econometrics}
         \end{itemize}
