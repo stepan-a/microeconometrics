@@ -337,15 +337,17 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
   \[
   \mathbb{V}[\hat{\mu}] \geq \frac{1}{I_{\mu\mu}} = \frac{\sigma^2}{n}
   \]
-  Variance exacte de $\hat{\mu}$ : $\dfrac{\sigma^2}{n}$ $\Rightarrow$ efficace à distance finie.\newline
+  Variance exacte de $\hat{\mu}$ : $\dfrac{\sigma^2}{n}$ $\Rightarrow$ efficace à distance finie.
 
-\item Pour $\sigma^2$ :
+\item Pour $\sigma^2$, tout estimateur \textbf{sans biais} vérifie :
   \[
-  \mathbb{V}[\hat{\sigma}^2] \geq \frac{1}{I_{\sigma^2\sigma^2}} = \frac{2\sigma^4}{n}
+  \mathbb{V}[\tilde{\sigma}^2] \geq \frac{1}{I_{\sigma^2\sigma^2}} = \frac{2\sigma^4}{n}
   \]
-  Variance exacte de $\hat{\sigma}^2_{MV}$ : $\dfrac{2(n-1)\sigma^4}{n^2} = \dfrac{2\sigma^4}{n}\left(1 - \dfrac{1}{n}\right)$\newline
+  $S^2$ est sans biais, de variance $\dfrac{2\sigma^4}{n-1} > \dfrac{2\sigma^4}{n}$ : il n'est pas efficace à distance finie.
 
-\item L'estimateur MV de $\sigma^2$ est asymptotiquement efficace (mais pas exactement efficace à distance finie).
+\item $\hat{\sigma}^2_{MV}$ a une variance $\dfrac{2\sigma^4}{n}\left(1 - \dfrac{1}{n}\right)$ \textbf{inférieure} à la borne : ce n'est pas une contradiction, car il est biaisé et la borne ne s'applique pas à lui.\newline
+
+\item L'estimateur MV de $\sigma^2$ est asymptotiquement efficace.
 
 \end{itemize}
 
@@ -615,7 +617,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   \mathbb{E}[X] = \lambda, \qquad \mathbb{V}[X] = \lambda
   \]
 
-\item L'égalité espérance = variance est caractéristique de la loi de Poisson.
+\item L'égalité espérance = variance (\textbf{équidispersion}) est une propriété forte de la loi de Poisson, souvent démentie par les données ; la loi binomiale négative la relâche.
 
 \end{itemize}
 
@@ -968,7 +970,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   \mathbb{E}[X] = \frac{1}{p}, \qquad \mathbb{V}[X] = \frac{1-p}{p^2}
   \]
 
-\item La somme $S = \sum_{i=1}^n X_i$ suit une loi binomiale négative $\text{NegBin}(n, p)$.
+\item La somme $S = \sum_{i=1}^n X_i$ est le nombre d'essais nécessaires pour obtenir $n$ succès : $S - n$ (le nombre d'échecs) suit la loi binomiale négative $\text{NegBin}(n, p)$ présentée plus loin.
 
 \end{itemize}
 
@@ -1134,7 +1136,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \begin{itemize}
 
-  \item Pour $S \sim \text{NegBin}(n, p)$ avec $P(S=k) = \binom{k-1}{n-1} p^n q^{k-n}$ :
+  \item Pour $S - n \sim \text{NegBin}(n, p)$, soit $P(S=k) = \binom{k-1}{n-1} p^n q^{k-n}$ pour $k \geq n$ :
     \[
       \mathbb{E}\left[\frac{1}{S}\right] = \sum_{k=n}^{\infty} \frac{1}{k} \binom{k-1}{n-1} p^n q^{k-n} \qquad (q = 1-p)
     \]
@@ -1353,23 +1355,23 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Problème : on connaît $\mathbb{E}[S]$ et $\mathbb{V}[S]$, mais on veut $\mathbb{V}[g(S)]$ pour $g(x) = n/x$.\newline
+\item Problème : on connaît $\mathbb{E}[\bar{X}_n]$ et $\mathbb{V}[\bar{X}_n]$, mais on veut $\mathbb{V}[g(\bar{X}_n)]$ pour $g(x) = 1/x$.\newline
 
-\item Méthode delta : si $\sqrt{n}(S_n - \mu) \xrightarrow{d} \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
+\item Méthode delta : si $\sqrt{n}(\bar{X}_n - \mu) \xrightarrow{d} \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
   \[
-  \sqrt{n}(g(S_n) - g(\mu)) \xrightarrow{d} \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
+  \sqrt{n}(g(\bar{X}_n) - g(\mu)) \xrightarrow{d} \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
   \]
 
 \item Conséquence pratique pour $n$ grand :
   \[
-  \boxed{\mathbb{V}[g(S)] \approx [g'(\mathbb{E}[S])]^2 \cdot \mathbb{V}[S]}
+  \boxed{\mathbb{V}[g(\bar{X}_n)] \approx [g'(\mu)]^2 \cdot \mathbb{V}[\bar{X}_n]}
   \]
 
-\item Justification par développement de Taylor de $g$ autour de $\mathbb{E}[S]$ :
+\item Justification par développement de Taylor de $g$ autour de $\mu = \mathbb{E}[\bar{X}_n]$ :
   \[
-  g(S) \approx g(\mathbb{E}[S]) + g'(\mathbb{E}[S])(S - \mathbb{E}[S])
+  g(\bar{X}_n) \approx g(\mu) + g'(\mu)(\bar{X}_n - \mu)
   \]
-  d'où $\mathbb{V}[g(S)] \approx [g'(\mathbb{E}[S])]^2 \mathbb{V}[S]$.
+  d'où $\mathbb{V}[g(\bar{X}_n)] \approx [g'(\mu)]^2 \mathbb{V}[\bar{X}_n]$.
 
 \end{itemize}
 
@@ -1380,11 +1382,11 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item On a $\hat{p} = n/S = g(S)$ avec $g(x) = n/x$.\newline
+\item On a $\hat{p} = n/S = 1/\bar{X}_n = g(\bar{X}_n)$ avec $g(x) = 1/x$.\newline
 
-\item Application : $g'(x) = -n/x^2$, donc $g'(\mathbb{E}[S]) = -n/(n/p)^2 = -p^2/n$.
+\item Application : $\mu = 1/p$, $g'(x) = -1/x^2$, donc $g'(\mu) = -p^2$, et $\mathbb{V}[\bar{X}_n] = \dfrac{1-p}{np^2}$.
   \[
-  \mathbb{V}[\hat{p}] \approx \left(\frac{p^2}{n}\right)^2 \cdot \mathbb{V}[S] = \frac{p^4}{n^2} \cdot \frac{n(1-p)}{p^2}
+  \mathbb{V}[\hat{p}] \approx p^4 \cdot \frac{1-p}{np^2}
   \]
   \[
   \boxed{\mathbb{V}[\hat{p}] \approx \frac{p^2(1-p)}{n}}
@@ -1452,7 +1454,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \medskip
 
-\item Le biais domine en petit échantillon, puis devient négligeable.
+\item La variance représente l'essentiel du MSE. La part du biais est maximale en petit échantillon (environ 27\% pour $n = 1$), puis devient négligeable.
 
 \end{itemize}
 
@@ -1472,9 +1474,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
       \hline
       $p$ & $\mathbb{E}[\hat{p}]$ & Biais & Variance & CR & MSE & CR/Var \\
       \hline
-      0.2 & 0.236 & +0.036 & 0.011 & 0.0064 & 0.012 & 58\% \\
+      0.2 & 0.236 & +0.036 & 0.011 & 0.0064 & 0.012 & 59\% \\
       0.5 & 0.549 & +0.049 & 0.028 & 0.025 & 0.031 & 89\% \\
-      0.8 & 0.828 & +0.028 & 0.021 & 0.0256 & 0.022 & 122\% \\
+      0.8 & 0.828 & +0.028 & 0.021 & 0.0256 & 0.022 & 121\% \\
       \hline
     \end{tabular}
   \end{center}
@@ -1540,16 +1542,16 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Pour $n=2$, on a $\tilde{p} = \frac{1}{S-1}$ avec $S \sim \text{NegBin}(2, p)$.\newline
+\item Pour $n=2$, on a $\tilde{p} = \frac{1}{S-1}$ avec $S - 2 \sim \text{NegBin}(2, p)$.\newline
 
 \item En utilisant des techniques similaires aux calculs précédents :
   \[
-  \mathbb{E}\left[\frac{1}{(S-1)^2}\right] = \frac{p}{2}(-\log p) = -\frac{p \log p}{2}
+  \mathbb{E}\left[\frac{1}{(S-1)^2}\right] = \frac{p^2}{1-p}\sum_{j=1}^{\infty}\frac{(1-p)^j}{j} = -\frac{p^2 \log p}{1-p}
   \]
 
 \item Variance exacte pour $n = 2$ :
   \[
-  \mathbb{V}[\tilde{p}] = \mathbb{E}\left[\frac{1}{(S-1)^2}\right] - p^2 = -\frac{p \log p}{2} - p^2
+  \mathbb{V}[\tilde{p}] = \mathbb{E}\left[\frac{1}{(S-1)^2}\right] - p^2 = -\frac{p^2 \log p}{1-p} - p^2
   \]
 
 \end{itemize}
@@ -1576,13 +1578,13 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \medskip
   
-\item On a $\mathbb{V}[\tilde{p}] > \mathbb{V}[\hat{p}] > 0.0625 = \text{BCR}$ : aucun estimateur n'est efficace à distance finie.\newline
+\item $\mathbb{V}[\tilde{p}] > \text{BCR}$ : l'estimateur sans biais n'atteint pas la borne. Aucun estimateur sans biais de $p$ ne l'atteint : le score est affine en $S$, et seul un estimateur affine en $S$ (donc de $1/p$) pourrait l'atteindre. La borne ne s'applique pas à $\hat{p}$, qui est biaisé.\newline
 
-\item Cependant, puisque :
+\item Cependant :
   \[
-  \tilde{p} = \frac{n-1}{S-1} = \hat{p} \cdot \frac{n-1}{n}
+  \tilde{p} - \hat{p} = \frac{n-1}{S-1} - \frac{n}{S} = \frac{n - S}{S(S-1)} = O_p\!\left(\frac{1}{n}\right)
   \]
-  L'EMV $\hat{p}$ étant asymptotiquement efficient, l'estimateur sans biais $\tilde{p}$ l'est aussi.
+  donc $\sqrt{n}(\tilde{p} - \hat{p}) \to 0$ : l'EMV $\hat{p}$ étant asymptotiquement efficace, l'estimateur sans biais $\tilde{p}$ l'est aussi.
 
 \end{itemize}
 
@@ -1831,7 +1833,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \item Taille des villes, des entreprises\newline
     \item Popularité des sites web, des mots dans un texte\newline
     \item Montants des sinistres en assurance\newline
-    \item Magnitude des tremblements de terre\newline
+    \item Énergie libérée par les tremblements de terre\newline
   \end{itemize}
 
 \item Propriété : décroissance en loi de puissance (queue épaisse) : $P(X > x) \propto x^{-\alpha}$
@@ -1945,7 +1947,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Relations :\newline
   \begin{itemize}
-    \item $r = 1$ : loi géométrique\newline
+    \item $r = 1$ : $X + 1$ suit la loi géométrique (qui compte les essais, et non les échecs)\newline
     \item Mélange Poisson-Gamma : modélise la surdispersion
   \end{itemize}
 
@@ -2611,10 +2613,10 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 \begin{center}
 \begin{tabular}{lcc}
 \hline
-Cas & Variance & Vitesse \\
+Cas & Variance & Écart-type \\
 \hline
-Cas régulier (Cramér-Rao) & $\approx c/n$ & $O(1/n)$ \\[0.3em]
-Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n^2)$ \\
+Cas régulier (Cramér-Rao) & $\approx c/n$ & $O(1/\sqrt{n})$ \\[0.3em]
+Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n)$ \\
 \hline
 \end{tabular}
 \end{center}
@@ -2624,7 +2626,7 @@ Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n^2)$ \\
 \medskip
 
 \begin{alertblock}{Résultat remarquable}
-L'estimateur du maximum converge deux fois plus vite qu'habituellement !
+L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son écart-type décroît en $1/n$, et non en $1/\sqrt{n}$.
 \end{alertblock}
 
 \end{frame}
