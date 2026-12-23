@@ -741,6 +741,202 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
 \end{frame}
 
 %==============================================================================
+\section{Tests : Wald, rapport de vraisemblance, multiplicateur de Lagrange}
+%==============================================================================
+
+\begin{frame}{Tests -- Cadre}
+
+\begin{itemize}
+
+\item On teste $r$ restrictions sur le paramètre :
+  \[
+  H_0 : g(\theta_0) = 0 \qquad \text{contre} \qquad H_1 : g(\theta_0) \neq 0
+  \]
+  où $g : \R^p \to \R^r$ est de classe $C^1$ et $G(\theta) = \dfrac{\partial g}{\partial \theta'}(\theta)$ ($r \times p$) est de rang $r$.\newline
+
+\item Exemples : $\theta_k = 0$ ($r = 1$) ; $\theta_2 = \theta_3 = 0$ ($r = 2$) ; $\theta_2 = \theta_3$ ; $\theta_2 \theta_3 = 1$.\newline
+
+\item Deux estimateurs :
+  \begin{itemize}
+    \item $\hat{\theta}_N$, estimateur \textbf{non contraint} : maximise $\ell$ sur $\Theta$ ;\newline
+    \item $\tilde{\theta}_N$, estimateur \textbf{contraint} : maximise $\ell$ sous la contrainte $g(\theta) = 0$.
+  \end{itemize}
+
+\item Trois tests, qui mesurent de trois façons l'écart entre les données et $H_0$ :
+  \textbf{Wald} (utilise $\hat{\theta}_N$), \textbf{rapport de vraisemblance} (utilise les deux), \textbf{multiplicateur de Lagrange} (utilise $\tilde{\theta}_N$).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Illustration ($p = r = 1$, $H_0 : \theta_0 = c$)}
+
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=8cm, height=6cm,
+  xmin=0.8, xmax=7.5, ymin=-1.3, ymax=2.3,
+  axis lines=left,
+  xlabel={$\theta$}, ylabel={$\ell(\theta)$},
+  xtick={2,4}, xticklabels={$c$, $\hat{\theta}_N$},
+  ytick=\empty,
+]
+\addplot[darkblue, very thick, domain=0.8:7.5, samples=100] {4*ln(x) - x};
+% Tangente en c : multiplicateur de Lagrange
+\addplot[orange, thick, domain=1.1:3.2] {4*ln(2) - 2 + (x - 2)};
+\node[orange, anchor=south, font=\footnotesize] at (axis cs:3.2,1.97) {LM};
+% Rapport de vraisemblance
+\draw[gray, dashed] (axis cs:2,0.7726) -- (axis cs:6.7,0.7726);
+\draw[gray, dashed] (axis cs:4,1.5452) -- (axis cs:6.7,1.5452);
+\draw[darkred, thick, <->] (axis cs:6.5,0.7726) -- (axis cs:6.5,1.5452);
+\node[darkred, anchor=west, font=\footnotesize] at (axis cs:6.55,1.16) {LR};
+% Wald
+\draw[gray, dashed] (axis cs:2,-1.3) -- (axis cs:2,0.7726);
+\draw[gray, dashed] (axis cs:4,-1.3) -- (axis cs:4,1.5452);
+\draw[darkgreen, thick, <->] (axis cs:2,-0.9) -- (axis cs:4,-0.9);
+\node[darkgreen, anchor=south, font=\footnotesize] at (axis cs:3,-0.9) {Wald};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{itemize}
+
+\item \textbf{Wald} : la distance entre $\hat{\theta}_N$ et $c$, rapportée à la précision de $\hat{\theta}_N$.\newline
+
+\item \textbf{LR} : la perte de log-vraisemblance $\ell(\hat{\theta}_N) - \ell(c)$ quand on impose $H_0$.\newline
+
+\item \textbf{LM} : la pente $s(c)$ de $\ell$ en $c$, nulle si $c$ est le maximum.\newline
+
+\item La courbure de $\ell$ relie les trois mesures : elles sont équivalentes pour $N$ grand.
+
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{Tests -- Wald}
+
+\begin{itemize}
+
+\item Si $H_0$ est vraie, $g(\hat{\theta}_N)$ doit être proche de $0$. Par la méthode delta, sous $H_0$ :
+  \[
+  \sqrt{N} \, g(\hat{\theta}_N) \dlim \mathcal{N}\left( 0, G \, I_1(\theta_0)^{-1} G' \right)
+  \]
+
+\item Si $Z \sim \mathcal{N}(0, \Sigma)$ avec $\Sigma$ inversible ($r \times r$), alors $Z' \Sigma^{-1} Z \sim \chi^2(r)$. D'où :
+  \[
+  \boxed{W = g(\hat{\theta}_N)' \left[ \hat{G} \, \widehat{\Var}[\hat{\theta}_N] \, \hat{G}' \right]^{-1} g(\hat{\theta}_N) \dlim \chi^2(r)}
+  \]
+  avec $\hat{G} = G(\hat{\theta}_N)$. On rejette $H_0$ si $W$ dépasse le quantile d'ordre $1 - \alpha$ du $\chi^2(r)$.\newline
+
+\item Pour $H_0 : \theta_k = 0$, on retrouve $W = z_k^2$ : le test $z$ des logiciels est un test de Wald.\newline
+
+\item Seul le modèle \textbf{non contraint} est estimé. Mais $W$ dépend de l'écriture de la contrainte : $\theta_2 \theta_3 - 1 = 0$ et $\theta_2 - 1/\theta_3 = 0$ donnent des statistiques différentes.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Rapport de vraisemblance}
+
+\begin{itemize}
+
+\item Si $H_0$ est vraie, imposer la contrainte coûte peu de log-vraisemblance :
+  \[
+  \boxed{LR = 2 \left[ \ell(\hat{\theta}_N) - \ell(\tilde{\theta}_N) \right] \dlim \chi^2(r)}
+  \]
+
+\item Idée de la preuve : comme $s(\hat{\theta}_N) = 0$, un développement à l'ordre 2 en $\hat{\theta}_N$ donne
+  \[
+  \ell(\tilde{\theta}_N) \approx \ell(\hat{\theta}_N) - \frac{1}{2} \left( \tilde{\theta}_N - \hat{\theta}_N \right)' \left( -\frac{\partial^2 \ell(\hat{\theta}_N)}{\partial \theta \partial \theta'} \right) \left( \tilde{\theta}_N - \hat{\theta}_N \right)
+  \]
+  et $LR$ est une forme quadratique en $\sqrt{N}(\tilde{\theta}_N - \hat{\theta}_N)$, asymptotiquement normal.\newline
+
+\item Il faut estimer les \textbf{deux} modèles, mais aucune variance n'est nécessaire et $LR$ ne dépend pas de l'écriture de la contrainte.\newline
+
+\item Usage courant : comparer deux modèles \textbf{emboîtés}, par exemple tester la nullité de toutes les pentes d'un Logit ou d'un Probit.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Multiplicateur de Lagrange (score)}
+
+\begin{itemize}
+
+\item Si $H_0$ est vraie, le score en $\tilde{\theta}_N$ doit être proche de $0$ :
+  \[
+  \boxed{LM = s(\tilde{\theta}_N)' \left[ N \tilde{I} \right]^{-1} s(\tilde{\theta}_N) \dlim \chi^2(r)}
+  \]
+  où $\tilde{I}$ est un estimateur de $I_1(\theta_0)$ calculé en $\tilde{\theta}_N$ (hessien, OPG ou espérance).\newline
+
+\item Le nom vient du lagrangien $\ell(\theta) - \lambda' g(\theta)$ : à l'optimum contraint, $s(\tilde{\theta}_N) = G(\tilde{\theta}_N)' \tilde{\lambda}$. Tester $s(\tilde{\theta}_N) = 0$ revient à tester $\tilde{\lambda} = 0$, c'est-à-dire que la contrainte ne coûte rien.\newline
+
+\item Seul le modèle \textbf{contraint} est estimé : utile quand le modèle non contraint est difficile à estimer (variables omises, hétéroscédasticité, surdispersion).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Exemple (Bernoulli, $H_0 : p = p_0$)}
+
+\begin{itemize}
+
+\item Ici $r = 1$, $\hat{p} = \bar{y}$, $\tilde{p} = p_0$ et $I_1(p) = 1/\bigl(p(1-p)\bigr)$ :
+  \[
+  W = \frac{N (\hat{p} - p_0)^2}{\hat{p}(1 - \hat{p})}
+  \qquad
+  LM = \frac{N (\hat{p} - p_0)^2}{p_0(1 - p_0)}
+  \]
+  \[
+  LR = 2N \left[ \hat{p} \ln\frac{\hat{p}}{p_0} + (1 - \hat{p}) \ln\frac{1 - \hat{p}}{1 - p_0} \right]
+  \]
+  $W$ et $LM$ ne diffèrent que par le point où la variance est évaluée.\newline
+
+\item Application numérique : $N = 100$, $\bar{y} = 0{,}6$, $p_0 = 0{,}5$ :
+  \[
+  W = 4{,}17 \qquad LR = 4{,}03 \qquad LM = 4{,}00
+  \]
+  Les trois dépassent $\chi^2_{0{,}95}(1) = 3{,}84$ : on rejette $H_0$ au seuil de 5~\%.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Comparaison}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lccc}
+        \toprule
+        & Wald & LR & LM \\
+        \midrule
+        Modèle non contraint & oui & oui & non \\
+        Modèle contraint & non & oui & oui \\
+        Variance de l'estimateur & oui & non & oui \\
+        Invariant à l'écriture de $H_0$ & non & oui & oui \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Sous $H_0$, les trois statistiques ont la même loi limite $\chi^2(r)$ : elles sont \textbf{asymptotiquement équivalentes}.\newline
+
+\item À distance finie, elles peuvent conduire à des conclusions différentes. Modèle linéaire gaussien et contraintes linéaires : $W \geq LR \geq LM$.\newline
+
+\item On choisit selon le modèle le plus facile à estimer : non contraint (Wald), contraint (LM), les deux (LR).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
 \section{Récapitulatif}
 %==============================================================================
 
@@ -760,6 +956,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
         Efficacité asymptotique & variance asymptotique $= I_N(\theta_0)^{-1}$ (Cramér-Rao) & (A1)--(A8) \\
         Invariance & $\widehat{h(\theta)} = h(\hat{\theta}_N)$ & $h$ bijective \\
         Méthode delta & $\sqrt{N}(h(\hat{\theta}_N) - h(\theta_0)) \dlim \mathcal{N}(0, G \, \Omega \, G')$ & $h$ de classe $C^1$ \\
+        Tests & $W$, $LR$, $LM \dlim \chi^2(r)$ sous $H_0 : g(\theta_0) = 0$ & (A1)--(A8) \\
         \bottomrule
     \end{tabular}
 \end{center}
