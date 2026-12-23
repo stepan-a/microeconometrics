@@ -700,6 +700,76 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 \end{frame}
 
 %==============================================================================
+\section{La régression de Poisson}
+%==============================================================================
+
+\begin{frame}{Régression de Poisson -- Modèle}
+
+\begin{itemize}
+
+\item $y_i \in \N$ est un comptage (nombre de visites chez le médecin, de brevets, d'accidents) et $X_i$ un vecteur ligne $1 \times p$ de variables explicatives, constante comprise.\newline
+
+\item Conditionnellement à $X_i$, $y_i$ suit une loi de Poisson de paramètre :
+  \[
+  \lambda_i = \E[y_i | X_i] = e^{X_i \beta} > 0
+  \]
+
+\item Interprétation : $\beta_k = \dfrac{\partial \ln \E[y_i | X_i]}{\partial x_{ik}}$. Une hausse d'une unité de $x_{ik}$ multiplie l'espérance de $y_i$ par environ $1 + \beta_k$ (exactement par $e^{\beta_k}$).\newline
+
+\item Log-vraisemblance :
+  \[
+  \ell(\beta) = \sum_{i=1}^{N} \left( -e^{X_i \beta} + y_i X_i \beta - \ln(y_i!) \right)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Régression de Poisson -- Score et hessien}
+
+\begin{itemize}
+
+\item Score :
+  \[
+  s(\beta) = \sum_{i=1}^{N} X_i' \left( y_i - \lambda_i \right)
+  \]
+  $\E[s(\beta) | X] = 0$ car $\E[y_i | X_i] = \lambda_i$. Avec une constante, la condition du premier ordre impose $\sum_i y_i = \sum_i \hat{\lambda}_i$.\newline
+
+\item Hessien :
+  \[
+  H(\beta) = -\sum_{i=1}^{N} \lambda_i X_i' X_i
+  \]
+  défini négatif si la matrice $X$ est de rang $p$ : $\ell$ est \textbf{strictement concave}, le maximum est unique. $\hat{\beta}$ n'a pas de forme analytique : on le calcule par Newton-Raphson (chapitre 4).\newline
+
+\item $H$ ne dépend pas de $y$ : il est égal à son espérance, et Newton-Raphson coïncide avec l'algorithme du score.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Régression de Poisson -- Variance de $\hat{\beta}$}
+
+\begin{itemize}
+
+\item Information de l'échantillon, conditionnellement à $X$ :
+  \[
+  I_N(\beta) = -H(\beta) = \sum_{i=1}^{N} \lambda_i X_i' X_i
+  \qquad \Rightarrow \qquad
+  \widehat{\Var}[\hat{\beta}] = \left( \sum_{i=1}^{N} \hat{\lambda}_i X_i' X_i \right)^{-1}
+  \]
+
+\item Le score ne dépend que de $\E[y_i | X_i]$ : $\hat{\beta}$ est convergent dès que $\E[y_i | X_i] = e^{X_i \beta}$, même si la loi n'est pas de Poisson. C'est un quasi-maximum de vraisemblance.\newline
+
+\item La variance de Poisson, $\Var[y_i | X_i] = \lambda_i$, est souvent fausse (surdispersion). On utilise alors la variance sandwich :
+  \[
+  \widehat{\Var}_{\text{rob}}[\hat{\beta}] = \left( \sum_{i=1}^{N} \hat{\lambda}_i X_i' X_i \right)^{-1} \left( \sum_{i=1}^{N} (y_i - \hat{\lambda}_i)^2 X_i' X_i \right) \left( \sum_{i=1}^{N} \hat{\lambda}_i X_i' X_i \right)^{-1}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
 \section{Invariance fonctionnelle}
 %==============================================================================
 
