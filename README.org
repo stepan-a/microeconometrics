@@ -1,4 +1,5 @@
-[[https://git.ithaca.fr/stepan/microeconometrics/badges/master/pipeline.svg]]
+#+html:<img src="https://img.shields.io/endpoint?url=https://stephane-adjemian.fr/ci-status/microeconometrics.git.json" alt="CI status">
+
 #+html:<div align="center">
 * Cours d'Économétrie des Variables Qualitatives
    (Le Mans, L3)
