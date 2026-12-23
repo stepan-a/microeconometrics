@@ -3,7 +3,7 @@ PDFS     := $(TEXFILES:.tex=.pdf)
 
 all: $(PDFS)
 
-%.pdf: %.tex
+%.pdf: %.tex variables-qualitatives.sty
 	@rubber --src-specials --unsafe --pdf $<
 	@rubber --clean $<
 

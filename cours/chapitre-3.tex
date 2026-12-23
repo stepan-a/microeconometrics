@@ -1,64 +1,10 @@
 \synctex=1
 \documentclass[11pt,aspectratio=169]{beamer}
 
-\usepackage[T1]{fontenc}
-\usepackage[french,provide=*]{babel}
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{mathtools}
-\usepackage{bm}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes,calc}
-\usepackage{pgfplots}
-\usepackage{xcolor}
-\usepackage{booktabs}
-\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
-
-% Police serif pour les mathématiques
-\usefonttheme[onlymath]{serif}
-
-% Couleurs pour les figures
-\definecolor{darkblue}{RGB}{0,51,102}
-\definecolor{lightblue}{RGB}{230,240,250}
-\definecolor{darkgreen}{RGB}{0,102,51}
-\definecolor{darkred}{RGB}{153,0,0}
-\definecolor{orange}{RGB}{255,128,0}
-\definecolor{violet}{RGB}{102,0,153}
-\definecolor{lightgreen}{RGB}{220,245,220}
-\definecolor{lightorange}{RGB}{255,240,220}
-\definecolor{gray}{gray}{0.4}
-
-% Commandes mathématiques
-\DeclareMathOperator*{\argmax}{arg\,max}
-
-% Git hash
-\usepackage{xstring}
-\usepackage{catchfile}
-\immediate\write18{git rev-parse HEAD > git.hash}
-\CatchFileDef{\HEAD}{git.hash}{\endlinechar=-1}
-\newcommand{\gitrevision}{\StrLeft{\HEAD}{7}}
-
-\usepackage{ccicons}
-
-% Pied de page personnalisé
-\setbeamertemplate{footline}{
-  \hfill\vspace*{1pt}\href{https://creativecommons.org/publicdomain/zero/1.0/deed.fr}{\cczero}\enspace\href{https://github.com/stepan-a/microeconometrics}{\gitrevision}\enspace--\enspace\insertframenumber/\inserttotalframenumber\enspace--\enspace\today\enspace}
-
-% Supprimer la barre de navigation
-\setbeamertemplate{navigation symbols}{}
+\usepackage{variables-qualitatives}
 
 \title{Algorithmes d'optimisation numérique}
-\subtitle{Une introduction}
-\author{}
-\date{}
-\institute{}
-
-\AtBeginSection[]
-{
-  \begin{frame}
-    \frametitle{Plan}
-    \tableofcontents[currentsection]
-  \end{frame}
-}
+\subtitle{Économétrie des variables qualitatives}
 
 \begin{document}
 
@@ -541,7 +487,7 @@ Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèm
 
 \item \textbf{Idée :} utiliser l'égalité de la matrice d'information :
   \[
-  \mathbb{E}\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = \mathbb{E}\left[\frac{\partial \ln f}{\partial \theta}\frac{\partial \ln f}{\partial \theta'}\right]
+  \E\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = \E\left[\frac{\partial \ln f}{\partial \theta}\frac{\partial \ln f}{\partial \theta'}\right]
   \]
 
 \item $\Rightarrow$ Approximer $-H(\theta)$ par les \textbf{produits croisés du score}.
@@ -650,7 +596,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \item Approximation :
   \[
-  -H(\theta) \approx \sum_{i=1}^{N} \mathbb{E}_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = \sum_{i=1}^{N} I_i(\theta) = I_N(\theta)
+  -H(\theta) \approx \sum_{i=1}^{N} \E_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = \sum_{i=1}^{N} I_i(\theta) = I_N(\theta)
   \]
   où $I_i(\theta)$ est l'information de Fisher de l'observation $i$ (elle dépend de $X_i$). Sans variable explicative, les $I_i$ sont égales et $I_N = N \cdot I_1$.
 
@@ -664,7 +610,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \item Règle d'itération :
   \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda \left(\sum_{i=1}^{N} \mathbb{E}_y\left[s_i s_i'\right]\bigg|_{\theta_{(p)}}\right)^{-1} s(\theta_{(p)})}
+  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda \left(\sum_{i=1}^{N} \E_y\left[s_i s_i'\right]\bigg|_{\theta_{(p)}}\right)^{-1} s(\theta_{(p)})}
   \]
 
 \item Simplification :
@@ -683,7 +629,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 \begin{alertblock}{Théorème}
 Si les dérivées secondes de $\ln f$ ne dépendent pas de $y$, alors :
 \[
-\mathbb{E}_y\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = -\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}
+\E_y\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = -\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}
 \]
 et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \end{alertblock}
@@ -855,7 +801,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
         \midrule
         Newton-Raphson & $-H^{-1}$ & 2nd ordre & $\star\star\star$ & $\star$ \\
         BHHH & $(S'S)^{-1}$ & 1er ordre & $\star$ & $\star\star$ \\
-        Score & $I^{-1}$ & $\mathbb{E}[ss']$ & $\star\star$ & $\star\star$ \\
+        Score & $I^{-1}$ & $\E[ss']$ & $\star\star$ & $\star\star$ \\
         Levenberg-Marquardt & $-\tilde{H}^{-1}$ & 2nd ordre & $\star\star$ & $\star\star\star$ \\
         \bottomrule
     \end{tabular}
@@ -1662,7 +1608,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
         \midrule
         Newton-Raphson & $-H(\theta_{(p)})^{-1}$ \\
         BHHH & $\left(\sum_i s_i s_i'\right)^{-1}$ \\
-        Score & $\left(\sum_i \mathbb{E}[s_i s_i']\right)^{-1}$ \\
+        Score & $\left(\sum_i \E[s_i s_i']\right)^{-1}$ \\
         Levenberg-Marquardt & $-\left(H - (1+\alpha)\mu_H I\right)^{-1}$ \\
         \bottomrule
     \end{tabular}

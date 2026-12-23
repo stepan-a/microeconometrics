@@ -1,94 +1,22 @@
-\documentclass[10pt,aspectratio=169]{beamer}
+\synctex=1
+\documentclass[11pt,aspectratio=169]{beamer}
 
-% ============================================
-% PACKAGES
-% ============================================
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[french,provide=*]{babel}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{mathtools}
-\usepackage{bm}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,patterns,shapes,calc,decorations.pathreplacing}
-\usepackage{hyperref}
+\usepackage{variables-qualitatives}
 
-
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
-
-% ============================================
-% THEME ET COULEURS
-% ============================================
-\usetheme{Madrid}
-\usecolortheme{whale}
-
-\definecolor{darkblue}{RGB}{0,51,102}
-\definecolor{lightblue}{RGB}{230,240,250}
-\definecolor{darkgreen}{RGB}{0,102,51}
-\definecolor{darkred}{RGB}{153,0,0}
-\definecolor{orange}{RGB}{255,128,0}
-
-\setbeamercolor{structure}{fg=darkblue}
-\setbeamercolor{block title}{bg=darkblue,fg=white}
-\setbeamercolor{block body}{bg=lightblue,fg=black}
-\setbeamercolor{block title example}{bg=darkgreen,fg=white}
-\setbeamercolor{block body example}{bg=green!10,fg=black}
-\setbeamercolor{block title alerted}{bg=darkred,fg=white}
-\setbeamercolor{block body alerted}{bg=red!10,fg=black}
-
-% ============================================
-% ENVIRONNEMENTS THÉORÈMES
-% ============================================
-\theoremstyle{definition}
-\newtheorem{definitionfr}{Définition}
-\newtheorem{exemplefr}{Exemple}
-\newtheorem{remarquefr}{Remarque}
-\newtheorem{propositionfr}{Proposition}
-\newtheorem{theoremefr}{Théorème}
-\newtheorem{corollairefr}{Corollaire}
-\newtheorem{lemmefr}{Lemme}
-\newtheorem{proprietefr}{Propriété}
-
-% ============================================
-% COMMANDES PERSONNALISÉES
-% ============================================
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Var}{\mathbb{V}}
-\newcommand{\Cov}{\mathrm{Cov}}
-\newcommand{\Prob}{\mathbb{P}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\N}{\mathbb{N}}
-\newcommand{\indep}{\perp\!\!\!\perp}
-\newcommand{\plim}{\overset{p}{\longrightarrow}}
-\newcommand{\dlim}{\overset{d}{\longrightarrow}}
-\newcommand{\aslim}{\overset{a.s.}{\longrightarrow}}
-\DeclareMathOperator*{\argmax}{arg\,max}
-\DeclareMathOperator*{\argmin}{arg\,min}
-
-% ============================================
-% INFORMATIONS DU DOCUMENT
-% ============================================
-\title{Économétrie des variables qualitatives}
-\subtitle{Introduction}
-\date{janvier 2026}
+\title{Introduction}
+\subtitle{Économétrie des variables qualitatives}
 
 \begin{document}
 
-% ============================================
-% PAGE DE TITRE
-% ============================================
 \begin{frame}
-    \titlepage
+\titlepage
 \end{frame}
 
-% ============================================
-% PLAN
-% ============================================
-\begin{frame}{Plan du cours}
+\begin{frame}{Plan}
+\tableofcontents
+\end{frame}
+
+\begin{frame}{Vue d'ensemble}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{block}{\textbf{PARTIE I} — Variables explicatives}
@@ -134,34 +62,6 @@
 % PARTIE I : VARIABLES QUALITATIVES EXPLICATIVES
 % ============================================
 
-{
-\setbeamercolor{background canvas}{bg=darkblue}
-\setbeamercolor{normal text}{fg=white}
-\usebeamercolor[fg]{normal text}
-\begin{frame}[plain]
-    \vfill
-    \begin{center}
-        {\Huge\bfseries PARTIE I}
-        
-        \vspace{1cm}
-        
-        {\LARGE Les variables qualitatives}
-        
-        \vspace{0.3cm}
-        
-        {\LARGE\bfseries EXPLICATIVES}
-        
-        \vspace{1.5cm}
-        
-        {\large Variables qualitatives à droite de l'équation}
-        
-        \vspace{0.3cm}
-        
-        {\large $y_i = f(\textcolor{orange}{D_i}, X_i) + u_i$}
-    \end{center}
-    \vfill
-\end{frame}
-}
 
 \section{Les variables qualitatives explicatives}
 
@@ -202,18 +102,20 @@
 
 % --------------------------------------------
 
+\subsection{Modèle sans terme constant}
+
 \begin{frame}{Modèle sans terme constant : formalisation}
-    \begin{definitionfr}[Variable qualitative polytomique]
+    \begin{definition}[Variable qualitative polytomique]
         Soit une variable qualitative à $p$ modalités. Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
         \[
         G_j = \{i : \text{individu } i \text{ appartient au groupe } j\}, \quad j = 1, \ldots, p
         \]
         où les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$.
-    \end{definitionfr}
+    \end{definition}
     
     \vspace{0.3cm}
     
-    \begin{definitionfr}[Indicatrices]
+    \begin{definition}[Indicatrices]
         Les variables dichotomiques associées sont définies par :
         \[
         D_{ji} = \begin{cases}
@@ -221,32 +123,29 @@
             0 & \text{si } i \notin G_j
         \end{cases}, \quad i = 1, \ldots, N
         \]
-    \end{definitionfr}
+    \end{definition}
 \end{frame}
 
 \begin{frame}{Propriétés fondamentales des indicatrices}
-    \begin{proprietefr}
+    \begin{propriete}
         Les variables indicatrices vérifient les propriétés suivantes :
         \begin{enumerate}
             \item \textbf{Idempotence} : $D_{ji}^2 = D_{ji}$ \quad (car $0^2 = 0$ et $1^2 = 1$)
             
-            \vspace{0.2cm}
             
             \item \textbf{Exclusivité mutuelle} : $D_{ji} \cdot D_{ki} = 0$ pour tout $j \neq k$
             
-            \vspace{0.2cm}
             
             \item \textbf{Effectif du groupe} : $\displaystyle\sum_{i=1}^{N} D_{ji} = N_j$
             
-            \vspace{0.2cm}
             
             \item \textbf{Fréquence du groupe} : $\displaystyle\frac{1}{N} \sum_{i=1}^{N} D_{ji} = \frac{N_j}{N}$
         \end{enumerate}
-    \end{proprietefr}
+    \end{propriete}
     
-    \begin{remarquefr}
+    \begin{remarque}
         La propriété 4 montre que pour les indicatrices, la moyenne arithmétique calcule des pourcentages.
-    \end{remarquefr}
+    \end{remarque}
 \end{frame}
 
 \begin{frame}{Le modèle linéaire avec indicatrices}
@@ -261,24 +160,19 @@
         \]
     \end{block}
     
-    \vspace{0.3cm}
     
-    \begin{propositionfr}[Interprétation des coefficients]
-        L'espérance conditionnelle dans le groupe $j$ est :
-        \[
-        \E(y_i \mid D_{1i}, \ldots, D_{pi}) = b_j \quad \text{si } i \in G_j
-        \]
-        Les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
-    \end{propositionfr}
+    \begin{proposition}[Interprétation des coefficients]
+        L'espérance conditionnelle dans le groupe $j$ est $\E(y_i \mid D_{1i}, \ldots, D_{pi}) = b_j$ pour $i \in G_j$ : les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
+    \end{proposition}
 \end{frame}
 
 \begin{frame}{Différence entre groupes}
-    \begin{corollairefr}
+    \begin{corollary}
         La différence entre deux coefficients s'interprète comme la différence des espérances conditionnelles :
         \[
         b_j - b_k = \E(y_i \mid i \in G_j) - \E(y_i \mid i \in G_k)
         \]
-    \end{corollairefr}
+    \end{corollary}
     
     \vspace{0.5cm}
     
@@ -342,13 +236,13 @@
         où $N_j = \sum_{i=1}^{N} D_{ji}$ est l'effectif du groupe $j$.
     \end{block}
     
-    \begin{theoremefr}[Estimateur MCO]
+    \begin{theorem}[Estimateur MCO]
         L'estimateur des MCO des coefficients est :
         \[
         \hat{b}_j = \frac{1}{N_j} \sum_{i \in G_j} y_i = \bar{y}_j
         \]
         C'est-à-dire la \alert{moyenne arithmétique de $y$ dans chaque groupe}.
-    \end{theoremefr}
+    \end{theorem}
 \end{frame}
 
 \begin{frame}{Démonstration détaillée}
@@ -389,6 +283,8 @@
 
 % --------------------------------------------
 
+\subsection{Modèle avec terme constant}
+
 \begin{frame}{Le problème de la multicolinéarité parfaite}
     \begin{alertblock}{Observation clé}
         Le terme constant $e = (1, \ldots, 1)'$ (vecteur de uns, de dimension $N \times 1$) est égal à la somme des indicatrices :
@@ -415,13 +311,13 @@
     
     \vspace{0.3cm}
     
-    \begin{propositionfr}[Relation avec le modèle complet]
+    \begin{proposition}[Relation avec le modèle complet]
         Les coefficients $c$ sont reliés aux coefficients $b$ du modèle sans constante par :
         \begin{align*}
             c_0 &= b_k \quad \text{(coefficient de la modalité de référence)} \\
             c_j &= b_j - b_k \quad \text{pour } j \neq k \quad \text{(écart à la référence)}
         \end{align*}
-    \end{propositionfr}
+    \end{proposition}
 \end{frame}
 
 \begin{frame}{Démonstration}
@@ -462,7 +358,7 @@
 \end{frame}
 
 \begin{frame}{Tests statistiques}
-    \begin{remarquefr}[Test de Fisher]
+    \begin{remarque}[Test de Fisher]
         Le test de Fisher sur le modèle avec terme constant teste l'hypothèse :
         \[
         H_0 : c_1 = c_2 = \cdots = c_{k-1} = c_{k+1} = \cdots = c_p = 0
@@ -472,16 +368,18 @@
         H_0 : \E(y_i \mid i \in G_j) = \E(y_i \mid i \in G_k) \quad \forall j \neq k
         \]
         C'est un \alert{test d'égalité des moyennes entre tous les groupes}.
-    \end{remarquefr}
+    \end{remarque}
     
     \vspace{0.3cm}
     
-    \begin{remarquefr}[Test de Student]
+    \begin{remarque}[Test de Student]
         Un test de Student sur $c_j$ teste l'égalité des moyennes entre le groupe $j$ et le groupe de référence $k$.
-    \end{remarquefr}
+    \end{remarque}
 \end{frame}
 
 % --------------------------------------------
+
+\subsection{Modèle avec variables explicatives}
 
 \begin{frame}{Extension avec variables quantitatives}
     \begin{block}{Spécification}
@@ -494,22 +392,22 @@
     
     \vspace{0.3cm}
     
-    \begin{propositionfr}[Espérance conditionnelle]
+    \begin{proposition}[Espérance conditionnelle]
         L'espérance conditionnelle dans le groupe $j$ est :
         \[
         \E(y_i \mid X_i, D_{ji} = 1) = X_i a + b_j
         \]
-    \end{propositionfr}
+    \end{proposition}
 \end{frame}
 
 \begin{frame}{Interprétation}
-    \begin{corollairefr}
+    \begin{corollary}
         La différence entre les groupes $j$ et $k$, \alert{à $X$ fixé}, est :
         \begin{align*}
             &\E(y_i \mid X_i, D_{ji} = 1) - \E(y_i \mid X_i, D_{ki} = 1) \\
             &\quad = (X_i a + b_j) - (X_i a + b_k) = b_j - b_k
         \end{align*}
-    \end{corollairefr}
+    \end{corollary}
     
     \vspace{0.4cm}
     
@@ -525,19 +423,21 @@
 
 % --------------------------------------------
 
+\subsection{Modèle avec produits croisés}
+
 \begin{frame}{Motivation : évaluation d'une politique}
     \begin{block}{Contexte}
         On étudie l'effet d'une mesure d'aide (affectée au hasard) sur une variable de performance $y_i$.
     \end{block}
     
-    \begin{definitionfr}[Indicatrice de traitement]
+    \begin{definition}[Indicatrice de traitement]
         \[
         D_i = \begin{cases}
             1 & \text{si l'individu } i \text{ est aidé} \\
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{definitionfr}
+    \end{definition}
     
     \begin{block}{Résultats potentiels}
         Pour chaque individu, deux résultats potentiels :
@@ -549,13 +449,13 @@
 \end{frame}
 
 \begin{frame}{Effet causal du traitement}
-    \begin{definitionfr}[Effet moyen du traitement]
+    \begin{definition}[Effet moyen du traitement]
         L'effet causal recherché est :
         \[
         \delta = \E(y_{1i} - y_{0i})
         \]
         C'est la moyenne des variations de performance associées à la mesure.
-    \end{definitionfr}
+    \end{definition}
     
     \vspace{0.3cm}
     
@@ -592,7 +492,7 @@
 \end{frame}
 
 \begin{frame}{Modèle avec interactions}
-    \begin{theoremefr}[Modèle avec produits croisés]
+    \begin{theorem}[Modèle avec produits croisés]
         Le modèle économétrique s'écrit :
         \[
         y_i = a_0 + X_i c_0 + D_i \cdot a + (D_i \otimes X_i) \cdot c + u_i
@@ -603,7 +503,7 @@
             \item $c = c_1 - c_0$ : modification des pentes par le traitement
             \item $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ : perturbation composite
         \end{itemize}
-    \end{theoremefr}
+    \end{theorem}
     
     \vspace{0.3cm}
     
@@ -613,36 +513,34 @@
 \end{frame}
 
 \begin{frame}{Rappel : le produit de Kronecker}
-    \begin{definitionfr}[Produit de Kronecker]
+    \begin{definition}[Produit de Kronecker]
         Soient $A = (a_{ij})$ une matrice de dimension $(m \times n)$ et $B$ une matrice de dimension $(p \times q)$. Le \alert{produit de Kronecker} $A \otimes B$ est la matrice de dimension $(mp \times nq)$ définie par blocs :
         \[
         A \otimes B = \begin{pmatrix}
             a_{11} B & a_{12} B & \cdots & a_{1n} B \\
-            a_{21} B & a_{22} B & \cdots & a_{2n} B \\
             \vdots & \vdots & \ddots & \vdots \\
             a_{m1} B & a_{m2} B & \cdots & a_{mn} B
         \end{pmatrix}
         \]
-    \end{definitionfr}
+    \end{definition}
 
-    \vspace{0.3cm}
 
-    \begin{exemplefr}[Application aux indicatrices]
+    \begin{example}[Application aux indicatrices]
         Avec $D_i = (D_{1i}, \ldots, D_{pi})$ vecteur $(1 \times p)$ et $X_i$ vecteur $(1 \times m)$ :
         \[
         D_i \otimes X_i = (D_{1i} X_i, D_{2i} X_i, \ldots, D_{pi} X_i)_{1 \times pm}
         \]
         Chaque bloc $D_{ji} X_i$ correspond aux variables $X$ \alert{multipliées par l'indicatrice} du groupe $j$.
-    \end{exemplefr}
+    \end{example}
 \end{frame}
 
 \begin{frame}{Calcul de l'effet moyen}
-    \begin{propositionfr}
+    \begin{proposition}
         L'effet du traitement est :
         \[
         \delta = \E(y_{1i} - y_{0i}) = (a_1 - a_0) + \E(X)(c_1 - c_0) = a + \E(X) c
         \]
-    \end{propositionfr}
+    \end{proposition}
     
     \begin{block}{Estimation}
         L'affectation étant aléatoire ($D_i$ indépendant de $(X_i, u_{0i}, u_{1i})$), un estimateur convergent est :
@@ -661,7 +559,7 @@
 \end{frame}
 
 \begin{frame}{Hétéroscédasticité induite}
-    \begin{remarquefr}[Structure de la variance]
+    \begin{remarque}[Structure de la variance]
         La perturbation composite $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ implique :
         \[
         \Var [u_i \mid D_i] = \begin{cases}
@@ -669,7 +567,7 @@
             \Var[u_{1i}] & \text{si } D_i = 1
         \end{cases}
         \]
-    \end{remarquefr}
+    \end{remarque}
     
     \vspace{0.3cm}
     
@@ -691,70 +589,38 @@
         où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.
     \end{block}
     
-    \begin{propositionfr}
-        L'espérance conditionnelle dans le groupe $j$ devient :
+    \begin{proposition}
+        L'espérance conditionnelle dans le groupe $j$ et la différence entre les groupes $j$ et $k$ sont :
         \[
-        \E(y_i \mid X_i, D_{ji} = 1) = X_i c_j + b_j
-        \]
-        La différence entre groupes $j$ et $k$ est :
-        \[
-        \gamma_i = X_i(c_j - c_k) + (b_j - b_k)
+        \E(y_i \mid X_i, D_{ji} = 1) = X_i c_j + b_j, \qquad \gamma_i = X_i(c_j - c_k) + (b_j - b_k)
         \]
         L'effet varie selon les caractéristiques individuelles $X_i$.
-    \end{propositionfr}
+    \end{proposition}
 \end{frame}
 
 \begin{frame}{Effet moyen et centrage}
-    \begin{theoremefr}
+    \begin{theorem}
         L'effet moyen est :
         \[
         \bar{\gamma} = \frac{1}{N} \sum_{i=1}^{N} \gamma_i = \bar{X}(c_j - c_k) + (b_j - b_k)
         \]
-    \end{theoremefr}
+    \end{theorem}
     
     \vspace{0.3cm}
     
-    \begin{corollairefr}[Méthode du centrage]
+    \begin{corollary}[Méthode du centrage]
         Si l'on centre $X$ avant de calculer les produits croisés ($\bar{X} = 0$), alors :
         \[
         \bar{\gamma} = b_j - b_k
         \]
         La différence de coefficients mesure directement l'écart moyen entre groupes, \alert{une fois éliminé l'effet des variables de $X$}.
-    \end{corollairefr}
+    \end{corollary}
 \end{frame}
 
 % ============================================
 % PARTIE II : VARIABLES QUALITATIVES EXPLIQUÉES
 % ============================================
 
-{
-\setbeamercolor{background canvas}{bg=darkgreen}
-\setbeamercolor{normal text}{fg=white}
-\usebeamercolor[fg]{normal text}
-\begin{frame}[plain]
-    \vfill
-    \begin{center}
-        {\Huge\bfseries PARTIE II}
-        
-        \vspace{1cm}
-        
-        {\LARGE Les variables qualitatives}
-        
-        \vspace{0.3cm}
-        
-        {\LARGE\bfseries EXPLIQUÉES}
-        
-        \vspace{1.5cm}
-        
-        {\large Variables qualitatives à gauche de l'équation}
-        
-        \vspace{0.3cm}
-        
-        {\large $\textcolor{orange}{y_i} \in \{0, 1, \ldots\} \quad \longleftarrow \quad f(X_i, \theta)$}
-    \end{center}
-    \vfill
-\end{frame}
-}
 
 \section{Les variables qualitatives expliquées}
 
@@ -770,17 +636,17 @@
     
     \vspace{0.3cm}
     
-    \begin{exemplefr}
+    \begin{example}
         \begin{itemize}
             \item Enquête Innovation (SESSI) : fait d'avoir innové, importance d'un déterminant
             \item Enquête Emploi (INSEE) : statut d'emploi, heures travaillées (observées seulement si emploi)
         \end{itemize}
-    \end{exemplefr}
+    \end{example}
 \end{frame}
 
 \begin{frame}{Classification des variables qualitatives expliquées}
     \begin{center}
-        \begin{tikzpicture}[scale=0.75, every node/.style={transform shape},
+        \begin{tikzpicture}[scale=0.7, every node/.style={transform shape},
             box/.style={rectangle, draw=darkblue, fill=lightblue, text width=2.8cm, align=center, minimum height=0.8cm, rounded corners, font=\small},
             arrow/.style={->, >=stealth, thick, darkblue}
         ]
@@ -788,7 +654,7 @@
         \node[box] (dicho) at (-6,-1.5) {Dichotomiques};
         \node[box] (poly) at (-2,-1.5) {Polytomiques ordonnées};
         \node[box] (count) at (2,-1.5) {Comptage};
-        \node[box] (cens) at (6,-1.5) {Censurées/tronquées};
+        \node[box] (cens) at (6,-1.5) {Censurées ou tronquées};
 
         \draw[arrow] (qual) -- (dicho);
         \draw[arrow] (qual) -- (poly);
@@ -800,8 +666,10 @@
 
 % --------------------------------------------
 
+\subsection{Variables dichotomiques}
+
 \begin{frame}{Définition et codage}
-    \begin{definitionfr}[Variable dichotomique]
+    \begin{definition}[Variable dichotomique]
         Une variable dichotomique ne peut prendre que deux modalités exclusives l'une de l'autre (oui/non, supérieur/inférieur à un seuil, etc.).
         
         \vspace{0.2cm}
@@ -813,16 +681,16 @@
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{definitionfr}
+    \end{definition}
     
-    \begin{exemplefr}[Innovation]
+    \begin{example}[Innovation]
         \[
         y_i = \begin{cases}
             1 & \text{si l'entreprise } i \text{ a innové} \\
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{exemplefr}
+    \end{example}
 \end{frame}
 
 
@@ -876,21 +744,19 @@ E[Y_i | X_i] = X_i'\beta = P(Y_i = 1 | X_i) \text{(loi de Bernoulli)}
 \end{frame}
 
 %==============================================================================
-\section{Problème 1 : Hétéroscédasticité structurelle}
+\subsection{Problème 1 : hétéroscédasticité structurelle}
 %==============================================================================
 
 \begin{frame}{Problème 1 : Hétéroscédasticité structurelle}
 
 $Y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i'\beta$.
 
-\bigskip
 
 \textbf{Variance conditionnelle :}
 \[
 \text{Var}(Y_i | X_i) = p_i(1-p_i) = X_i'\beta \cdot (1 - X_i'\beta)
 \]
 
-\bigskip
 
 \begin{center}
 \begin{tikzpicture}[scale=0.9]
@@ -910,7 +776,6 @@ $Y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i'\beta$.
 \end{tikzpicture}
 \end{center}
 
-\medskip
 
 $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \textbf{inhérente} au modèle.
 
@@ -948,7 +813,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 \end{frame}
 
 %==============================================================================
-\section{Problème 2 : Prédictions hors de [0,1]}
+\subsection{Problème 2 : prédictions hors de $[0,1]$}
 %==============================================================================
 
 \begin{frame}{Problème 2 : Prédictions hors de $[0,1]$}
@@ -1004,7 +869,7 @@ $\Rightarrow$ Des \textbf{probabilités négatives} ou \textbf{supérieures à 1
 \end{frame}
 
 %==============================================================================
-\section{Problème 3 : Non-normalité des résidus}
+\subsection{Problème 3 : non-normalité des résidus}
 %==============================================================================
 
 \begin{frame}{Problème 3 : Non-normalité des résidus}
@@ -1042,7 +907,6 @@ Les résidus ne peuvent prendre que \textbf{deux valeurs} :
 \end{tikzpicture}
 \end{center}
 
-\medskip
 
 $\Rightarrow$ Distribution \textbf{bimodale}, clairement \textbf{non-gaussienne}.
 
@@ -1053,7 +917,7 @@ $\Rightarrow$ Les tests $t$ et $F$ (basés sur la normalité) sont invalides en 
 \end{frame}
 
 %==============================================================================
-\section{Problème 4 : Effets marginaux constants}
+\subsection{Problème 4 : effets marginaux constants}
 %==============================================================================
 
 \begin{frame}{Problème 4 : Effets marginaux constants (irréalistes)}
@@ -1118,7 +982,7 @@ $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} 
 \end{frame}
 
 %==============================================================================
-\section{Récapitulatif et solution}
+\subsection{Récapitulatif et solution}
 %==============================================================================
 
 \begin{frame}{Récapitulatif : limites du MPL}
@@ -1262,12 +1126,14 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 
 % --------------------------------------------
 
+\subsection{Variables polytomiques ordonnées}
+
 \begin{frame}{Le cas d'une variable polytomique ordonnée}
-    \begin{definitionfr}
+    \begin{definition}
         Variable qualitative à plus de deux modalités, ordonnées entre elles.
-    \end{definitionfr}
+    \end{definition}
     
-    \begin{exemplefr}
+    \begin{example}
         \begin{itemize}
             \item \textbf{Quantitative discrétisée} : part des produits innovants dans le CA
             \begin{center}
@@ -1279,11 +1145,11 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
                 \small "Pas du tout", "Un peu", "Moyennement", "Beaucoup"
             \end{center}
         \end{itemize}
-    \end{exemplefr}
+    \end{example}
     
-    \begin{remarquefr}
+    \begin{remarque}
         Dans les deux cas, les modalités traduisent un \alert{ordre} qui indique l'intensité de la variable.
-    \end{remarquefr}
+    \end{remarque}
 \end{frame}
 
 \begin{frame}{Modèle latent}
@@ -1350,14 +1216,12 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 \end{frame}
 
 \begin{frame}{Probabilités des modalités}
-    \begin{propositionfr}
-        La probabilité d'observer la modalité $j$ est :
-        \begin{align*}
-            \Prob(y_i = j \mid X_i) &= \Prob(\alpha_{j-1} < y_i^* \leq \alpha_j \mid X_i) \\
-            &= \Prob(y_i^* \leq \alpha_j \mid X_i) - \Prob(y_i^* \leq \alpha_{j-1} \mid X_i)
-        \end{align*}
-        pour $j = 1, \ldots, r$.
-    \end{propositionfr}
+    \begin{proposition}
+        La probabilité d'observer la modalité $j$ ($j = 1, \ldots, r$) est :
+        \[
+            \Prob(y_i = j \mid X_i) = \Prob(\alpha_{j-1} < y_i^* \leq \alpha_j \mid X_i) = \Prob(y_i^* \leq \alpha_j \mid X_i) - \Prob(y_i^* \leq \alpha_{j-1} \mid X_i)
+        \]
+    \end{proposition}
     
     \begin{block}{Modèle Probit ordonné}
         Si $u_i \sim \mathcal{N}(0, \sigma^2)$ :
@@ -1370,23 +1234,25 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 
 % --------------------------------------------
 
+\subsection{Variables de comptage}
+
 \begin{frame}{Le cas d'une variable de comptage}
-    \begin{definitionfr}
+    \begin{definition}
         Variable prenant ses valeurs dans $\N = \{0, 1, 2, \ldots\}$, représentant le nombre d'occurrences d'un événement.
-    \end{definitionfr}
+    \end{definition}
     
-    \begin{exemplefr}[Brevets]
+    \begin{example}[Brevets]
         Le nombre de brevets déposés par une entreprise sur une année :
         \begin{itemize}
             \item Valeurs entières positives ou nulles
             \item Événements relativement rares
             \item Beaucoup d'entreprises à 0 brevet
         \end{itemize}
-    \end{exemplefr}
+    \end{example}
     
-    \begin{remarquefr}
+    \begin{remarque}
         Ce n'est pas une variable quantitative classique : elle ne peut pas prendre de valeurs négatives et a une nature discrète.
-    \end{remarquefr}
+    \end{remarque}
 \end{frame}
 
 \begin{frame}{Modélisation}
@@ -1426,42 +1292,19 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
         \end{itemize}
     \end{block}
     
-    \begin{remarquefr}
+    \begin{remarque}
         Le modèle de Poisson homogène correspond à une loi de durée exponentielle pour le temps entre événements.
-    \end{remarquefr}
+    \end{remarque}
 \end{frame}
 
 % ============================================
 % RÉCAPITULATIF
 % ============================================
 
-{
-\setbeamercolor{background canvas}{bg=darkred}
-\setbeamercolor{normal text}{fg=white}
-\usebeamercolor[fg]{normal text}
-\begin{frame}[plain]
-    \vfill
-    \begin{center}
-        {\Huge\bfseries SYNTHÈSE}
-        
-        \vspace{1cm}
-        
-        {\LARGE Récapitulatif des deux parties}
-        
-        \vspace{1.5cm}
-        
-        \begin{tikzpicture}
-            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkblue] at (-3,0) {\textbf{Partie I : explicatives}};
-            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkgreen] at (3,0) {\textbf{Partie II : expliquées}};
-        \end{tikzpicture}
-    \end{center}
-    \vfill
-\end{frame}
-}
 
 \section{Récapitulatif}
 
-\begin{frame}{Synthèse — \textcolor{darkblue}{Partie I : Variables explicatives}}
+\begin{frame}{Synthèse — Partie I : variables explicatives}
     \begin{center}
         \small
         \begin{tabular}{lll}
@@ -1487,7 +1330,7 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     \end{alertblock}
 \end{frame}
 
-\begin{frame}{Synthèse — \textcolor{darkgreen}{Partie II : Variables expliquées}}
+\begin{frame}{Synthèse — Partie II : variables expliquées}
     \begin{center}
         \small
         \begin{tabular}{llll}

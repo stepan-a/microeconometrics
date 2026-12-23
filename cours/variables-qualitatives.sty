@@ -1,0 +1,92 @@
+% Préambule commun aux transparents du cours d'économétrie des variables
+% qualitatives.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{variables-qualitatives}
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[french,provide=*]{babel}
+\RequirePackage{amsmath,amssymb,amsfonts}
+\RequirePackage{mathtools}
+\RequirePackage{bm}
+\RequirePackage{booktabs}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes}
+
+% Couleurs pour les graphiques
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{darkgreen}{RGB}{0,102,51}
+\definecolor{darkred}{RGB}{139,0,0}
+\definecolor{lightblue}{RGB}{230,240,250}
+\definecolor{lightgreen}{RGB}{220,245,220}
+\definecolor{lightorange}{RGB}{255,240,220}
+\definecolor{orange}{RGB}{255,128,0}
+\definecolor{violet}{RGB}{102,0,153}
+\definecolor{gray}{gray}{0.4}
+
+% Police serif pour les mathématiques
+\usefonttheme[onlymath]{serif}
+
+% Git hash
+\RequirePackage{xstring}
+\RequirePackage{catchfile}
+\immediate\write18{git rev-parse HEAD > git.hash}
+\CatchFileDef{\HEAD}{git.hash}{\endlinechar=-1}
+\newcommand{\gitrevision}{\StrLeft{\HEAD}{7}}
+
+\RequirePackage{ccicons}
+
+% Pied de page personnalisé
+\setbeamertemplate{footline}{
+  \hfill\vspace*{1pt}\href{https://creativecommons.org/publicdomain/zero/1.0/deed.fr}{\cczero}\enspace\href{https://github.com/stepan-a/microeconometrics}{\gitrevision}\enspace--\enspace\insertframenumber/\inserttotalframenumber\enspace--\enspace\today\enspace}
+
+% Supprimer la barre de navigation
+\setbeamertemplate{navigation symbols}{}
+
+% Commandes personnalisées
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathbb{V}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Corr}{\mathrm{Corr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\plim}{\overset{p}{\longrightarrow}}
+\newcommand{\dlim}{\overset{d}{\longrightarrow}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% Blocs (théorèmes, définitions, propositions) en français, sur fond coloré
+\uselanguage{French}
+\languagepath{French}
+\deftranslation[to=French]{Theorem}{Théorème}
+\deftranslation[to=French]{Definition}{Définition}
+\deftranslation[to=French]{Lemma}{Lemme}
+\deftranslation[to=French]{Corollary}{Corollaire}
+\deftranslation[to=French]{Example}{Exemple}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{propriete}[theorem]{Propriété}
+\newtheorem{remarque}[theorem]{Remarque}
+\setbeamertemplate{theorems}[normal font]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{fg=darkblue,bg=darkblue!12}
+\setbeamercolor{block body}{bg=darkblue!4}
+
+% Étiquette des transparents complémentaires, à placer dans le titre
+\newcommand{\complementaire}{\quad{\footnotesize\color{darkred}[Complément]}}
+
+\author{}
+\date{}
+\institute{}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Plan}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\endinput
