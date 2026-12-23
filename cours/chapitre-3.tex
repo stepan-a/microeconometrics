@@ -43,14 +43,14 @@
 
 \begin{itemize}
 
-\item $X_i \sim \mathcal{N}(\mu, \sigma^2)$ avec $\mu \in \mathbb{R}$ et $\sigma^2 > 0$ :
+\item $y_i \sim \mathcal{N}(\mu, \sigma^2)$ avec $\mu \in \R$ et $\sigma^2 > 0$ :
   \[
-  f(x; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+  f(y; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(y-\mu)^2}{2\sigma^2}\right)
   \]
 
 \item Moments :
   \[
-  \E[X] = \mu, \qquad \Var[X] = \sigma^2
+  \E[y] = \mu, \qquad \Var[y] = \sigma^2
   \]
 
 \item On peut paramétrer par $(\mu, \sigma^2)$ ou par $(\mu, \sigma)$. Nous utilisons $(\mu, \sigma^2)$.
@@ -65,17 +65,17 @@
 
 \item Vraisemblance :
   \[
-  L(\mu, \sigma^2) = \prod_{i=1}^n \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right)
+  L(\mu, \sigma^2) = \prod_{i=1}^N \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(y_i-\mu)^2}{2\sigma^2}\right)
   \]
 
 \item Log-vraisemblance :
   \[
-  \ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log(\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2
+  \ell(\mu, \sigma^2) = -\frac{N}{2}\ln(2\pi) - \frac{N}{2}\ln(\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^N (y_i - \mu)^2
   \]
 
 \item On peut réécrire le dernier terme :
   \[
-  \sum_{i=1}^n (x_i - \mu)^2 = \sum_{i=1}^n (x_i - \bar{x})^2 + n(\bar{x} - \mu)^2
+  \sum_{i=1}^N (y_i - \mu)^2 = \sum_{i=1}^N (y_i - \bar{y})^2 + N(\bar{y} - \mu)^2
   \]
 
 \end{itemize}
@@ -88,12 +88,12 @@
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \quad \Rightarrow \quad \sum_{i=1}^n x_i = n\mu
+  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^N (y_i - \mu) = 0 \quad \Rightarrow \quad \sum_{i=1}^N y_i = N\mu
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\mu}_{MV} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
+  \boxed{\hat{\mu}_{MV} = \frac{1}{N}\sum_{i=1}^N y_i = \bar{y}}
   \]
 
 \item C'est la moyenne empirique.
@@ -108,20 +108,20 @@
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0
+  \frac{\partial \ell}{\partial \sigma^2} = -\frac{N}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^N (y_i - \mu)^2 = 0
   \]
 
-\item En remplaçant $\mu$ par $\hat{\mu} = \bar{x}$ :
+\item En remplaçant $\mu$ par $\hat{\mu} = \bar{y}$ :
   \[
-  \frac{n}{2\sigma^2} = \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \bar{x})^2
+  \frac{N}{2\sigma^2} = \frac{1}{2\sigma^4}\sum_{i=1}^N (y_i - \bar{y})^2
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2}
+  \boxed{\hat{\sigma}^2_{MV} = \frac{1}{N}\sum_{i=1}^N (y_i - \bar{y})^2}
   \]
 
-\item C'est la variance empirique (avec diviseur $n$, pas $n-1$).
+\item C'est la variance empirique (avec diviseur $N$, pas $N-1$).
 
 \end{itemize}
 
@@ -131,16 +131,16 @@
 
 \begin{itemize}
 
-\item Puisque $\hat{\mu} = \frac{1}{n}\sum_{i=1}^n X_i$ est une combinaison linéaire de variables normales indépendantes :
+\item Puisque $\hat{\mu} = \frac{1}{N}\sum_{i=1}^N y_i$ est une combinaison linéaire de variables normales indépendantes :
   \[
-  \hat{\mu} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)
+  \hat{\mu} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{N}\right)
   \]
 
 \item Propriétés :
   \begin{itemize}
     \item $\E[\hat{\mu}] = \mu$ : estimateur sans biais\newline
-    \item $\Var[\hat{\mu}] = \dfrac{\sigma^2}{n}$ : variance exacte\newline
-    \item Distribution exactement normale pour tout $n$
+    \item $\Var[\hat{\mu}] = \dfrac{\sigma^2}{N}$ : variance exacte\newline
+    \item Distribution exactement normale pour tout $N$
   \end{itemize}
 
 \end{itemize}
@@ -153,17 +153,17 @@
 
 \item On montre que :
   \[
-  \frac{n\hat{\sigma}^2}{\sigma^2} = \frac{\sum_{i=1}^n (X_i - \bar{X})^2}{\sigma^2} \sim \chi^2_{n-1}
+  \frac{N\hat{\sigma}^2}{\sigma^2} = \frac{\sum_{i=1}^N (y_i - \bar{y})^2}{\sigma^2} \sim \chi^2_{N-1}
   \]
 
-\item Puisque $\E[\chi^2_{n-1}] = n-1$ :
+\item Puisque $\E[\chi^2_{N-1}] = N-1$ :
   \[
-  \E\left[\frac{n\hat{\sigma}^2}{\sigma^2}\right] = n-1 \quad \Rightarrow \quad \E[\hat{\sigma}^2] = \frac{n-1}{n}\sigma^2
+  \E\left[\frac{N\hat{\sigma}^2}{\sigma^2}\right] = N-1 \quad \Rightarrow \quad \E[\hat{\sigma}^2] = \frac{N-1}{N}\sigma^2
   \]
 
 \item L'estimateur MV est biaisé : il sous-estime $\sigma^2$.\newline
 
-\item Biais : $\text{Biais}(\hat{\sigma}^2) = -\dfrac{\sigma^2}{n}$
+\item Biais : $\text{Biais}(\hat{\sigma}^2) = -\dfrac{\sigma^2}{N}$
 
 \end{itemize}
 
@@ -175,12 +175,12 @@
 
 \item L'estimateur sans biais de $\sigma^2$ est :
   \[
-  \boxed{S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2 = \frac{n}{n-1}\hat{\sigma}^2_{MV}}
+  \boxed{S^2 = \frac{1}{N-1}\sum_{i=1}^N (y_i - \bar{y})^2 = \frac{N}{N-1}\hat{\sigma}^2_{MV}}
   \]
 
 \item On a $\E[S^2] = \sigma^2$.\newline
 
-\item Le diviseur $n-1$ (et non $n$) correspond aux degrés de liberté : on perd un degré de liberté en estimant $\mu$ par $\bar{X}$.\newline
+\item Le diviseur $N-1$ (et non $N$) correspond aux degrés de liberté : on perd un degré de liberté en estimant $\mu$ par $\bar{y}$.\newline
 
 \item C'est l'estimateur utilisé par défaut dans la plupart des logiciels statistiques.
 
@@ -192,17 +192,17 @@
 
 \begin{itemize}
 
-\item Puisque $\Var[\chi^2_k] = 2k$, on a $\Var[\chi^2_{n-1}] = 2(n-1)$.\newline
+\item Puisque $\Var[\chi^2_k] = 2k$, on a $\Var[\chi^2_{N-1}] = 2(N-1)$.\newline
 
 \item Variance de l'estimateur MV :
   \[
-  \Var\left[\frac{n\hat{\sigma}^2}{\sigma^2}\right] = 2(n-1) \quad \Rightarrow \quad \frac{n^2}{\sigma^4}\Var[\hat{\sigma}^2] = 2(n-1)
+  \Var\left[\frac{N\hat{\sigma}^2}{\sigma^2}\right] = 2(N-1) \quad \Rightarrow \quad \frac{N^2}{\sigma^4}\Var[\hat{\sigma}^2] = 2(N-1)
   \]
   \[
-  \boxed{\Var[\hat{\sigma}^2] = \frac{2(n-1)\sigma^4}{n^2}}
+  \boxed{\Var[\hat{\sigma}^2] = \frac{2(N-1)\sigma^4}{N^2}}
   \]
 
-\item Pour $n$ grand : $\Var[\hat{\sigma}^2] \approx \dfrac{2\sigma^4}{n}$
+\item Pour $N$ grand : $\Var[\hat{\sigma}^2] \approx \dfrac{2\sigma^4}{N}$
 
 \end{itemize}
 
@@ -212,15 +212,15 @@
 
 \begin{itemize}
 
-\item Puisque $S^2 = \frac{n}{n-1}\hat{\sigma}^2$ :
+\item Puisque $S^2 = \frac{N}{N-1}\hat{\sigma}^2$ :
   \[
-  \Var[S^2] = \frac{n^2}{(n-1)^2}\Var[\hat{\sigma}^2] = \frac{n^2}{(n-1)^2} \cdot \frac{2(n-1)\sigma^4}{n^2}
+  \Var[S^2] = \frac{N^2}{(N-1)^2}\Var[\hat{\sigma}^2] = \frac{N^2}{(N-1)^2} \cdot \frac{2(N-1)\sigma^4}{N^2}
   \]
   \[
-  \boxed{\Var[S^2] = \frac{2\sigma^4}{n-1}}
+  \boxed{\Var[S^2] = \frac{2\sigma^4}{N-1}}
   \]
 
-\item Pour $n$ grand, $\Var[\hat{\sigma}^2_{MV}] < \Var[S^2]$.\newline
+\item Pour $N$ grand, $\Var[\hat{\sigma}^2_{MV}] < \Var[S^2]$.\newline
 
 \item L'estimateur MV (biaisé) a une variance légèrement plus faible que l'estimateur sans biais.
 
@@ -231,16 +231,16 @@
 \begin{frame}{Loi normale -- Indépendance de $\hat{\mu}$ et $\hat{\sigma}^2$}
 
 \begin{alertblock}{Théorème de Cochran}
-Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \bar{X})^2$ sont indépendants.
+Pour un échantillon i.i.d. de loi normale, $\bar{y}$ et $\sum_{i=1}^N(y_i - \bar{y})^2$ sont indépendants.
 \end{alertblock}
 
 \begin{itemize}
 
-\item Conséquence : $\hat{\mu} = \bar{X}$ et $\hat{\sigma}^2$ sont indépendants.\newline
+\item Conséquence : $\hat{\mu} = \bar{y}$ et $\hat{\sigma}^2$ sont indépendants.\newline
 
 \item Cette indépendance est cruciale pour construire la statistique de Student :
   \[
-  T = \frac{\bar{X} - \mu}{S/\sqrt{n}} \sim t_{n-1}
+  T = \frac{\bar{y} - \mu}{S/\sqrt{N}} \sim t_{N-1}
   \]
   où $S = \sqrt{S^2}$ est l'écart-type empirique corrigé.
 
@@ -254,13 +254,13 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Dérivées secondes :
   \[
-  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{n}{\sigma^2}
+  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{N}{\sigma^2}
   \]
   \[
-  \frac{\partial^2 \ell}{\partial (\sigma^2)^2} = \frac{n}{2\sigma^4} - \frac{1}{\sigma^6}\sum_{i=1}^n(x_i - \mu)^2
+  \frac{\partial^2 \ell}{\partial (\sigma^2)^2} = \frac{N}{2\sigma^4} - \frac{1}{\sigma^6}\sum_{i=1}^N(y_i - \mu)^2
   \]
   \[
-  \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^n(x_i - \mu)
+  \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^N(y_i - \mu)
   \]
 
 \end{itemize}
@@ -271,11 +271,11 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \begin{itemize}
 
-\item $\E\left[\sum_{i=1}^n(X_i - \mu)^2\right] = n\sigma^2$ et $\E\left[\sum_{i=1}^n(X_i - \mu)\right] = 0$\newline
+\item $\E\left[\sum_{i=1}^N(y_i - \mu)^2\right] = N\sigma^2$ et $\E\left[\sum_{i=1}^N(y_i - \mu)\right] = 0$\newline
 
 \item Matrice d'information de Fisher :
   \[
-  \boxed{I(\mu, \sigma^2) = \begin{pmatrix} \frac{n}{\sigma^2} & 0 \\ 0 & \frac{n}{2\sigma^4} \end{pmatrix}}
+  \boxed{I_N(\mu, \sigma^2) = \begin{pmatrix} \frac{N}{\sigma^2} & 0 \\ 0 & \frac{N}{2\sigma^4} \end{pmatrix}}
   \]
 
 \item La matrice est diagonale : $\mu$ et $\sigma^2$ sont orthogonaux.\newline
@@ -292,17 +292,17 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Pour $\mu$ :
   \[
-  \Var[\hat{\mu}] \geq \frac{1}{I_{\mu\mu}} = \frac{\sigma^2}{n}
+  \Var[\hat{\mu}] \geq \frac{1}{I_{\mu\mu}} = \frac{\sigma^2}{N}
   \]
-  Variance exacte de $\hat{\mu}$ : $\dfrac{\sigma^2}{n}$ $\Rightarrow$ efficace à distance finie.
+  Variance exacte de $\hat{\mu}$ : $\dfrac{\sigma^2}{N}$ $\Rightarrow$ efficace à distance finie.
 
 \item Pour $\sigma^2$, tout estimateur \textbf{sans biais} vérifie :
   \[
-  \Var[\tilde{\sigma}^2] \geq \frac{1}{I_{\sigma^2\sigma^2}} = \frac{2\sigma^4}{n}
+  \Var[\tilde{\sigma}^2] \geq \frac{1}{I_{\sigma^2\sigma^2}} = \frac{2\sigma^4}{N}
   \]
-  $S^2$ est sans biais, de variance $\dfrac{2\sigma^4}{n-1} > \dfrac{2\sigma^4}{n}$ : il n'est pas efficace à distance finie.
+  $S^2$ est sans biais, de variance $\dfrac{2\sigma^4}{N-1} > \dfrac{2\sigma^4}{N}$ : il n'est pas efficace à distance finie.
 
-\item $\hat{\sigma}^2_{MV}$ a une variance $\dfrac{2\sigma^4}{n}\left(1 - \dfrac{1}{n}\right)$ \textbf{inférieure} à la borne : ce n'est pas une contradiction, car il est biaisé et la borne ne s'applique pas à lui.\newline
+\item $\hat{\sigma}^2_{MV}$ a une variance $\dfrac{2\sigma^4}{N}\left(1 - \dfrac{1}{N}\right)$ \textbf{inférieure} à la borne : ce n'est pas une contradiction, car il est biaisé et la borne ne s'applique pas à lui.\newline
 
 \item L'estimateur MV de $\sigma^2$ est asymptotiquement efficace.
 
@@ -325,13 +325,13 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
   \hline
   Estimateur & Biais & Variance & EQM \\
   \hline
-  $\hat{\sigma}^2_{MV}$ & $-\sigma^2/n$ & $\frac{2(n-1)\sigma^4}{n^2}$ & $\frac{(2n-1)\sigma^4}{n^2}$ \\[0.5em]
-  $S^2$ & $0$ & $\frac{2\sigma^4}{n-1}$ & $\frac{2\sigma^4}{n-1}$ \\[0.3em]
+  $\hat{\sigma}^2_{MV}$ & $-\sigma^2/N$ & $\frac{2(N-1)\sigma^4}{N^2}$ & $\frac{(2N-1)\sigma^4}{N^2}$ \\[0.5em]
+  $S^2$ & $0$ & $\frac{2\sigma^4}{N-1}$ & $\frac{2\sigma^4}{N-1}$ \\[0.3em]
   \hline
   \end{tabular}
   \end{center}
 
-\item Pour $n \geq 2$ : $\text{EQM}(\hat{\sigma}^2_{MV}) < \text{EQM}(S^2)$ (l'estimateur MV biaisé a une EQM plus faible).
+\item Pour $N \geq 2$ : $\text{EQM}(\hat{\sigma}^2_{MV}) < \text{EQM}(S^2)$ (l'estimateur MV biaisé a une EQM plus faible).
 
 \end{itemize}
 
@@ -343,7 +343,7 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Estimateurs du maximum de vraisemblance :
   \[
-  \hat{\mu}_{MV} = \bar{X}, \qquad \hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n(X_i - \bar{X})^2
+  \hat{\mu}_{MV} = \bar{y}, \qquad \hat{\sigma}^2_{MV} = \frac{1}{N}\sum_{i=1}^N(y_i - \bar{y})^2
   \]
 
 \item Propriétés :
@@ -352,10 +352,10 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
   \hline
   & $\hat{\mu}$ & $\hat{\sigma}^2_{MV}$ \\
   \hline
-  Biais & 0 & $-\sigma^2/n$ \\
-  Variance & $\sigma^2/n$ & $2(n-1)\sigma^4/n^2$ \\
+  Biais & 0 & $-\sigma^2/N$ \\
+  Variance & $\sigma^2/N$ & $2(N-1)\sigma^4/N^2$ \\
   Efficace & Oui (exact) & Asymptotiquement \\
-  Distribution & $\mathcal{N}(\mu, \sigma^2/n)$ & $\frac{\sigma^2}{n}\chi^2_{n-1}$ \\
+  Distribution & $\mathcal{N}(\mu, \sigma^2/N)$ & $\frac{\sigma^2}{N}\chi^2_{N-1}$ \\
   \hline
   \end{tabular}
   \end{center}
@@ -397,15 +397,15 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \begin{itemize}
 
-\item $X_i \sim \text{Bernoulli}(p)$ avec $p \in (0,1)$ :
+\item $y_i \sim \text{Bernoulli}(p)$ avec $p \in \,]0,1[$ :
   \[
-  P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}
+  \Prob(y = y) = p^y (1-p)^{1-y}, \quad y \in \{0, 1\}
   \]
-  Ou : $P(X = 1) = p$, $P(X = 0) = 1 - p$\newline
+  Ou : $\Prob(y = 1) = p$, $\Prob(y = 0) = 1 - p$\newline
 
 \item Moments :
   \[
-  \E[X] = p, \qquad \Var[X] = p(1-p)
+  \E[y] = p, \qquad \Var[y] = p(1-p)
   \]
 
 \item La variance est maximale pour $p = 1/2$ (incertitude maximale).
@@ -420,14 +420,14 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Vraisemblance :
   \[
-  L(p) = \prod_{i=1}^n p^{x_i} (1-p)^{1-x_i} = p^{\sum_{i=1}^n x_i} (1-p)^{n - \sum_{i=1}^n x_i}
+  L(p) = \prod_{i=1}^N p^{y_i} (1-p)^{1-y_i} = p^{\sum_{i=1}^N y_i} (1-p)^{N - \sum_{i=1}^N y_i}
   \]
 
-\item En notant $S = \sum_{i=1}^n x_i$ le nombre de succès : $L(p) = p^S (1-p)^{n-S}$\newline
+\item En notant $S = \sum_{i=1}^N y_i$ le nombre de succès : $L(p) = p^S (1-p)^{N-S}$\newline
 
 \item Log-vraisemblance :
   \[
-  \ell(p) = S \log p + (n - S) \log(1-p)
+  \ell(p) = S \ln p + (N - S) \ln(1-p)
   \]
 
 \end{itemize}
@@ -440,16 +440,16 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial p} = \frac{S}{p} - \frac{n-S}{1-p} = 0 \quad \Rightarrow \quad S = pn
+  \frac{\partial \ell}{\partial p} = \frac{S}{p} - \frac{N-S}{1-p} = 0 \quad \Rightarrow \quad S = pn
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{p}_{MV} = \frac{S}{n} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
+  \boxed{\hat{p}_{MV} = \frac{S}{N} = \frac{1}{N}\sum_{i=1}^N y_i = \bar{y}}
   \]
   C'est la proportion empirique de succès.\newline
 
-\item Vérification : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{p^2} - \dfrac{n-S}{(1-p)^2} < 0$ \checkmark
+\item Vérification : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{p^2} - \dfrac{N-S}{(1-p)^2} < 0$ \checkmark
 
 \end{itemize}
 
@@ -459,16 +459,16 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \begin{itemize}
 
-\item La somme $S = \sum_{i=1}^n X_i$ suit une loi binomiale $\text{Bin}(n, p)$ :
+\item La somme $S = \sum_{i=1}^N y_i$ suit une loi binomiale $\text{Bin}(N, p)$ :
   \[
-  \E[S] = np, \qquad \Var[S] = np(1-p)
+  \E[S] = Np, \qquad \Var[S] = Np(1-p)
   \]
 
-\item Puisque $\hat{p} = S/n$ : $\E[\hat{p}] = p$ (estimateur sans biais).\newline
+\item Puisque $\hat{p} = S/N$ : $\E[\hat{p}] = p$ (estimateur sans biais).\newline
 
 \item Variance exacte :
   \[
-  \boxed{\Var[\hat{p}] = \frac{\Var[S]}{n^2} = \frac{np(1-p)}{n^2} = \frac{p(1-p)}{n}}
+  \boxed{\Var[\hat{p}] = \frac{\Var[S]}{N^2} = \frac{Np(1-p)}{N^2} = \frac{p(1-p)}{N}}
   \]
 
 \end{itemize}
@@ -481,17 +481,17 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \item Dérivée seconde de la log-vraisemblance :
   \[
-  \frac{\partial^2 \ell}{\partial p^2} = -\frac{S}{p^2} - \frac{n-S}{(1-p)^2}
+  \frac{\partial^2 \ell}{\partial p^2} = -\frac{S}{p^2} - \frac{N-S}{(1-p)^2}
   \]
 
-\item Espérance (avec $\E[S] = np$) :
+\item Espérance (avec $\E[S] = Np$) :
   \[
-  \E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = -\frac{np}{p^2} - \frac{n - np}{(1-p)^2} = -\frac{n}{p} - \frac{n}{1-p}
+  \E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = -\frac{Np}{p^2} - \frac{N - Np}{(1-p)^2} = -\frac{N}{p} - \frac{N}{1-p}
   \]
 
 \item Information de Fisher :
   \[
-  \boxed{I(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{n}{p} + \frac{n}{1-p} = \frac{n}{p(1-p)}}
+  \boxed{I_N(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{N}{p} + \frac{N}{1-p} = \frac{N}{p(1-p)}}
   \]
 
 \end{itemize}
@@ -502,14 +502,14 @@ Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \ba
 
 \begin{itemize}
 
-\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{1}{I(p)} = \dfrac{p(1-p)}{n}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{1}{I_N(p)} = \dfrac{p(1-p)}{N}$\newline
 
-\item Variance exacte de $\hat{p}$ : $\dfrac{p(1-p)}{n}$
+\item Variance exacte de $\hat{p}$ : $\dfrac{p(1-p)}{N}$
 
 \end{itemize}
 
 \begin{alertblock}{Résultat remarquable}
-L'estimateur $\hat{p} = \bar{X}$ atteint exactement la borne de Cramér-Rao.
+L'estimateur $\hat{p} = \bar{y}$ atteint exactement la borne de Cramér-Rao.
 
 C'est un estimateur efficace (pas seulement asymptotiquement).
 \end{alertblock}
@@ -520,18 +520,18 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item Distribution exacte (puisque $S = n\hat{p} \sim \text{Bin}(n, p)$) :
+\item Distribution exacte (puisque $S = N\hat{p} \sim \text{Bin}(N, p)$) :
   \[
-  P(\hat{p} = k/n) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k = 0, 1, \ldots, n
+  \Prob(\hat{p} = k/N) = \binom{N}{k} p^k (1-p)^{N-k}, \quad k = 0, 1, \ldots, N
   \]
 
 \item Distribution asymptotique (par le TCL) :
   \[
-  \sqrt{n}(\hat{p} - p) \xrightarrow{d} \mathcal{N}(0, p(1-p))
+  \sqrt{N}(\hat{p} - p) \dlim \mathcal{N}(0, p(1-p))
   \]
-  soit $\hat{p} \overset{\text{approx}}{\sim} \mathcal{N}\left(p, \frac{p(1-p)}{n}\right)$\newline
+  soit $\hat{p} \overset{a}{\sim} \mathcal{N}\left(p, \frac{p(1-p)}{N}\right)$\newline
 
-\item Cette approximation est bonne pour $np \geq 5$ et $n(1-p) \geq 5$.
+\item Cette approximation est bonne pour $Np \geq 5$ et $N(1-p) \geq 5$.
 
 \end{itemize}
 
@@ -564,14 +564,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item $X_i \sim \text{Poisson}(\lambda)$ avec $\lambda > 0$ :
+\item $y_i \sim \text{Poisson}(\lambda)$ avec $\lambda > 0$ :
   \[
-  P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
+  \Prob(y = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
   \]
 
 \item Moments :
   \[
-  \E[X] = \lambda, \qquad \Var[X] = \lambda
+  \E[y] = \lambda, \qquad \Var[y] = \lambda
   \]
 
 \item L'égalité espérance = variance (\textbf{équidispersion}) est une propriété forte de la loi de Poisson, souvent démentie par les données ; la loi binomiale négative la relâche.
@@ -587,17 +587,17 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Espérance :
   \begin{align*}
-  \E[X] &= \sum_{k=1}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-1)!} = \lambda e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^{j}}{j!} = \lambda e^{-\lambda} \cdot e^{\lambda} = \boxed{\lambda}
+  \E[y] &= \sum_{k=1}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-1)!} = \lambda e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^{j}}{j!} = \lambda e^{-\lambda} \cdot e^{\lambda} = \boxed{\lambda}
   \end{align*}
 
-\item Calcul de $\E[X(X-1)]$ :
+\item Calcul de $\E[y(y-1)]$ :
   \[
-  \E[X(X-1)] = \sum_{k=2}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-2)!} = \lambda^2 e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^j}{j!} = \lambda^2
+  \E[y(y-1)] = \sum_{k=2}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-2)!} = \lambda^2 e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^j}{j!} = \lambda^2
   \]
 
-\item Donc $\E[X^2] = \lambda^2 + \lambda$, et :
+\item Donc $\E[y^2] = \lambda^2 + \lambda$, et :
   \[
-  \Var[X] = \E[X^2] - \E[X]^2 = \lambda^2 + \lambda - \lambda^2 = \boxed{\lambda}
+  \Var[y] = \E[y^2] - \E[y]^2 = \lambda^2 + \lambda - \lambda^2 = \boxed{\lambda}
   \]
 
 \end{itemize}
@@ -611,14 +611,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Vraisemblance :
   \[
-  L(\lambda) = \prod_{i=1}^n \frac{\lambda^{x_i} e^{-\lambda}}{x_i!} = \frac{\lambda^{\sum_{i=1}^n x_i} e^{-n\lambda}}{\prod_{i=1}^n x_i!}
+  L(\lambda) = \prod_{i=1}^N \frac{\lambda^{y_i} e^{-\lambda}}{y_i!} = \frac{\lambda^{\sum_{i=1}^N y_i} e^{-N\lambda}}{\prod_{i=1}^N y_i!}
   \]
 
-\item En notant $S = \sum_{i=1}^n x_i$ : $L(\lambda) = \dfrac{\lambda^S e^{-n\lambda}}{\prod_{i=1}^n x_i!}$\newline
+\item En notant $S = \sum_{i=1}^N y_i$ : $L(\lambda) = \dfrac{\lambda^S e^{-N\lambda}}{\prod_{i=1}^N y_i!}$\newline
 
 \item Log-vraisemblance :
   \[
-  \ell(\lambda) = S \log \lambda - n\lambda - \sum_{i=1}^n \log(x_i!)
+  \ell(\lambda) = S \ln \lambda - N\lambda - \sum_{i=1}^N \ln(y_i!)
   \]
 
 \end{itemize}
@@ -631,12 +631,12 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \lambda} = \frac{S}{\lambda} - n = 0
+  \frac{\partial \ell}{\partial \lambda} = \frac{S}{\lambda} - N = 0
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\lambda}_{MV} = \frac{S}{n} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
+  \boxed{\hat{\lambda}_{MV} = \frac{S}{N} = \frac{1}{N}\sum_{i=1}^N y_i = \bar{y}}
   \]
   L'estimateur est la moyenne empirique.\newline
 
@@ -651,16 +651,16 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item La somme $S = \sum_{i=1}^n X_i \sim \text{Poisson}(n\lambda)$, donc :
+\item La somme $S = \sum_{i=1}^N y_i \sim \text{Poisson}(N\lambda)$, donc :
   \[
-  \E[S] = n\lambda, \qquad \Var[S] = n\lambda
+  \E[S] = N\lambda, \qquad \Var[S] = N\lambda
   \]
 
 \item L'estimateur est sans biais : $\E[\hat{\lambda}] = \lambda$\newline
 
 \item Variance exacte :
   \[
-  \boxed{\Var[\hat{\lambda}] = \frac{\Var[S]}{n^2} = \frac{n\lambda}{n^2} = \frac{\lambda}{n}}
+  \boxed{\Var[\hat{\lambda}] = \frac{\Var[S]}{N^2} = \frac{N\lambda}{N^2} = \frac{\lambda}{N}}
   \]
 
 \end{itemize}
@@ -676,14 +676,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   \frac{\partial^2 \ell}{\partial \lambda^2} = -\frac{S}{\lambda^2}
   \]
 
-\item Espérance (avec $\E[S] = n\lambda$) :
+\item Espérance (avec $\E[S] = N\lambda$) :
   \[
-  \E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\frac{n\lambda}{\lambda^2} = -\frac{n}{\lambda}
+  \E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\frac{N\lambda}{\lambda^2} = -\frac{N}{\lambda}
   \]
 
 \item Information de Fisher :
   \[
-  \boxed{I(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = \frac{n}{\lambda}}
+  \boxed{I_N(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = \frac{N}{\lambda}}
   \]
 
 \end{itemize}
@@ -694,14 +694,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I(\lambda)} = \dfrac{\lambda}{n}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I_N(\lambda)} = \dfrac{\lambda}{N}$\newline
 
-\item Variance exacte de $\hat{\lambda}$ : $\dfrac{\lambda}{n}$
+\item Variance exacte de $\hat{\lambda}$ : $\dfrac{\lambda}{N}$
 
 \end{itemize}
 
 \begin{alertblock}{Résultat remarquable}
-L'estimateur $\hat{\lambda} = \bar{X}$ atteint exactement la borne de Cramér-Rao.
+L'estimateur $\hat{\lambda} = \bar{y}$ atteint exactement la borne de Cramér-Rao.
 
 C'est un estimateur efficace (pas seulement asymptotiquement).
 \end{alertblock}
@@ -712,16 +712,16 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item Distribution exacte (puisque $n\hat{\lambda} = S \sim \text{Poisson}(n\lambda)$) :
+\item Distribution exacte (puisque $N\hat{\lambda} = S \sim \text{Poisson}(N\lambda)$) :
   \[
-  P(\hat{\lambda} = k/n) = \frac{(n\lambda)^k e^{-n\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
+  \Prob(\hat{\lambda} = k/N) = \frac{(N\lambda)^k e^{-N\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
   \]
 
 \item Distribution asymptotique (par le TCL) :
   \[
-  \sqrt{n}(\hat{\lambda} - \lambda) \xrightarrow{d} \mathcal{N}(0, \lambda)
+  \sqrt{N}(\hat{\lambda} - \lambda) \dlim \mathcal{N}(0, \lambda)
   \]
-  soit $\hat{\lambda} \overset{\text{approx}}{\sim} \mathcal{N}\left(\lambda, \frac{\lambda}{n}\right)$
+  soit $\hat{\lambda} \overset{a}{\sim} \mathcal{N}\left(\lambda, \frac{\lambda}{N}\right)$
 
 \end{itemize}
 
@@ -745,7 +745,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Propriété sans mémoire (seule loi continue la vérifiant) :
   \[
-  P(X > s + t \mid X > s) = P(X > t)
+  \Prob(y > s + t \mid y > s) = \Prob(y > t)
   \]
 
 \end{itemize}
@@ -756,17 +756,17 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item $X_1, \ldots, X_n \overset{iid}{\sim} \text{Exp}(\lambda)$ avec $\lambda > 0$ :
+\item $y_1, \ldots, y_N \overset{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$ avec $\lambda > 0$ :
   \[
-  f(x; \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0
+  f(y; \lambda) = \lambda e^{-\lambda y}, \quad y \geq 0
   \]
 
 \item Moments :
   \[
-  \E[X] = \frac{1}{\lambda}, \qquad \Var[X] = \frac{1}{\lambda^2}
+  \E[y] = \frac{1}{\lambda}, \qquad \Var[y] = \frac{1}{\lambda^2}
   \]
 
-\item La somme $S = \sum_{i=1}^n X_i$ est une statistique suffisante.
+\item La somme $S = \sum_{i=1}^N y_i$ est une statistique suffisante.
 
 \end{itemize}
 
@@ -778,12 +778,12 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Vraisemblance :
   \[
-  L(\lambda) = \prod_{i=1}^n \lambda e^{-\lambda x_i} = \lambda^n \exp\left(-\lambda \sum_{i=1}^n x_i\right)
+  L(\lambda) = \prod_{i=1}^N \lambda e^{-\lambda y_i} = \lambda^N \exp\left(-\lambda \sum_{i=1}^N y_i\right)
   \]
 
 \item Log-vraisemblance :
   \[
-  \ell(\lambda) = \log L(\lambda) = n \log \lambda - \lambda \sum_{i=1}^n x_i
+  \ell(\lambda) = \ln L(\lambda) = N \ln \lambda - \lambda \sum_{i=1}^N y_i
   \]
 
 \end{itemize}
@@ -796,15 +796,15 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \lambda} = \frac{n}{\lambda} - \sum_{i=1}^n x_i = 0
+  \frac{\partial \ell}{\partial \lambda} = \frac{N}{\lambda} - \sum_{i=1}^N y_i = 0
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\lambda}_{MV} = \frac{n}{\sum_{i=1}^n X_i} = \frac{1}{\bar{X}}}
+  \boxed{\hat{\lambda}_{MV} = \frac{N}{\sum_{i=1}^N y_i} = \frac{1}{\bar{y}}}
   \]
 
-\item Vérification : $\dfrac{\partial^2 \ell}{\partial \lambda^2} = -\dfrac{n}{\lambda^2} < 0$ \checkmark
+\item Vérification : $\dfrac{\partial^2 \ell}{\partial \lambda^2} = -\dfrac{N}{\lambda^2} < 0$ \checkmark
 
 \end{itemize}
 
@@ -814,16 +814,16 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item On a $\hat{\lambda} = n/S$ où $S = \sum_{i=1}^n X_i$.\newline
+\item On a $\hat{\lambda} = N/S$ où $S = \sum_{i=1}^N y_i$.\newline
 
 \item La somme $S$ a pour densité (loi Gamma) :
   \[
-  f_S(s) = \frac{\lambda^n s^{n-1} e^{-\lambda s}}{(n-1)!}, \quad s > 0
+  f_S(s) = \frac{\lambda^N s^{N-1} e^{-\lambda s}}{(N-1)!}, \quad s > 0
   \]
 
-\item Calcul de $\E[1/S]$ (pour $n > 1$) :
+\item Calcul de $\E[1/S]$ (pour $N > 1$) :
   \[
-  \E\left[\frac{1}{S}\right] = \frac{\lambda^n}{(n-1)!} \int_0^\infty s^{n-2} e^{-\lambda s} \, \dd s
+  \E\left[\frac{1}{S}\right] = \frac{\lambda^N}{(N-1)!} \int_0^\infty s^{N-2} e^{-\lambda s} \, \dd s
   \]
 
 \end{itemize}
@@ -836,14 +836,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item En utilisant $\displaystyle \int_0^\infty s^{k} e^{-\lambda s} \, \dd s = \frac{k!}{\lambda^{k+1}}$ :
   \[
-  \E\left[\frac{1}{S}\right] = \frac{\lambda^n}{(n-1)!} \cdot \frac{(n-2)!}{\lambda^{n-1}} = \frac{\lambda}{n-1}
+  \E\left[\frac{1}{S}\right] = \frac{\lambda^N}{(N-1)!} \cdot \frac{(N-2)!}{\lambda^{N-1}} = \frac{\lambda}{N-1}
   \]
 
-\item Donc $\E[\hat{\lambda}] = n \cdot \dfrac{\lambda}{n-1} = \dfrac{n\lambda}{n-1}$ (estimateur biaisé à distance finie).\newline
+\item Donc $\E[\hat{\lambda}] = N \cdot \dfrac{\lambda}{N-1} = \dfrac{N\lambda}{N-1}$ (estimateur biaisé à distance finie).\newline
 
-\item Calcul de $\E[1/S^2]$ (pour $n > 2$) :
+\item Calcul de $\E[1/S^2]$ (pour $N > 2$) :
   \[
-  \E\left[\frac{1}{S^2}\right] = \frac{\lambda^n}{(n-1)!} \cdot \frac{(n-3)!}{\lambda^{n-2}} = \frac{\lambda^2}{(n-1)(n-2)}
+  \E\left[\frac{1}{S^2}\right] = \frac{\lambda^N}{(N-1)!} \cdot \frac{(N-3)!}{\lambda^{N-2}} = \frac{\lambda^2}{(N-1)(N-2)}
   \]
 
 \end{itemize}
@@ -854,17 +854,17 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item $\E[\hat{\lambda}^2] = n^2 \cdot \E\left[\frac{1}{S^2}\right] = \dfrac{n^2 \lambda^2}{(n-1)(n-2)}$\newline
+\item $\E[\hat{\lambda}^2] = N^2 \cdot \E\left[\frac{1}{S^2}\right] = \dfrac{N^2 \lambda^2}{(N-1)(N-2)}$\newline
 
 \item Variance :
   \[
-  \Var[\hat{\lambda}] = \frac{n^2\lambda^2}{(n-1)(n-2)} - \frac{n^2\lambda^2}{(n-1)^2} = \frac{n^2\lambda^2}{(n-1)^2} \cdot \frac{1}{n-2}
+  \Var[\hat{\lambda}] = \frac{N^2\lambda^2}{(N-1)(N-2)} - \frac{N^2\lambda^2}{(N-1)^2} = \frac{N^2\lambda^2}{(N-1)^2} \cdot \frac{1}{N-2}
   \]
   \[
-  \boxed{\Var[\hat{\lambda}] = \frac{n^2 \lambda^2}{(n-1)^2(n-2)}}
+  \boxed{\Var[\hat{\lambda}] = \frac{N^2 \lambda^2}{(N-1)^2(N-2)}}
   \]
 
-\item Pour $n$ grand : $\Var[\hat{\lambda}] \approx \dfrac{\lambda^2}{n}$
+\item Pour $N$ grand : $\Var[\hat{\lambda}] \approx \dfrac{\lambda^2}{N}$
 
 \end{itemize}
 
@@ -876,14 +876,14 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Information de Fisher :
   \[
-  I(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\E\left[-\frac{n}{\lambda^2}\right] = \frac{n}{\lambda^2}
+  I_N(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\E\left[-\frac{N}{\lambda^2}\right] = \frac{N}{\lambda^2}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I(\lambda)} = \dfrac{\lambda^2}{n}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I_N(\lambda)} = \dfrac{\lambda^2}{N}$\newline
 
 \item Comparaison :
   \begin{itemize}
-    \item Variance exacte : $\dfrac{n^2 \lambda^2}{(n-1)^2(n-2)} \approx \dfrac{\lambda^2}{n}$ pour $n$ grand\newline
+    \item Variance exacte : $\dfrac{N^2 \lambda^2}{(N-1)^2(N-2)} \approx \dfrac{\lambda^2}{N}$ pour $N$ grand\newline
     \item L'estimateur atteint la borne de Cramér-Rao seulement asymptotiquement
   \end{itemize}
 
@@ -917,17 +917,17 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \begin{itemize}
 
-\item $X_i \sim \text{Geom}(p)$ avec $p \in (0,1)$ :
+\item $y_i \sim \text{Geom}(p)$ avec $p \in \,]0,1[$ :
   \[
-  P(X = k) = (1-p)^{k-1} p, \quad k = 1, 2, 3, \ldots
+  \Prob(y = k) = (1-p)^{k-1} p, \quad k = 1, 2, 3, \ldots
   \]
 
 \item Moments :
   \[
-  \E[X] = \frac{1}{p}, \qquad \Var[X] = \frac{1-p}{p^2}
+  \E[y] = \frac{1}{p}, \qquad \Var[y] = \frac{1-p}{p^2}
   \]
 
-\item La somme $S = \sum_{i=1}^n X_i$ est le nombre d'essais nécessaires pour obtenir $n$ succès : $S - n$ (le nombre d'échecs) suit la loi binomiale négative $\text{NegBin}(n, p)$ présentée plus loin.
+\item La somme $S = \sum_{i=1}^N y_i$ est le nombre d'essais nécessaires pour obtenir $N$ succès : $S - N$ (le nombre d'échecs) suit la loi binomiale négative $\text{NegBin}(N, p)$ présentée plus loin.
 
 \end{itemize}
 
@@ -967,11 +967,11 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   \int_0^q \frac{\dd x}{1-x} = \sum_{k=0}^{\infty} \int_0^q x^k \, \dd x
   \]
 
-\item À gauche : $-\log(1-q)$. À droite : $\sum_{j=1}^{\infty} \frac{q^j}{j}$\newline
+\item À gauche : $-\ln(1-q)$. À droite : $\sum_{j=1}^{\infty} \frac{q^j}{j}$\newline
 
-\item Conclusion : $\boxed{\displaystyle\sum_{k=1}^{\infty} \frac{q^k}{k} = -\log(1-q)}$\newline
+\item Conclusion : $\boxed{\displaystyle\sum_{k=1}^{\infty} \frac{q^k}{k} = -\ln(1-q)}$\newline
 
-\item Avec $q = 1-p$ : $\displaystyle\sum_{k=1}^{\infty} \frac{(1-p)^k}{k} = -\log(p)$
+\item Avec $q = 1-p$ : $\displaystyle\sum_{k=1}^{\infty} \frac{(1-p)^k}{k} = -\ln(p)$
 
 \end{itemize}
 
@@ -983,19 +983,19 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Espérance (avec $q = 1-p$) :
   \[
-  \E[X] = \sum_{k=1}^{\infty} k \cdot q^{k-1} p = p \sum_{k=1}^{\infty} k q^{k-1} = p \cdot \frac{1}{p^2} = \boxed{\frac{1}{p}}
+  \E[y] = \sum_{k=1}^{\infty} k \cdot q^{k-1} p = p \sum_{k=1}^{\infty} k q^{k-1} = p \cdot \frac{1}{p^2} = \boxed{\frac{1}{p}}
   \]
 
-\item Calcul de $\E[X(X-1)]$ :
+\item Calcul de $\E[y(y-1)]$ :
   \[
-  \E[X(X-1)] = \sum_{k=2}^{\infty} k(k-1) q^{k-1} p = pq \sum_{k=2}^{\infty} k(k-1) q^{k-2} = pq \cdot \frac{2}{p^3} = \frac{2q}{p^2}
+  \E[y(y-1)] = \sum_{k=2}^{\infty} k(k-1) q^{k-1} p = pq \sum_{k=2}^{\infty} k(k-1) q^{k-2} = pq \cdot \frac{2}{p^3} = \frac{2q}{p^2}
   \]
 
-\item Donc $\E[X^2] = \frac{2q}{p^2} + \frac{1}{p} = \frac{2q + p}{p^2} = \frac{1+q}{p^2}$\newline
+\item Donc $\E[y^2] = \frac{2q}{p^2} + \frac{1}{p} = \frac{2q + p}{p^2} = \frac{1+q}{p^2}$\newline
 
 \item Variance :
   \[
-  \Var[X] = \E[X^2] - \E[X]^2 = \frac{1+q}{p^2} - \frac{1}{p^2} = \frac{q}{p^2} = \boxed{\frac{1-p}{p^2}}
+  \Var[y] = \E[y^2] - \E[y]^2 = \frac{1+q}{p^2} - \frac{1}{p^2} = \frac{q}{p^2} = \boxed{\frac{1-p}{p^2}}
   \]
 
 \end{itemize}
@@ -1008,12 +1008,12 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Vraisemblance :
   \[
-  L(p) = \prod_{i=1}^n (1-p)^{x_i-1} p = p^n (1-p)^{\sum_{i=1}^n x_i - n}
+  L(p) = \prod_{i=1}^N (1-p)^{y_i-1} p = p^N (1-p)^{\sum_{i=1}^N y_i - N}
   \]
 
-\item Log-vraisemblance (avec $S = \sum_{i=1}^n x_i$) :
+\item Log-vraisemblance (avec $S = \sum_{i=1}^N y_i$) :
   \[
-  \ell(p) = n \log p + (S - n) \log(1-p)
+  \ell(p) = N \ln p + (S - N) \ln(1-p)
   \]
 
 \end{itemize}
@@ -1026,12 +1026,12 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial p} = \frac{n}{p} - \frac{S - n}{1-p} = 0 \quad \Rightarrow \quad n = pS
+  \frac{\partial \ell}{\partial p} = \frac{N}{p} - \frac{S - N}{1-p} = 0 \quad \Rightarrow \quad N = pS
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{p}_{MV} = \frac{n}{\sum_{i=1}^n X_i} = \frac{1}{\bar{X}}}
+  \boxed{\hat{p}_{MV} = \frac{N}{\sum_{i=1}^N y_i} = \frac{1}{\bar{y}}}
   \]
 
 \end{itemize}
@@ -1044,22 +1044,22 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
 
 \item Par l'inégalité de Jensen (puisque $g(x) = 1/x$ est convexe) :
   \[
-  \E[\hat{p}] = n \cdot \E\left[\frac{1}{S}\right] > n \cdot \frac{1}{\E[S]} = p
+  \E[\hat{p}] = N \cdot \E\left[\frac{1}{S}\right] > N \cdot \frac{1}{\E[S]} = p
   \]
   L'estimateur surestime $p$ en moyenne.\newline
 
-\item Calcul exact pour $n = 1$ (avec $\sum_{k=1}^{\infty} \frac{q^k}{k} = -\log(1-q)$) :
+\item Calcul exact pour $N = 1$ (avec $\sum_{k=1}^{\infty} \frac{q^k}{k} = -\ln(1-q)$) :
   \[
-  \E\left[\frac{1}{X}\right] = \frac{p}{q}\sum_{k=1}^{\infty} \frac{q^k}{k} = -\frac{p \log p}{1-p}
+  \E\left[\frac{1}{y}\right] = \frac{p}{q}\sum_{k=1}^{\infty} \frac{q^k}{k} = -\frac{p \ln p}{1-p}
   \]
 
-\item Exemple : pour $p = 0{,}5$, $\E[\hat{p}] = \log 2 \approx 0{,}693$, soit un biais de $+0{,}193$.
+\item Exemple : pour $p = 0{,}5$, $\E[\hat{p}] = \ln 2 \approx 0{,}693$, soit un biais de $+0{,}193$.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Loi géométrique -- Biais ($n=1$) : représentation graphique}
+\begin{frame}{Loi géométrique -- Biais ($N=1$) : représentation graphique}
 
 \begin{center}
 \begin{tikzpicture}
@@ -1077,7 +1077,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
     grid style={dashed,gray!30},
 ]
 \addplot[blue, thick] {-x*ln(x)/(1-x)};
-\addlegendentry{$\E[\hat{p}] = -\frac{p \log p}{1-p}$}
+\addlegendentry{$\E[\hat{p}] = -\frac{p \ln p}{1-p}$}
 \addplot[red, dashed, thick, domain=0:1] {x};
 \addlegendentry{$p$ (valeur vraie)}
 \end{axis}
@@ -1093,19 +1093,19 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \begin{itemize}
 
-  \item Pour $S - n \sim \text{NegBin}(n, p)$, soit $P(S=k) = \binom{k-1}{n-1} p^n q^{k-n}$ pour $k \geq n$ :
+  \item Pour $S - N \sim \text{NegBin}(N, p)$, soit $\Prob(S=k) = \binom{k-1}{N-1} p^N q^{k-N}$ pour $k \geq N$ :
     \[
-      \E\left[\frac{1}{S}\right] = \sum_{k=n}^{\infty} \frac{1}{k} \binom{k-1}{n-1} p^n q^{k-n} \qquad (q = 1-p)
+      \E\left[\frac{1}{S}\right] = \sum_{k=N}^{\infty} \frac{1}{k} \binom{k-1}{N-1} p^N q^{k-N} \qquad (q = 1-p)
     \]
 
     \medskip
     
   \item En notant que : $\displaystyle\frac{1}{k} = \int_0^1 t^{k-1} \, \dd t$, il vient :
     \[
-      \E\left[\frac{1}{S}\right] = \sum_{k=n}^{\infty} \int_0^1 t^{k-1} \binom{k-1}{n-1} p^n q^{k-n} \, \dd t
+      \E\left[\frac{1}{S}\right] = \sum_{k=N}^{\infty} \int_0^1 t^{k-1} \binom{k-1}{N-1} p^N q^{k-N} \, \dd t
     \]
     \[
-      \Leftrightarrow \int_0^1 p^n t^{n-1} \sum_{j=0}^{\infty} \binom{j+n-1}{n-1} (tq)^{j} \, \dd t
+      \Leftrightarrow \int_0^1 p^N t^{N-1} \sum_{j=0}^{\infty} \binom{j+N-1}{N-1} (tq)^{j} \, \dd t
     \]
       
   \end{itemize}
@@ -1116,19 +1116,19 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \begin{itemize}
 
-  \item Sachant que $\sum_{j=0}^{\infty} \binom{j+n-1}{n-1} x^j = (1-x)^{-n}$, il vient~:
+  \item Sachant que $\sum_{j=0}^{\infty} \binom{j+N-1}{N-1} x^j = (1-x)^{-N}$, il vient~:
     \[
-      \E\left[\frac{1}{S}\right] = p^n \int_0^1 \frac{t^{n-1}}{(1-tq)^n} \, \dd t
+      \E\left[\frac{1}{S}\right] = p^N \int_0^1 \frac{t^{N-1}}{(1-tq)^N} \, \dd t
     \]
 
   \item En posant $u = 1 - tq$, on a $\dd t = -\frac{\dd u}{q}$, et :
     \[
-      \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^n \int_{1-q}^{1} \frac{(1-u)^{n-1}}{u^n} \, \dd u
+      \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^N \int_{1-q}^{1} \frac{(1-u)^{N-1}}{u^N} \, \dd u
     \]
 
   \item En posant $v = (1-u)/u$, on a $\dd u = -\frac{1}{(1+v)^2} \, \dd v$, et :
     \[
-        \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v
+        \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^N \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v
     \]
     
   \end{itemize}
@@ -1137,10 +1137,10 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{frame}{Loi géométrique -- Biais : formule exacte (3/5)}
 
-  \textbf{Vérification pour $n = 1$}~:\newline
+  \textbf{Vérification pour $N = 1$}~:\newline
   
     \[
-      \E\left[\frac{1}{X}\right] = \frac{p}{q} \int_0^{q/p} \frac{1}{1+v} \, \dd v = \frac{p}{q} \log\left(1 + \frac{q}{p}\right) = \frac{p}{q} \log\left(\frac{1}{p}\right) = -\frac{p \log p}{1-p} \quad \checkmark
+      \E\left[\frac{1}{y}\right] = \frac{p}{q} \int_0^{q/p} \frac{1}{1+v} \, \dd v = \frac{p}{q} \ln\left(1 + \frac{q}{p}\right) = \frac{p}{q} \ln\left(\frac{1}{p}\right) = -\frac{p \ln p}{1-p} \quad \checkmark
     \]
 
 \end{frame}
@@ -1163,9 +1163,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     
   \item Ainsi, pour tout $v \in [0, q/p]$~: $p \leq \frac{1}{1+v} \leq 1$\newline
 
-  \item En multipliant par $v^{n-1} \geq 0$, puis en intégrant sur $[0,q/p]$~:
+  \item En multipliant par $v^{N-1} \geq 0$, puis en intégrant sur $[0,q/p]$~:
   \[
-      \frac{p}{n}\left(\frac{q}{p}\right)^n \leq \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \leq \frac{1}{n}\left(\frac{q}{p}\right)^n
+      \frac{p}{N}\left(\frac{q}{p}\right)^N \leq \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \leq \frac{1}{N}\left(\frac{q}{p}\right)^N
     \]
 
   \end{itemize}
@@ -1175,9 +1175,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 \begin{frame}{Loi géométrique -- Biais : formule exacte (5/5)}
 
 
-  Finalement, en multipliant par $n\left(\frac{p}{q}\right)^n$~:
+  Finalement, en multipliant par $N\left(\frac{p}{q}\right)^N$~:
     \[
-      p \leq n\left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \leq 1
+      p \leq N\left(\frac{p}{q}\right)^N \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \leq 1
     \]
     \[
       \Leftrightarrow p \leq \E[\hat{p}] \leq 1
@@ -1189,21 +1189,21 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \end{frame}
 
-\begin{frame}{Loi géométrique -- Convergence : concentration de $v^{n-1}$}
+\begin{frame}{Loi géométrique -- Convergence : concentration de $v^{N-1}$}
 
   \begin{itemize}
 
-  \item Pour $n$ grand, $v^{n-1}$ se concentre près de la borne supérieure $v = q/p$.\newline
+  \item Pour $N$ grand, $v^{N-1}$ se concentre près de la borne supérieure $v = q/p$.\newline
 
   \item Considérons $v \in [0, q/p]$ avec $q/p > 0$~:\newline
     \begin{itemize}
-    \item Si $v < q/p$, alors $\frac{v}{q/p} < 1$, donc $\left(\frac{v}{q/p}\right)^{n-1} \to 0$ quand $n \to \infty$\newline
-    \item Plus $v$ est petit par rapport à $q/p$, plus $v^{n-1}$ décroît vite\newline
+    \item Si $v < q/p$, alors $\frac{v}{q/p} < 1$, donc $\left(\frac{v}{q/p}\right)^{N-1} \to 0$ quand $N \to \infty$\newline
+    \item Plus $v$ est petit par rapport à $q/p$, plus $v^{N-1}$ décroît vite\newline
   \end{itemize}
 
   \item  Découpons l'intégrale~:
     \[
-      \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v = \underbrace{\int_0^{q/p - \varepsilon} \frac{v^{n-1}}{1+v} \, \dd v}_{I_1} + \underbrace{\int_{q/p - \varepsilon}^{q/p} \frac{v^{n-1}}{1+v} \, \dd v}_{I_2}
+      \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v = \underbrace{\int_0^{q/p - \varepsilon} \frac{v^{N-1}}{1+v} \, \dd v}_{I_1} + \underbrace{\int_{q/p - \varepsilon}^{q/p} \frac{v^{N-1}}{1+v} \, \dd v}_{I_2}
     \]
     avec $\varepsilon > 0$ petit.
 \end{itemize}
@@ -1216,12 +1216,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \item Sur $[0, q/p - \varepsilon]$, on a $v \leq q/p - \varepsilon$ et $\frac{1}{1+v} \leq 1$, donc :
     \[
-      I_1 = \int_0^{q/p - \varepsilon} \frac{v^{n-1}}{1+v} \, \dd v \leq \int_0^{q/p - \varepsilon} v^{n-1} \, \dd v = \frac{(q/p - \varepsilon)^n}{n}
+      I_1 = \int_0^{q/p - \varepsilon} \frac{v^{N-1}}{1+v} \, \dd v \leq \int_0^{q/p - \varepsilon} v^{N-1} \, \dd v = \frac{(q/p - \varepsilon)^N}{N}
     \]
 
   \item En comparant avec l'intégrale totale~:
     \[
-      \frac{I_1}{\int_0^{q/p} v^{n-1} \, \dd v} \leq \frac{(q/p - \varepsilon)^n / n}{(q/p)^n / n} = \left(1 - \frac{\varepsilon p}{q}\right)^n \xrightarrow[n \to \infty]{} 0
+      \frac{I_1}{\int_0^{q/p} v^{N-1} \, \dd v} \leq \frac{(q/p - \varepsilon)^N / N}{(q/p)^N / N} = \left(1 - \frac{\varepsilon p}{q}\right)^N \xrightarrow[N \to \infty]{} 0
     \]
 
   \item La contribution de $I_1$ décroît \textbf{exponentiellement} vers 0.
@@ -1241,13 +1241,13 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 \item Ainsi, avec cette approximation :
   \[
     \begin{split}
-      I_2 &= \int_{q/p - \varepsilon}^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx p \int_{q/p - \varepsilon}^{q/p} v^{n-1} \, \dd v\\
-          &\approx p \cdot \frac{1}{n}\left[(q/p)^n - (q/p - \varepsilon)^n\right]\\
-          &\approx \frac{p}{n}(q/p)^n \left[1 - \left(1 - \frac{\varepsilon p}{q}\right)^n\right]
+      I_2 &= \int_{q/p - \varepsilon}^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx p \int_{q/p - \varepsilon}^{q/p} v^{N-1} \, \dd v\\
+          &\approx p \cdot \frac{1}{N}\left[(q/p)^N - (q/p - \varepsilon)^N\right]\\
+          &\approx \frac{p}{N}(q/p)^N \left[1 - \left(1 - \frac{\varepsilon p}{q}\right)^N\right]
     \end{split}
 \]
 
-\item Pour $n$ grand : $\left(1 - \frac{\varepsilon p}{q}\right)^n \to 0$, donc : $I_2 \approx \frac{p}{n}\left(\frac{q}{p}\right)^n$
+\item Pour $N$ grand : $\left(1 - \frac{\varepsilon p}{q}\right)^N \to 0$, donc : $I_2 \approx \frac{p}{N}\left(\frac{q}{p}\right)^N$
 
 \end{itemize}
 
@@ -1258,19 +1258,19 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \begin{itemize}
 
-  \item Puisque $I_1/I \to 0$ et $I_2 \approx \frac{p}{n}(q/p)^n$ :
+  \item Puisque $I_1/I \to 0$ et $I_2 \approx \frac{p}{N}(q/p)^N$ :
     \[
-      \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx \frac{p}{n}\left(\frac{q}{p}\right)^n \quad \text{pour } n \text{ grand}
+      \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx \frac{p}{N}\left(\frac{q}{p}\right)^N \quad \text{pour } N \text{ grand}
     \]
 
 
   \item On a donc~:
     \[
-      \E[\hat{p}] = n \left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx n \left(\frac{p}{q}\right)^n \cdot \frac{p}{n}\left(\frac{q}{p}\right)^n = p
+      \E[\hat{p}] = N \left(\frac{p}{q}\right)^N \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx N \left(\frac{p}{q}\right)^N \cdot \frac{p}{N}\left(\frac{q}{p}\right)^N = p
     \]
     et
     \[
-      \boxed{\text{Biais}(\hat{p}) = \E[\hat{p}] - p \xrightarrow[n \to \infty]{} 0}
+      \boxed{\text{Biais}(\hat{p}) = \E[\hat{p}] - p \xrightarrow[N \to \infty]{} 0}
     \]
 
     L'estimateur est \textbf{asymptotiquement sans biais}.
@@ -1285,22 +1285,22 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Variance exacte :
   \[
-  \Var[\hat{p}] = \E[\hat{p}^2] - \E[\hat{p}]^2 = n^2 \E\left[\frac{1}{S^2}\right] - n^2 \E\left[\frac{1}{S}\right]^2
+  \Var[\hat{p}] = \E[\hat{p}^2] - \E[\hat{p}]^2 = N^2 \E\left[\frac{1}{S^2}\right] - N^2 \E\left[\frac{1}{S}\right]^2
   \]
 
 \item On connaît $\E[1/S]$. Pour $\E[1/S^2]$, on utilise :
   \[
-  \frac{1}{k^2} = \int_0^1 \frac{-\log t}{1} \, t^{k-1} \, \dd t
+  \frac{1}{k^2} = \int_0^1 \frac{-\ln t}{1} \, t^{k-1} \, \dd t
   \]
 
 \item Il faut alors calculer l'intégrale suivante :
   \[
-  \E\left[\frac{1}{S^2}\right] = p^n \int_0^1 \frac{(-\log t) \, t^{n-1}}{(1-tq)^n} \, \dd t
+  \E\left[\frac{1}{S^2}\right] = p^N \int_0^1 \frac{(-\ln t) \, t^{N-1}}{(1-tq)^N} \, \dd t
   \]
 
-\item Cette intégrale n'a pas de forme simple, mais on peut montrer que pour $n$ grand :
+\item Cette intégrale n'a pas de forme simple, mais on peut montrer que pour $N$ grand :
   \[
-  \Var[\hat{p}] \sim \frac{p^2(1-p)}{n}
+  \Var[\hat{p}] \sim \frac{p^2(1-p)}{N}
   \]
 
 \end{itemize}
@@ -1312,23 +1312,23 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Problème : on connaît $\E[\bar{X}_n]$ et $\Var[\bar{X}_n]$, mais on veut $\Var[g(\bar{X}_n)]$ pour $g(x) = 1/x$.\newline
+\item Problème : on connaît $\E[\bar{y}]$ et $\Var[\bar{y}]$, mais on veut $\Var[g(\bar{y})]$ pour $g(x) = 1/x$.\newline
 
-\item Méthode delta : si $\sqrt{n}(\bar{X}_n - \mu) \xrightarrow{d} \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
+\item Méthode delta : si $\sqrt{N}(\bar{y} - \mu) \dlim \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
   \[
-  \sqrt{n}(g(\bar{X}_n) - g(\mu)) \xrightarrow{d} \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
+  \sqrt{N}(g(\bar{y}) - g(\mu)) \dlim \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
   \]
 
-\item Conséquence pratique pour $n$ grand :
+\item Conséquence pratique pour $N$ grand :
   \[
-  \boxed{\Var[g(\bar{X}_n)] \approx [g'(\mu)]^2 \cdot \Var[\bar{X}_n]}
+  \boxed{\Var[g(\bar{y})] \approx [g'(\mu)]^2 \cdot \Var[\bar{y}]}
   \]
 
-\item Justification par développement de Taylor de $g$ autour de $\mu = \E[\bar{X}_n]$ :
+\item Justification par développement de Taylor de $g$ autour de $\mu = \E[\bar{y}]$ :
   \[
-  g(\bar{X}_n) \approx g(\mu) + g'(\mu)(\bar{X}_n - \mu)
+  g(\bar{y}) \approx g(\mu) + g'(\mu)(\bar{y} - \mu)
   \]
-  d'où $\Var[g(\bar{X}_n)] \approx [g'(\mu)]^2 \Var[\bar{X}_n]$.
+  d'où $\Var[g(\bar{y})] \approx [g'(\mu)]^2 \Var[\bar{y}]$.
 
 \end{itemize}
 
@@ -1339,17 +1339,17 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item On a $\hat{p} = n/S = 1/\bar{X}_n = g(\bar{X}_n)$ avec $g(x) = 1/x$.\newline
+\item On a $\hat{p} = N/S = 1/\bar{y} = g(\bar{y})$ avec $g(x) = 1/x$.\newline
 
-\item Application : $\mu = 1/p$, $g'(x) = -1/x^2$, donc $g'(\mu) = -p^2$, et $\Var[\bar{X}_n] = \dfrac{1-p}{np^2}$.
+\item Application : $\mu = 1/p$, $g'(x) = -1/x^2$, donc $g'(\mu) = -p^2$, et $\Var[\bar{y}] = \dfrac{1-p}{Np^2}$.
   \[
-  \Var[\hat{p}] \approx p^4 \cdot \frac{1-p}{np^2}
+  \Var[\hat{p}] \approx p^4 \cdot \frac{1-p}{Np^2}
   \]
   \[
-  \boxed{\Var[\hat{p}] \approx \frac{p^2(1-p)}{n}}
+  \boxed{\Var[\hat{p}] \approx \frac{p^2(1-p)}{N}}
   \]
 
-\item Cette approximation est asymptotique : elle devient exacte quand $n \to \infty$.\newline
+\item Cette approximation est asymptotique : elle devient exacte quand $N \to \infty$.\newline
 
 \end{itemize}
 
@@ -1362,25 +1362,25 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Dérivée seconde :
   \[
-  \frac{\partial^2 \ell}{\partial p^2} = -\frac{n}{p^2} - \frac{S - n}{(1-p)^2}
+  \frac{\partial^2 \ell}{\partial p^2} = -\frac{N}{p^2} - \frac{S - N}{(1-p)^2}
   \]
 
-\item Sachant que $\E[S] = n\E[X] = n/p$ :
+\item Sachant que $\E[S] = N\E[y] = N/p$ :
   \[
-  I(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{n}{p^2} + \frac{n/p - n}{(1-p)^2} = \frac{n}{p^2} + \frac{n(1-p)}{p(1-p)^2}
+  I_N(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{N}{p^2} + \frac{N/p - N}{(1-p)^2} = \frac{N}{p^2} + \frac{N(1-p)}{p(1-p)^2}
   \]
   \[
-  \boxed{I(p) = \frac{n}{p^2(1-p)}}
+  \boxed{I_N(p) = \frac{N}{p^2(1-p)}}
   \]
 
-\item Borne de Cramér-Rao (cas sans biais) : $\Var[\hat{p}] \geq \dfrac{1}{I(p)} = \dfrac{p^2(1-p)}{n}$
+\item Borne de Cramér-Rao (cas sans biais) : $\Var[\hat{p}] \geq \dfrac{1}{I_N(p)} = \dfrac{p^2(1-p)}{N}$
 
 \end{itemize}
 
 \end{frame}
 
 
-\begin{frame}{Loi géométrique -- Efficacité : MSE vs borne de Cramér-Rao}
+\begin{frame}{Loi géométrique -- Efficacité : EQM vs borne de Cramér-Rao}
 
 \begin{itemize}
 
@@ -1388,7 +1388,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   
 \item On peut aussi calculer l'erreur quadratique moyenne de l'estimateur :
   \[
-  \text{MSE}[\hat{p}] = \Var[\hat{p}] + \text{Biais}[\hat{p}]^2
+  \text{EQM}(\hat{p}) = \Var[\hat{p}] + \text{Biais}(\hat{p})^2
   \]
 
 \item Exemple pour $p = 0{,}5$ :
@@ -1399,7 +1399,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \small
     \begin{tabular}{cccccc}
       \hline
-      $n$ & Biais$^2$ & Variance & CR & MSE & CR/Var \\
+      $N$ & Biais$^2$ & Variance & CR & EQM & CR/Var \\
       \hline
       1 & 0,037 & 0,102 & 0,125 & 0,139 & 123\% \\
       5 & 0,002 & 0,028 & 0,025 & 0,031 & 89\% \\
@@ -1411,7 +1411,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
   \medskip
 
-\item La variance représente l'essentiel du MSE. La part du biais est maximale en petit échantillon (environ 27\% pour $n = 1$), puis devient négligeable.
+\item La variance représente l'essentiel de l'EQM. La part du biais est maximale en petit échantillon (environ 27\% pour $N = 1$), puis devient négligeable.
 
 \end{itemize}
 
@@ -1421,7 +1421,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item L'efficacité dépend fortement de $p$ (ici pour $n = 5$) :
+\item L'efficacité dépend fortement de $p$ (ici pour $N = 5$) :
 
   \medskip
 
@@ -1429,7 +1429,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \small
     \begin{tabular}{ccccccc}
       \hline
-      $p$ & $\E[\hat{p}]$ & Biais & Variance & CR & MSE & CR/Var \\
+      $p$ & $\E[\hat{p}]$ & Biais & Variance & CR & EQM & CR/Var \\
       \hline
       0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\% \\
       0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\% \\
@@ -1444,7 +1444,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Pour $p$ grand : variance $<$ CR (possible car l'estimateur est biaisé)\newline
 
-\item Explication : pour $p$ petit, les $X_i$ sont grands et variables, amplifiant le biais de $\hat{p} = 1/\bar{X}$.
+\item Explication : pour $p$ petit, les $y_i$ sont grands et variables, amplifiant le biais de $\hat{p} = 1/\bar{y}$.
 
 \end{itemize}
 
@@ -1457,14 +1457,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Résumé :
   \begin{itemize}
-    \item L'estimateur $\hat{p} = n/S$ est biaisé pour $n$ fini\newline
+    \item L'estimateur $\hat{p} = N/S$ est biaisé pour $N$ fini\newline
     \item Le biais est positif : $\E[\hat{p}] > p$\newline
-    \item Le biais tend vers 0 quand $n \to \infty$ : estimateur asymptotiquement sans biais\newline
+    \item Le biais tend vers 0 quand $N \to \infty$ : estimateur asymptotiquement sans biais\newline
   \end{itemize}
 
-\item Quand $n \to \infty$ :
+\item Quand $N \to \infty$ :
   \[
-  \Var[\hat{p}] \sim \frac{p^2(1-p)}{n} = \frac{1}{I(p)}
+  \Var[\hat{p}] \sim \frac{p^2(1-p)}{N} = \frac{1}{I_N(p)}
   \]
 
 \item L'EMV $\hat{p}$ est asymptotiquement efficace, comme attendu.
@@ -1477,15 +1477,15 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item À partir de l'expression du biais, on peut construire un estimateur sans biais. Pour $n \geq 2$, considérons l'estimateur $\boxed{\tilde{p} = \dfrac{n-1}{S-1}}$.
+\item À partir de l'expression du biais, on peut construire un estimateur sans biais. Pour $N \geq 2$, considérons l'estimateur $\boxed{\tilde{p} = \dfrac{N-1}{S-1}}$.
 
-\item On utilise l'identité : $\dfrac{1}{k-1} \binom{k-1}{n-1} = \dfrac{1}{n-1} \binom{k-2}{n-2}$\newline
+\item On utilise l'identité : $\dfrac{1}{k-1} \binom{k-1}{N-1} = \dfrac{1}{N-1} \binom{k-2}{N-2}$\newline
 
 \item Calcul de l'espérance :
   \begin{align*}
-  \E\left[\frac{n-1}{S-1}\right] &= (n-1) \sum_{k=n}^{\infty} \frac{1}{k-1} \binom{k-1}{n-1} p^n q^{k-n} \\
-  &= \sum_{k=n}^{\infty} \binom{k-2}{n-2} p^n q^{k-n} = p^n \sum_{j=0}^{\infty} \binom{j+n-2}{n-2} q^j \\
-  &= p^n \cdot \frac{1}{(1-q)^{n-1}} = p^n \cdot \frac{1}{p^{n-1}} = \boxed{p}
+  \E\left[\frac{N-1}{S-1}\right] &= (N-1) \sum_{k=N}^{\infty} \frac{1}{k-1} \binom{k-1}{N-1} p^N q^{k-N} \\
+  &= \sum_{k=N}^{\infty} \binom{k-2}{N-2} p^N q^{k-N} = p^N \sum_{j=0}^{\infty} \binom{j+N-2}{N-2} q^j \\
+  &= p^N \cdot \frac{1}{(1-q)^{N-1}} = p^N \cdot \frac{1}{p^{N-1}} = \boxed{p}
   \end{align*}
 
 \end{itemize}
@@ -1496,16 +1496,16 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Pour $n=2$, on a $\tilde{p} = \frac{1}{S-1}$ avec $S - 2 \sim \text{NegBin}(2, p)$.\newline
+\item Pour $N=2$, on a $\tilde{p} = \frac{1}{S-1}$ avec $S - 2 \sim \text{NegBin}(2, p)$.\newline
 
 \item En utilisant des techniques similaires aux calculs précédents :
   \[
-  \E\left[\frac{1}{(S-1)^2}\right] = \frac{p^2}{1-p}\sum_{j=1}^{\infty}\frac{(1-p)^j}{j} = -\frac{p^2 \log p}{1-p}
+  \E\left[\frac{1}{(S-1)^2}\right] = \frac{p^2}{1-p}\sum_{j=1}^{\infty}\frac{(1-p)^j}{j} = -\frac{p^2 \ln p}{1-p}
   \]
 
-\item Variance exacte pour $n = 2$ :
+\item Variance exacte pour $N = 2$ :
   \[
-  \Var[\tilde{p}] = \E\left[\frac{1}{(S-1)^2}\right] - p^2 = -\frac{p^2 \log p}{1-p} - p^2
+  \Var[\tilde{p}] = \E\left[\frac{1}{(S-1)^2}\right] - p^2 = -\frac{p^2 \ln p}{1-p} - p^2
   \]
 
 \end{itemize}
@@ -1516,14 +1516,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Comparaison pour $n = 2$, $p = 0{,}5$ :\newline
+\item Comparaison pour $N = 2$, $p = 0{,}5$ :\newline
   \begin{center}
   \begin{tabular}{lccc}
   \hline
-  Estimateur & Variance & MSE & Biais \\
+  Estimateur & Variance & EQM & Biais \\
   \hline
-  $\tilde{p} = (n-1)/(S-1)$ (sans biais) & $0{,}097$ & $0{,}097$ & $0$ \\
-  $\hat{p} = n/S$ (EMV) & $0{,}067$ & $0{,}080$ & $0{,}114$ \\
+  $\tilde{p} = (N-1)/(S-1)$ (sans biais) & $0{,}097$ & $0{,}097$ & $0$ \\
+  $\hat{p} = N/S$ (EMV) & $0{,}067$ & $0{,}080$ & $0{,}114$ \\
   \hline
   Borne de Cramér-Rao & $0{,}0625$ & -- & -- \\
   \hline
@@ -1536,9 +1536,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Cependant :
   \[
-  \tilde{p} - \hat{p} = \frac{n-1}{S-1} - \frac{n}{S} = \frac{n - S}{S(S-1)} = O_p\!\left(\frac{1}{n}\right)
+  \tilde{p} - \hat{p} = \frac{N-1}{S-1} - \frac{N}{S} = \frac{N - S}{S(S-1)} = O_p\!\left(\frac{1}{N}\right)
   \]
-  donc $\sqrt{n}(\tilde{p} - \hat{p}) \to 0$ : l'EMV $\hat{p}$ étant asymptotiquement efficace, l'estimateur sans biais $\tilde{p}$ l'est aussi.
+  donc $\sqrt{N}(\tilde{p} - \hat{p}) \to 0$ : l'EMV $\hat{p}$ étant asymptotiquement efficace, l'estimateur sans biais $\tilde{p}$ l'est aussi.
 
 \end{itemize}
 
@@ -1563,7 +1563,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 \item Cas particuliers :\newline
   \begin{itemize}
     \item $\alpha = 1$ : loi exponentielle\newline
-    \item $\alpha = n/2$, $\beta = 1/2$ : loi du chi-deux à $n$ degrés de liberté
+    \item $\alpha = k/2$, $\beta = 1/2$ : loi du chi-deux à $k$ degrés de liberté
   \end{itemize}
 
 \end{itemize}
@@ -1574,17 +1574,17 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item $X_i \sim \text{Gamma}(\alpha, \beta)$ avec $\alpha > 0$ connu et $\beta > 0$ inconnu :
+\item $y_i \sim \text{Gamma}(\alpha, \beta)$ avec $\alpha > 0$ connu et $\beta > 0$ inconnu :
   \[
-  f(x; \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0
+  f(y; \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} y^{\alpha-1} e^{-\beta y}, \quad y > 0
   \]
 
 \item Moments :
   \[
-  \E[X] = \frac{\alpha}{\beta}, \qquad \Var[X] = \frac{\alpha}{\beta^2}
+  \E[y] = \frac{\alpha}{\beta}, \qquad \Var[y] = \frac{\alpha}{\beta^2}
   \]
 
-\item La somme $S = \sum_{i=1}^n X_i \sim \text{Gamma}(n\alpha, \beta)$.
+\item La somme $S = \sum_{i=1}^N y_i \sim \text{Gamma}(N\alpha, \beta)$.
 
 \end{itemize}
 
@@ -1596,7 +1596,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Log-vraisemblance :
   \begin{align*}
-  \ell(\beta) &= n\alpha \log \beta - n \log \Gamma(\alpha) + (\alpha - 1)\sum_{i=1}^n \log x_i - \beta \sum_{i=1}^n x_i
+  \ell(\beta) &= N\alpha \ln \beta - N \ln \Gamma(\alpha) + (\alpha - 1)\sum_{i=1}^N \ln y_i - \beta \sum_{i=1}^N y_i
   \end{align*}
 
 \end{itemize}
@@ -1609,12 +1609,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \beta} = \frac{n\alpha}{\beta} - \sum_{i=1}^n x_i = 0
+  \frac{\partial \ell}{\partial \beta} = \frac{N\alpha}{\beta} - \sum_{i=1}^N y_i = 0
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\beta}_{MV} = \frac{n\alpha}{\sum_{i=1}^n X_i} = \frac{\alpha}{\bar{X}}}
+  \boxed{\hat{\beta}_{MV} = \frac{N\alpha}{\sum_{i=1}^N y_i} = \frac{\alpha}{\bar{y}}}
   \]
 
 \item Si $\alpha$ était aussi inconnu, pas de forme explicite pour $\hat{\alpha}$.
@@ -1627,19 +1627,19 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item On a $\hat{\beta} = n\alpha/S$ où $S \sim \text{Gamma}(n\alpha, \beta)$.\newline
+\item On a $\hat{\beta} = N\alpha/S$ où $S \sim \text{Gamma}(N\alpha, \beta)$.\newline
 
-\item Pour $n\alpha > 2$ :
+\item Pour $N\alpha > 2$ :
   \[
-  \E[\hat{\beta}] = \frac{n\alpha \beta}{n\alpha - 1}, \quad \E[\hat{\beta}^2] = \frac{(n\alpha)^2 \beta^2}{(n\alpha - 1)(n\alpha - 2)}
+  \E[\hat{\beta}] = \frac{N\alpha \beta}{N\alpha - 1}, \quad \E[\hat{\beta}^2] = \frac{(N\alpha)^2 \beta^2}{(N\alpha - 1)(N\alpha - 2)}
   \]
 
 \item Variance exacte :
   \[
-  \boxed{\Var[\hat{\beta}] = \frac{(n\alpha)^2 \beta^2}{(n\alpha - 1)^2(n\alpha - 2)}}
+  \boxed{\Var[\hat{\beta}] = \frac{(N\alpha)^2 \beta^2}{(N\alpha - 1)^2(N\alpha - 2)}}
   \]
 
-\item Pour $n$ grand : $\Var[\hat{\beta}] \approx \dfrac{\beta^2}{n\alpha}$
+\item Pour $N$ grand : $\Var[\hat{\beta}] \approx \dfrac{\beta^2}{N\alpha}$
 
 \end{itemize}
 
@@ -1649,14 +1649,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \beta^2} = -\dfrac{n\alpha}{\beta^2}$\newline
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \beta^2} = -\dfrac{N\alpha}{\beta^2}$\newline
 
 \item Information de Fisher :
   \[
-  \boxed{I(\beta) = -\E\left[\frac{\partial^2 \ell}{\partial \beta^2}\right] = \frac{n\alpha}{\beta^2}}
+  \boxed{I_N(\beta) = -\E\left[\frac{\partial^2 \ell}{\partial \beta^2}\right] = \frac{N\alpha}{\beta^2}}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{\beta}] \geq \dfrac{\beta^2}{n\alpha}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{\beta}] \geq \dfrac{\beta^2}{N\alpha}$\newline
 
 \item Plus $\alpha$ est grand, plus l'estimation est précise.
 
@@ -1681,7 +1681,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \item Concentrations chimiques\newline
   \end{itemize}
 
-\item Caractéristique : $X$ suit une loi log-normale $\Leftrightarrow$ $\log X$ suit une loi normale.
+\item Caractéristique : $y$ suit une loi log-normale $\Leftrightarrow$ $\ln y$ suit une loi normale.
 
 \end{itemize}
 
@@ -1691,14 +1691,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item $X_i \sim \text{LogNormal}(\mu, \sigma^2)$ si $\log X_i \sim \mathcal{N}(\mu, \sigma^2)$ :
+\item $y_i \sim \text{LogNormal}(\mu, \sigma^2)$ si $\ln y_i \sim \mathcal{N}(\mu, \sigma^2)$ :
   \[
-  f(x; \mu, \sigma^2) = \frac{1}{x\sigma\sqrt{2\pi}} \exp\left(-\frac{(\log x - \mu)^2}{2\sigma^2}\right), \quad x > 0
+  f(y; \mu, \sigma^2) = \frac{1}{y\sigma\sqrt{2\pi}} \exp\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right), \quad y > 0
   \]
 
-\item Moments de $X$ :
+\item Moments de $y$ :
   \[
-  \E[X] = e^{\mu + \sigma^2/2}, \qquad \Var[X] = e^{2\mu + \sigma^2}\left(e^{\sigma^2} - 1\right)
+  \E[y] = e^{\mu + \sigma^2/2}, \qquad \Var[y] = e^{2\mu + \sigma^2}\left(e^{\sigma^2} - 1\right)
   \]
 
 \end{itemize}
@@ -1709,13 +1709,13 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item En posant $Y_i = \log X_i \sim \mathcal{N}(\mu, \sigma^2)$ :
+\item En posant $z_i = \ln y_i \sim \mathcal{N}(\mu, \sigma^2)$ :
   \begin{align*}
-  \ell(\mu, \sigma^2) &= -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log(\sigma^2) - \sum_{i=1}^n \log x_i \\
-  &\quad - \frac{1}{2\sigma^2}\sum_{i=1}^n (\log x_i - \mu)^2
+  \ell(\mu, \sigma^2) &= -\frac{N}{2}\ln(2\pi) - \frac{N}{2}\ln(\sigma^2) - \sum_{i=1}^N \ln y_i \\
+  &\quad - \frac{1}{2\sigma^2}\sum_{i=1}^N (\ln y_i - \mu)^2
   \end{align*}
 
-\item C'est la log-vraisemblance d'un échantillon normal sur les $Y_i = \log X_i$.
+\item C'est la log-vraisemblance d'un échantillon normal sur les $z_i = \ln y_i$.
 
 \end{itemize}
 
@@ -1727,12 +1727,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Conditions du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^n (\log x_i - \mu) = 0, \quad \frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (\log x_i - \mu)^2 = 0
+  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^N (\ln y_i - \mu) = 0, \quad \frac{\partial \ell}{\partial \sigma^2} = -\frac{N}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^N (\ln y_i - \mu)^2 = 0
   \]
 
 \item Solutions :
   \[
-  \boxed{\hat{\mu}_{MV} = \frac{1}{n}\sum_{i=1}^n \log X_i = \overline{\log X}}, \quad \boxed{\hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n (\log X_i - \hat{\mu})^2}
+  \boxed{\hat{\mu}_{MV} = \frac{1}{N}\sum_{i=1}^N \ln y_i = \overline{\ln y}}, \quad \boxed{\hat{\sigma}^2_{MV} = \frac{1}{N}\sum_{i=1}^N (\ln y_i - \hat{\mu})^2}
   \]
 
 \end{itemize}
@@ -1743,11 +1743,11 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Les $Y_i = \log X_i$ sont i.i.d. $\mathcal{N}(\mu, \sigma^2)$.\newline
+\item Les $z_i = \ln y_i$ sont i.i.d. $\mathcal{N}(\mu, \sigma^2)$.\newline
 
-\item Pour $\hat{\mu}$ : $\hat{\mu} = \bar{Y} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)$, donc $\boxed{\Var[\hat{\mu}] = \frac{\sigma^2}{n}}$\newline
+\item Pour $\hat{\mu}$ : $\hat{\mu} = \bar{z} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{N}\right)$, donc $\boxed{\Var[\hat{\mu}] = \frac{\sigma^2}{N}}$\newline
 
-\item Pour $\hat{\sigma}^2$ : $\dfrac{n\hat{\sigma}^2}{\sigma^2} \sim \chi^2_{n-1}$, donc $\boxed{\Var[\hat{\sigma}^2] = \frac{2(n-1)\sigma^4}{n^2}}$
+\item Pour $\hat{\sigma}^2$ : $\dfrac{N\hat{\sigma}^2}{\sigma^2} \sim \chi^2_{N-1}$, donc $\boxed{\Var[\hat{\sigma}^2] = \frac{2(N-1)\sigma^4}{N^2}}$
 
 \end{itemize}
 
@@ -1759,12 +1759,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Dérivées secondes :
   \[
-  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{n}{\sigma^2}, \quad \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^n (\log x_i - \mu)
+  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{N}{\sigma^2}, \quad \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^N (\ln y_i - \mu)
   \]
 
 \item Matrice d'information de Fisher :
   \[
-  \boxed{I(\mu, \sigma^2) = n \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\ 0 & \frac{1}{2\sigma^4} \end{pmatrix}}
+  \boxed{I_N(\mu, \sigma^2) = N \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\ 0 & \frac{1}{2\sigma^4} \end{pmatrix}}
   \]
 
 \item Les paramètres sont orthogonaux : $\hat{\mu}$ et $\hat{\sigma}^2$ sont asymptotiquement indépendants.
@@ -1790,7 +1790,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \item Énergie libérée par les tremblements de terre\newline
   \end{itemize}
 
-\item Propriété : décroissance en loi de puissance (queue épaisse) : $P(X > x) \propto x^{-\alpha}$
+\item Propriété : décroissance en loi de puissance (queue épaisse) : $\Prob(y > t) \propto t^{-\alpha}$
 
 \end{itemize}
 
@@ -1800,14 +1800,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item $X_i \sim \text{Pareto}(\alpha, x_m)$ avec $x_m > 0$ connu et $\alpha > 0$ inconnu :
+\item $y_i \sim \text{Pareto}(\alpha, y_m)$ avec $y_m > 0$ connu et $\alpha > 0$ inconnu :
   \[
-  f(x; \alpha) = \frac{\alpha x_m^\alpha}{x^{\alpha+1}}, \quad x \geq x_m
+  f(y; \alpha) = \frac{\alpha y_m^\alpha}{y^{\alpha+1}}, \quad y \geq y_m
   \]
 
 \item Moments (pour $\alpha > 2$) :
   \[
-  \E[X] = \frac{\alpha x_m}{\alpha - 1}, \qquad \Var[X] = \frac{\alpha x_m^2}{(\alpha-1)^2(\alpha-2)}
+  \E[y] = \frac{\alpha y_m}{\alpha - 1}, \qquad \Var[y] = \frac{\alpha y_m^2}{(\alpha-1)^2(\alpha-2)}
   \]
 
 \item Attention : la variance n'existe que si $\alpha > 2$.
@@ -1822,7 +1822,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Log-vraisemblance :
   \[
-  \ell(\alpha) = n \log \alpha + n\alpha \log x_m - (\alpha + 1)\sum_{i=1}^n \log x_i
+  \ell(\alpha) = N \ln \alpha + N\alpha \ln y_m - (\alpha + 1)\sum_{i=1}^N \ln y_i
   \]
 
 \end{itemize}
@@ -1835,12 +1835,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial \alpha} = \frac{n}{\alpha} + n \log x_m - \sum_{i=1}^n \log x_i = 0
+  \frac{\partial \ell}{\partial \alpha} = \frac{N}{\alpha} + N \ln y_m - \sum_{i=1}^N \ln y_i = 0
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{\alpha}_{MV} = \frac{n}{\sum_{i=1}^n \log X_i - n \log x_m} = \frac{n}{\sum_{i=1}^n \log(X_i/x_m)}}
+  \boxed{\hat{\alpha}_{MV} = \frac{N}{\sum_{i=1}^N \ln y_i - N \ln y_m} = \frac{N}{\sum_{i=1}^N \ln(y_i/y_m)}}
   \]
   C'est l'inverse de la moyenne des log-rapports.
 
@@ -1852,16 +1852,16 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Posons $Y_i = \log(X_i/x_m)$. Si $X_i \sim \text{Pareto}(\alpha, x_m)$, alors $Y_i \sim \text{Exp}(\alpha)$.\newline
+\item Posons $z_i = \ln(y_i/y_m)$. Si $y_i \sim \text{Pareto}(\alpha, y_m)$, alors $z_i \sim \text{Exp}(\alpha)$.\newline
 
-\item Donc $S = \sum_{i=1}^n Y_i \sim \text{Gamma}(n, \alpha)$ et $\hat{\alpha} = n/S$.\newline
+\item Donc $S = \sum_{i=1}^N z_i \sim \text{Gamma}(N, \alpha)$ et $\hat{\alpha} = N/S$.\newline
 
-\item Pour $n > 2$ : $\E[\hat{\alpha}] = \dfrac{n\alpha}{n-1}$
+\item Pour $N > 2$ : $\E[\hat{\alpha}] = \dfrac{N\alpha}{N-1}$
   \[
-  \boxed{\Var[\hat{\alpha}] = \frac{n^2 \alpha^2}{(n-1)^2(n-2)}}
+  \boxed{\Var[\hat{\alpha}] = \frac{N^2 \alpha^2}{(N-1)^2(N-2)}}
   \]
 
-\item Asymptotiquement : $\Var[\hat{\alpha}] \approx \dfrac{\alpha^2}{n}$
+\item Asymptotiquement : $\Var[\hat{\alpha}] \approx \dfrac{\alpha^2}{N}$
 
 \end{itemize}
 
@@ -1871,11 +1871,11 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \alpha^2} = -\dfrac{n}{\alpha^2}$ (ne dépend pas des observations !)\newline
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \alpha^2} = -\dfrac{N}{\alpha^2}$ (ne dépend pas des observations !)\newline
 
-\item Information de Fisher : $\boxed{I(\alpha) = \frac{n}{\alpha^2}}$\newline
+\item Information de Fisher : $\boxed{I_N(\alpha) = \frac{N}{\alpha^2}}$\newline
 
-\item Borne de Cramér-Rao : $\Var[\hat{\alpha}] \geq \dfrac{\alpha^2}{n}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{\alpha}] \geq \dfrac{\alpha^2}{N}$\newline
 
 \item Même forme que pour la loi exponentielle (lien via la transformation log).
 
@@ -1901,7 +1901,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Relations :\newline
   \begin{itemize}
-    \item $r = 1$ : $X + 1$ suit la loi géométrique (qui compte les essais, et non les échecs)\newline
+    \item $r = 1$ : $y + 1$ suit la loi géométrique (qui compte les essais, et non les échecs)\newline
     \item Mélange Poisson-Gamma : modélise la surdispersion
   \end{itemize}
 
@@ -1913,15 +1913,15 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item $X_i \sim \text{NegBin}(r, p)$ avec $r > 0$ connu et $p \in (0,1)$ inconnu :
+\item $y_i \sim \text{NegBin}(r, p)$ avec $r > 0$ connu et $p \in \,]0,1[$ inconnu :
   \[
-  P(X = k) = \binom{k + r - 1}{k}(1-p)^k p^r, \quad k = 0, 1, 2, \ldots
+  \Prob(y = k) = \binom{k + r - 1}{k}(1-p)^k p^r, \quad k = 0, 1, 2, \ldots
   \]
-  ($X$ = nombre d'échecs avant $r$ succès)\newline
+  ($y$ = nombre d'échecs avant $r$ succès)\newline
 
 \item Moments :
   \[
-  \E[X] = \frac{r(1-p)}{p}, \qquad \Var[X] = \frac{r(1-p)}{p^2}
+  \E[y] = \frac{r(1-p)}{p}, \qquad \Var[y] = \frac{r(1-p)}{p^2}
   \]
 
 \end{itemize}
@@ -1932,9 +1932,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Log-vraisemblance (avec $S = \sum_{i=1}^n x_i$) :
+\item Log-vraisemblance (avec $S = \sum_{i=1}^N y_i$) :
   \[
-  \ell(p) = \text{const} + S \log(1-p) + nr \log p
+  \ell(p) = \text{const} + S \ln(1-p) + Nr \ln p
   \]
 
 \end{itemize}
@@ -1947,12 +1947,12 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Condition du premier ordre :
   \[
-  \frac{\partial \ell}{\partial p} = -\frac{S}{1-p} + \frac{nr}{p} = 0 \quad \Rightarrow \quad nrp = S(1-p)
+  \frac{\partial \ell}{\partial p} = -\frac{S}{1-p} + \frac{Nr}{p} = 0 \quad \Rightarrow \quad Nrp = S(1-p)
   \]
 
 \item Solution :
   \[
-  \boxed{\hat{p}_{MV} = \frac{nr}{nr + S} = \frac{r}{r + \bar{X}}}
+  \boxed{\hat{p}_{MV} = \frac{Nr}{Nr + S} = \frac{r}{r + \bar{y}}}
   \]
 
 \end{itemize}
@@ -1965,11 +1965,11 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Méthode delta avec $g(x) = r/(r+x)$ et $g'(x) = -r/(r+x)^2$.\newline
 
-\item Avec $\E[\bar{X}] = r(1-p)/p$ : $r + \E[\bar{X}] = r/p$, donc $g'(\E[\bar{X}]) = -p^2/r$.\newline
+\item Avec $\E[\bar{y}] = r(1-p)/p$ : $r + \E[\bar{y}] = r/p$, donc $g'(\E[\bar{y}]) = -p^2/r$.\newline
 
 \item Variance approchée :
   \[
-  \Var[\hat{p}] \approx \frac{p^4}{r^2} \cdot \frac{r(1-p)}{np^2} = \boxed{\frac{p^2(1-p)}{nr}}
+  \Var[\hat{p}] \approx \frac{p^4}{r^2} \cdot \frac{r(1-p)}{Np^2} = \boxed{\frac{p^2(1-p)}{Nr}}
   \]
 
 \end{itemize}
@@ -1980,14 +1980,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{(1-p)^2} - \dfrac{nr}{p^2}$\newline
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{(1-p)^2} - \dfrac{Nr}{p^2}$\newline
 
-\item Espérance (avec $\E[S] = nr(1-p)/p$) :
+\item Espérance (avec $\E[S] = Nr(1-p)/p$) :
   \[
-  I(p) = \frac{nr(1-p)/p}{(1-p)^2} + \frac{nr}{p^2} = \boxed{\frac{nr}{p^2(1-p)}}
+  I_N(p) = \frac{Nr(1-p)/p}{(1-p)^2} + \frac{Nr}{p^2} = \boxed{\frac{Nr}{p^2(1-p)}}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{p^2(1-p)}{nr}$ \checkmark
+\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{p^2(1-p)}{Nr}$ \checkmark
 
 \end{itemize}
 
@@ -2009,7 +2009,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
     \item Finance : modèles à queues épaisses\newline
   \end{itemize}
 
-\item Exemple : si $X, Y \overset{iid}{\sim} \mathcal{N}(0,1)$, alors $X/Y \sim \text{Cauchy}(0,1)$.
+\item Exemple : si $Z_1, Z_2 \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0,1)$, alors $Z_1/Z_2 \sim \text{Cauchy}(0,1)$.
 
 \end{itemize}
 
@@ -2019,14 +2019,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item $X_i \sim \text{Cauchy}(\mu, \sigma)$ avec $\mu \in \mathbb{R}$ (position) et $\sigma > 0$ (échelle) :
+\item $y_i \sim \text{Cauchy}(\mu, \sigma)$ avec $\mu \in \R$ (position) et $\sigma > 0$ (échelle) :
   \[
-  f(x; \mu, \sigma) = \frac{1}{\pi\sigma\left(1 + \left(\frac{x-\mu}{\sigma}\right)^2\right)}
+  f(y; \mu, \sigma) = \frac{1}{\pi\sigma\left(1 + \left(\frac{y-\mu}{\sigma}\right)^2\right)}
   \]
 
 \item Fonction de répartition :
   \[
-  F(x; \mu, \sigma) = \frac{1}{\pi}\arctan\left(\frac{x-\mu}{\sigma}\right) + \frac{1}{2}
+  F(y; \mu, \sigma) = \frac{1}{\pi}\arctan\left(\frac{y-\mu}{\sigma}\right) + \frac{1}{2}
   \]
 
 \item Propriétés de symétrie :\newline
@@ -2049,14 +2049,14 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item Pour que $\E[X]$ existe, il faut que l'intégrale soit absolument convergente, i.e. $\E[|X|] < \infty$.\newline
+\item Pour que $\E[y]$ existe, il faut que l'intégrale soit absolument convergente, i.e. $\E[|y|] < \infty$.\newline
 
 \item Vérification pour $\mu = 0$, $\sigma = 1$ :
   \[
-  \E[|X|] = \int_{-\infty}^{\infty} \frac{|x|}{\pi(1+x^2)} \, \dd x = \frac{2}{\pi} \int_0^{\infty} \frac{x}{1+x^2} \, \dd x = \frac{2}{\pi} \left[\frac{1}{2}\log(1+x^2)\right]_0^{\infty} = +\infty
+  \E[|y|] = \int_{-\infty}^{\infty} \frac{|y|}{\pi(1+y^2)} \, \dd y = \frac{2}{\pi} \int_0^{\infty} \frac{y}{1+y^2} \, \dd y = \frac{2}{\pi} \left[\frac{1}{2}\ln(1+y^2)\right]_0^{\infty} = +\infty
   \]
 
-\item L'intégrale diverge logarithmiquement : $\E[X]$ n'existe pas.
+\item L'intégrale diverge logarithmiquement : $\E[y]$ n'existe pas.
 
 \end{itemize}
 
@@ -2066,16 +2066,16 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item Si $X_1, \ldots, X_n \overset{iid}{\sim} \text{Cauchy}(\mu, \sigma)$ :
+\item Si $y_1, \ldots, y_N \overset{\text{i.i.d.}}{\sim} \text{Cauchy}(\mu, \sigma)$ :
   \[
-  \bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i \sim \text{Cauchy}(\mu, \sigma)
+  \bar{y} = \frac{1}{N}\sum_{i=1}^N y_i \sim \text{Cauchy}(\mu, \sigma)
   \]
   La moyenne suit la même loi quelle que soit la taille de l'échantillon !\newline
 
   \begin{itemize}
     \item Fonction caractéristique d'une v.a. de Cauchy $\varphi(t) = e^{i\mu t - \sigma|t|}$\newline
-    \item Pour la somme : $\varphi_{\sum X_i}(t) = e^{in\mu t - n\sigma|t|}$\newline
-    \item Pour la moyenne : $\varphi_{\bar{X}}(t) = \varphi_{\sum X_i}(t/n) = e^{i\mu t - \sigma|t|}$
+    \item Pour la somme : $\varphi_{\sum y_i}(t) = e^{in\mu t - N\sigma|t|}$\newline
+    \item Pour la moyenne : $\varphi_{\bar{y}}(t) = \varphi_{\sum y_i}(t/N) = e^{i\mu t - \sigma|t|}$
   \end{itemize}
 
 \end{itemize}
@@ -2088,9 +2088,9 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Les conditions de Cramér-Rao sont satisfaites\newline
 
-\item Ces conditions ne requièrent pas l'existence des moments de $X$ !\newline
+\item Ces conditions ne requièrent pas l'existence des moments de $y$ !\newline
 
-\item L'information de Fisher fait intervenir $\E\left[\left(\frac{\partial \log f}{\partial \theta}\right)^2\right]$, pas $\E[X]$.
+\item L'information de Fisher fait intervenir $\E\left[\left(\frac{\partial \ln f}{\partial \theta}\right)^2\right]$, pas $\E[y]$.
 
 \end{itemize}
 
@@ -2102,12 +2102,12 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Cas général ($\mu$ et $\sigma$ inconnus) :
   \[
-  \ell(\mu, \sigma) = -n\log\pi - n\log\sigma - \sum_{i=1}^n \log\left(1 + \left(\frac{x_i - \mu}{\sigma}\right)^2\right)
+  \ell(\mu, \sigma) = -N\ln\pi - N\ln\sigma - \sum_{i=1}^N \ln\left(1 + \left(\frac{y_i - \mu}{\sigma}\right)^2\right)
   \]
 
 \item Cas simplifié ($\sigma = 1$ connu, estimation de $\mu$ seul) :
   \[
-  \ell(\mu) = -n\log\pi - \sum_{i=1}^n \log\left(1 + (x_i - \mu)^2\right)
+  \ell(\mu) = -N\ln\pi - \sum_{i=1}^N \ln\left(1 + (y_i - \mu)^2\right)
   \]
 
 \end{itemize}
@@ -2120,12 +2120,12 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Dérivée par rapport à $\mu$ (avec $\sigma = 1$) :
   \[
-  \frac{\partial \ell}{\partial \mu} = \sum_{i=1}^n \frac{2(x_i - \mu)}{1 + (x_i - \mu)^2} = 0
+  \frac{\partial \ell}{\partial \mu} = \sum_{i=1}^N \frac{2(y_i - \mu)}{1 + (y_i - \mu)^2} = 0
   \]
 
-\item En posant $u_i = x_i - \mu$, on cherche $\mu$ tel que :
+\item En posant $u_i = y_i - \mu$, on cherche $\mu$ tel que :
   \[
-  \sum_{i=1}^n \frac{u_i}{1 + u_i^2} = 0
+  \sum_{i=1}^N \frac{u_i}{1 + u_i^2} = 0
   \]
 
 \item C'est une somme pondérée où les observations extrêmes reçoivent un poids faible (la fonction $u \mapsto \frac{u}{1+u^2}$ est bornée par $\pm 1/2$).
@@ -2156,12 +2156,12 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item L'équation $\sum_{i=1}^n \frac{x_i - \mu}{1 + (x_i - \mu)^2} = 0$ n'a pas de forme fermée.\newline
+\item L'équation $\sum_{i=1}^N \frac{y_i - \mu}{1 + (y_i - \mu)^2} = 0$ n'a pas de forme fermée.\newline
 
 \item Méthodes de résolution :\newline
   \begin{itemize}
-    \item Newton-Raphson avec $\frac{\partial^2 \ell}{\partial \mu^2} = \sum_{i=1}^n \frac{2[(x_i-\mu)^2 - 1]}{[1 + (x_i - \mu)^2]^2}$\newline
-    \item Point fixe : $\mu^{(k+1)} = \frac{\sum_i w_i(\mu^{(k)}) x_i}{\sum_i w_i(\mu^{(k)})}$ avec $w_i(\mu) = \frac{1}{1+(x_i-\mu)^2}$\newline
+    \item Newton-Raphson avec $\frac{\partial^2 \ell}{\partial \mu^2} = \sum_{i=1}^N \frac{2[(y_i-\mu)^2 - 1]}{[1 + (y_i - \mu)^2]^2}$\newline
+    \item Point fixe : $\mu^{(k+1)} = \frac{\sum_i w_i(\mu^{(k)}) y_i}{\sum_i w_i(\mu^{(k)})}$ avec $w_i(\mu) = \frac{1}{1+(y_i-\mu)^2}$\newline
     \item Optimisation directe de $\ell(\mu)$\newline
   \end{itemize}
 
@@ -2177,15 +2177,15 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Score (avec $\sigma = 1$) :
   \[
-  \frac{\partial \log f}{\partial \mu} = \frac{2(x - \mu)}{1 + (x-\mu)^2}
+  \frac{\partial \ln f}{\partial \mu} = \frac{2(y - \mu)}{1 + (y-\mu)^2}
   \]
 
 \item Information de Fisher pour une observation :
   \[
-  I_1(\mu) = \E\left[\left(\frac{\partial \log f}{\partial \mu}\right)^2\right] = \int_{-\infty}^{\infty} \frac{4(x-\mu)^2}{[1+(x-\mu)^2]^2} \cdot \frac{1}{\pi[1+(x-\mu)^2]} \, \dd x
+  I_1(\mu) = \E\left[\left(\frac{\partial \ln f}{\partial \mu}\right)^2\right] = \int_{-\infty}^{\infty} \frac{4(y-\mu)^2}{[1+(y-\mu)^2]^2} \cdot \frac{1}{\pi[1+(y-\mu)^2]} \, \dd y
   \]
 
-\item En posant $u = x - \mu$ : $I_1(\mu) = \frac{4}{\pi} \int_{-\infty}^{\infty} \frac{u^2}{(1+u^2)^3} \, \dd u$
+\item En posant $u = y - \mu$ : $I_1(\mu) = \frac{4}{\pi} \int_{-\infty}^{\infty} \frac{u^2}{(1+u^2)^3} \, \dd u$
 
 \end{itemize}
 
@@ -2199,9 +2199,9 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Résultat : $I_1(\mu) = \frac{4}{\pi} \cdot \frac{\pi}{8} = \frac{1}{2}$\newline
 
-\item Information de Fisher pour $n$ observations :
+\item Information de Fisher pour $N$ observations :
   \[
-  \boxed{I_n(\mu) = \frac{n}{2}}
+  \boxed{I_N(\mu) = \frac{N}{2}}
   \]
 
 \end{itemize}
@@ -2212,19 +2212,19 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item Borne de Cramér-Rao : $\Var[\hat{\mu}_{MV}] \geq \frac{1}{I_n(\mu)} = \frac{2}{n}$\newline
+\item Borne de Cramér-Rao : $\Var[\hat{\mu}_{MV}] \geq \frac{1}{I_N(\mu)} = \frac{2}{N}$\newline
 
 \item L'EMV est asymptotiquement efficace :
   \[
-  \sqrt{n}(\hat{\mu}_{MV} - \mu) \xrightarrow{d} \mathcal{N}(0, 2)
+  \sqrt{N}(\hat{\mu}_{MV} - \mu) \dlim \mathcal{N}(0, 2)
   \]
 
 \item Variance asymptotique :
   \[
-  \boxed{\Var[\hat{\mu}_{MV}] \approx \frac{2}{n}}
+  \boxed{\Var[\hat{\mu}_{MV}] \approx \frac{2}{N}}
   \]
 
-\item Malgré l'absence de moments de $X$, l'EMV a une variance qui décroît en $1/n$ !
+\item Malgré l'absence de moments de $y$, l'EMV a une variance qui décroît en $1/N$ !
 
 \end{itemize}
 
@@ -2236,10 +2236,10 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item Équations de vraisemblance :
   \[
-  \frac{\partial \ell}{\partial \mu} = \frac{2}{\sigma^2}\sum_{i=1}^n \frac{x_i - \mu}{1 + \left(\frac{x_i - \mu}{\sigma}\right)^2} = 0
+  \frac{\partial \ell}{\partial \mu} = \frac{2}{\sigma^2}\sum_{i=1}^N \frac{y_i - \mu}{1 + \left(\frac{y_i - \mu}{\sigma}\right)^2} = 0
   \]
   \[
-  \frac{\partial \ell}{\partial \sigma} = -\frac{n}{\sigma} + \frac{2}{\sigma^3}\sum_{i=1}^n \frac{(x_i - \mu)^2}{1 + \left(\frac{x_i - \mu}{\sigma}\right)^2} = 0
+  \frac{\partial \ell}{\partial \sigma} = -\frac{N}{\sigma} + \frac{2}{\sigma^3}\sum_{i=1}^N \frac{(y_i - \mu)^2}{1 + \left(\frac{y_i - \mu}{\sigma}\right)^2} = 0
   \]
 
 \item Système non linéaire à résoudre numériquement (Newton-Raphson multidimensionnel).
@@ -2258,14 +2258,14 @@ La loi de Cauchy n'a ni espérance ni variance !
   \]
   Les paramètres sont orthogonaux.\newline
 
-\item Pour $n$ observations :
+\item Pour $N$ observations :
   \[
-  \boxed{I_n(\mu, \sigma) = \frac{n}{2\sigma^2}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}}
+  \boxed{I_N(\mu, \sigma) = \frac{N}{2\sigma^2}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}}
   \]
 
 \item Variances asymptotiques :
   \[
-  \Var[\hat{\mu}_{MV}] \approx \frac{2\sigma^2}{n}, \qquad \Var[\hat{\sigma}_{MV}] \approx \frac{2\sigma^2}{n}
+  \Var[\hat{\mu}_{MV}] \approx \frac{2\sigma^2}{N}, \qquad \Var[\hat{\sigma}_{MV}] \approx \frac{2\sigma^2}{N}
   \]
 
 \end{itemize}
@@ -2276,11 +2276,11 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item La médiane $\tilde{\mu}$ est un estimateur consistant avec :
+\item La médiane $\tilde{\mu}$ est un estimateur convergent avec :
   \[
-  \Var[\tilde{\mu}] \approx \frac{1}{4n[f(\mu)]^2} = \frac{\pi^2 \sigma^2}{4n}
+  \Var[\tilde{\mu}] \approx \frac{1}{4N[f(\mu)]^2} = \frac{\pi^2 \sigma^2}{4N}
   \]
-  Pour $\sigma = 1$ : $\Var[\tilde{\mu}] \approx \dfrac{2{,}47}{n}$\newline
+  Pour $\sigma = 1$ : $\Var[\tilde{\mu}] \approx \dfrac{2{,}47}{N}$\newline
 
 \item Tableau comparatif (pour $\sigma = 1$) :\newline
 
@@ -2289,9 +2289,9 @@ La loi de Cauchy n'a ni espérance ni variance !
 \hline
 Estimateur & Consistant ? & Var. asympt. & Efficacité \\
 \hline
-Moyenne $\bar{X}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
-Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4n) \approx 2{,}47/n$ & $81\%$ \\
-EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
+Moyenne $\bar{y}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
+Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4N) \approx 2{,}47/N$ & $81\%$ \\
+EMV $\hat{\mu}_{MV}$ & Oui & $2/N$ & $100\%$ \\
 \hline
 \end{tabular}
 \end{center}
@@ -2306,10 +2306,10 @@ EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
 
 \item Rapport des variances :
   \[
-  e(\tilde{\mu}, \hat{\mu}_{MV}) = \frac{\Var[\hat{\mu}_{MV}]}{\Var[\tilde{\mu}]} = \frac{2/n}{\pi^2/(4n)} = \frac{8}{\pi^2} \approx 0{,}81
+  e(\tilde{\mu}, \hat{\mu}_{MV}) = \frac{\Var[\hat{\mu}_{MV}]}{\Var[\tilde{\mu}]} = \frac{2/N}{\pi^2/(4N)} = \frac{8}{\pi^2} \approx 0{,}81
   \]
 
-\item Pour atteindre la même précision que l'EMV avec $n$ observations, la médiane nécessite environ $n/0{,}81 \approx 1{,}23n$ observations.\newline
+\item Pour atteindre la même précision que l'EMV avec $N$ observations, la médiane nécessite environ $N/0{,}81 \approx 1{,}23N$ observations.\newline
 
 \item Compromis pratique :\newline
   \begin{itemize}
@@ -2330,10 +2330,10 @@ EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
 
 \item La moyenne empirique ne converge pas (suit toujours une loi de Cauchy).\newline
 
-\item Malgré cela, l'EMV est consistant et asymptotiquement normal.\newline
+\item Malgré cela, l'EMV est convergent et asymptotiquement normal.\newline
 
-\item L'information de Fisher est bien définie : $I_n(\mu) = n/2$ (pour $\sigma = 1$).\newline
-\item Variance asymptotique de l'EMV : $2\sigma^2/n$.\newline
+\item L'information de Fisher est bien définie : $I_N(\mu) = N/2$ (pour $\sigma = 1$).\newline
+\item Variance asymptotique de l'EMV : $2\sigma^2/N$.\newline
 
 \item L'EMV est plus efficace que la médiane (rapport $\approx 81\%$).\newline
 
@@ -2371,15 +2371,15 @@ La loi uniforme est un exemple où les conditions de régularité de Cramér-Rao
 
 \begin{itemize}
 
-\item $X_i \sim U(0, \theta)$ avec $\theta > 0$ inconnu :
+\item $y_i \sim U(0, \theta)$ avec $\theta > 0$ inconnu :
   \[
-  f(x; \theta) = \begin{cases}
-  \frac{1}{\theta} & \text{si } 0 \leq x \leq \theta \\[0.3em]
+  f(y; \theta) = \begin{cases}
+  \frac{1}{\theta} & \text{si } 0 \leq y \leq \theta \\[0.3em]
   0 & \text{sinon}
   \end{cases}
   \]
 
-\item Moments : $\E[X] = \frac{\theta}{2}$, $\Var[X] = \frac{\theta^2}{12}$\newline
+\item Moments : $\E[y] = \frac{\theta}{2}$, $\Var[y] = \frac{\theta^2}{12}$\newline
 
 \end{itemize}
 
@@ -2395,19 +2395,19 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Vraisemblance :\newline
   \[
-  L(\theta) = \prod_{i=1}^n f(x_i; \theta) = \begin{cases}
-  \frac{1}{\theta^n} & \text{si } \theta \geq \max_i x_i \\[0.3em]
+  L(\theta) = \prod_{i=1}^N f(y_i; \theta) = \begin{cases}
+  \frac{1}{\theta^N} & \text{si } \theta \geq \max_i y_i \\[0.3em]
   0 & \text{sinon}
   \end{cases}
   \]
 
   \begin{itemize}
-    \item $L(\theta) = 0$ si $\theta < X_{(n)} = \max(X_1, \ldots, X_n)$\newline
-    \item $L(\theta) = \theta^{-n}$ est décroissante pour $\theta \geq X_{(n)}$\newline
-    \item Maximum atteint en $\theta = X_{(n)}$\newline
+    \item $L(\theta) = 0$ si $\theta < y_{(N)} = \max(y_1, \ldots, y_N)$\newline
+    \item $L(\theta) = \theta^{-N}$ est décroissante pour $\theta \geq y_{(N)}$\newline
+    \item Maximum atteint en $\theta = y_{(N)}$\newline
   \end{itemize}
 
-\item Estimateur MV : $\boxed{\hat{\theta}_{MV} = X_{(n)} = \max(X_1, \ldots, X_n)}$
+\item Estimateur MV : $\boxed{\hat{\theta}_{MV} = y_{(N)} = \max(y_1, \ldots, y_N)}$
 
 \end{itemize}
 
@@ -2428,7 +2428,7 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
     samples=100,
     axis lines=middle,
     xtick={0.8},
-    xticklabels={$X_{(n)}$},
+    xticklabels={$y_{(N)}$},
     ytick=\empty,
     clip=false,
 ]
@@ -2441,14 +2441,14 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 % Ligne verticale en X_(n)
 \draw[dashed, gray] (axis cs:0.8,0) -- (axis cs:0.8,1);
 % Annotation
-\node[above right] at (axis cs:0.8,1) {$L(X_{(n)}) = X_{(n)}^{-n}$};
+\node[above right] at (axis cs:0.8,1) {$L(y_{(N)}) = y_{(N)}^{-n}$};
 \end{axis}
 \end{tikzpicture}
 \end{center}
 
 \begin{itemize}
-\item La vraisemblance est nulle pour $\theta < X_{(n)}$, puis décroît en $\theta^{-n}$.\newline
-\item Le maximum est atteint en $\theta = X_{(n)}$ (discontinuité).
+\item La vraisemblance est nulle pour $\theta < y_{(N)}$, puis décroît en $\theta^{-N}$.\newline
+\item Le maximum est atteint en $\theta = y_{(N)}$ (discontinuité).
 \end{itemize}
 
 \end{frame}
@@ -2459,7 +2459,7 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Les conditions de Cramér-Rao supposent que :\newline
   \begin{enumerate}
-    \item Le support de $f(x;\theta)$ ne dépend pas de $\theta$ \quad \textcolor{red}{VIOLÉ}\newline
+    \item Le support de $f(y;\theta)$ ne dépend pas de $\theta$ \quad \textcolor{red}{VIOLÉ}\newline
     \item On peut intervertir dérivation et intégration\newline
     \item La log-vraisemblance est deux fois dérivable en $\theta$\newline
   \end{enumerate}
@@ -2468,7 +2468,7 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
   \begin{itemize}
     \item L'information de Fisher classique ne s'applique pas\newline
     \item La borne de Cramér-Rao n'est pas valide\newline
-    \item L'estimateur peut converger plus vite que $1/\sqrt{n}$ !
+    \item L'estimateur peut converger plus vite que $1/\sqrt{N}$ !
   \end{itemize}
 
 \end{itemize}
@@ -2481,16 +2481,16 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Fonction de répartition du maximum :\newline
   \[
-  F_{X_{(n)}}(x) = P(X_{(n)} \leq x) = P(\text{tous les } X_i \leq x) = \prod_{i=1}^n P(X_i \leq x)
+  F_{y_{(N)}}(x) = \Prob(y_{(N)} \leq x) = \Prob(\text{tous les } y_i \leq x) = \prod_{i=1}^N \Prob(y_i \leq x)
   \]
-  Pour $0 \leq x \leq \theta$ : $F_{X_{(n)}}(x) = \left(\frac{x}{\theta}\right)^n$\newline
+  Pour $0 \leq x \leq \theta$ : $F_{y_{(N)}}(x) = \left(\frac{x}{\theta}\right)^N$\newline
 
 \item Densité du maximum :
   \[
-  \boxed{f_{X_{(n)}}(x) = \frac{n x^{n-1}}{\theta^n}, \quad 0 \leq x \leq \theta}
+  \boxed{f_{y_{(N)}}(x) = \frac{N x^{N-1}}{\theta^N}, \quad 0 \leq x \leq \theta}
   \]
 
-\item C'est une loi Beta$(n, 1)$ mise à l'échelle sur $[0, \theta]$.
+\item C'est une loi Beta$(N, 1)$ mise à l'échelle sur $[0, \theta]$.
 
 \end{itemize}
 
@@ -2502,13 +2502,13 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Calcul direct :
   \[
-  \E[X_{(n)}] = \int_0^\theta x \cdot \frac{n x^{n-1}}{\theta^n} \, \dd x = \frac{n}{\theta^n} \int_0^\theta x^n \, \dd x = \frac{n}{\theta^n} \cdot \frac{\theta^{n+1}}{n+1}
+  \E[y_{(N)}] = \int_0^\theta x \cdot \frac{N x^{N-1}}{\theta^N} \, \dd x = \frac{N}{\theta^N} \int_0^\theta x^N \, \dd x = \frac{N}{\theta^N} \cdot \frac{\theta^{N+1}}{N+1}
   \]
   \[
-  \boxed{\E[X_{(n)}] = \frac{n}{n+1}\theta}
+  \boxed{\E[y_{(N)}] = \frac{N}{N+1}\theta}
   \]
 
-\item Biais : $\text{Biais}(\hat{\theta}) = \E[X_{(n)}] - \theta = -\frac{\theta}{n+1}$\newline
+\item Biais : $\text{Biais}(\hat{\theta}) = \E[y_{(N)}] - \theta = -\frac{\theta}{N+1}$\newline
 
 \item L'estimateur MV est biaisé (il sous-estime systématiquement $\theta$).
 
@@ -2520,13 +2520,13 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \begin{itemize}
 
-\item Puisque $\E[X_{(n)}] = \dfrac{n}{n+1}\theta$, on peut définir :
+\item Puisque $\E[y_{(N)}] = \dfrac{N}{N+1}\theta$, on peut définir :
   \[
-  \boxed{\tilde{\theta} = \frac{n+1}{n} X_{(n)}}
+  \boxed{\tilde{\theta} = \frac{N+1}{N} y_{(N)}}
   \]
   Alors $\E[\tilde{\theta}] = \theta$ : c'est un estimateur sans biais.\newline
 
-\item Autre estimateur sans biais : la moyenne $\bar{X}$ vérifie $\E[\bar{X}] = \theta/2$, donc $\tilde{\theta}_2 = 2\bar{X}$ est aussi sans biais, mais il est moins efficace que $\tilde{\theta}$.
+\item Autre estimateur sans biais : la moyenne $\bar{y}$ vérifie $\E[\bar{y}] = \theta/2$, donc $\tilde{\theta}_2 = 2\bar{y}$ est aussi sans biais, mais il est moins efficace que $\tilde{\theta}$.
 
 \end{itemize}
 
@@ -2538,15 +2538,15 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Moment d'ordre 2 :
   \[
-  \E[X_{(n)}^2] = \int_0^\theta x^2 \cdot \frac{n x^{n-1}}{\theta^n} \, \dd x = \frac{n}{\theta^n} \cdot \frac{\theta^{n+2}}{n+2} = \frac{n}{n+2}\theta^2
+  \E[y_{(N)}^2] = \int_0^\theta x^2 \cdot \frac{N x^{N-1}}{\theta^N} \, \dd x = \frac{N}{\theta^N} \cdot \frac{\theta^{N+2}}{N+2} = \frac{N}{N+2}\theta^2
   \]
 
 \item Variance :
   \[
-  \Var[X_{(n)}] = \E[X_{(n)}^2] - \E[X_{(n)}]^2 = \frac{n}{n+2}\theta^2 - \left(\frac{n}{n+1}\right)^2 \theta^2
+  \Var[y_{(N)}] = \E[y_{(N)}^2] - \E[y_{(N)}]^2 = \frac{N}{N+2}\theta^2 - \left(\frac{N}{N+1}\right)^2 \theta^2
   \]
   \[
-  \boxed{\Var[X_{(n)}] = \frac{n\theta^2}{(n+1)^2(n+2)}}
+  \boxed{\Var[y_{(N)}] = \frac{N\theta^2}{(N+1)^2(N+2)}}
   \]
 
 \end{itemize}
@@ -2559,7 +2559,7 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \item Développement asymptotique :
   \[
-  \Var[X_{(n)}] = \frac{n\theta^2}{(n+1)^2(n+2)} \sim \frac{\theta^2}{n^2} \quad \text{quand } n \to \infty
+  \Var[y_{(N)}] = \frac{N\theta^2}{(N+1)^2(N+2)} \sim \frac{\theta^2}{N^2} \quad \text{quand } N \to \infty
   \]
 
 \item Comparaison des vitesses de convergence :\newline
@@ -2569,8 +2569,8 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 \hline
 Cas & Variance & Écart-type \\
 \hline
-Cas régulier (Cramér-Rao) & $\approx c/n$ & $O(1/\sqrt{n})$ \\[0.3em]
-Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n)$ \\
+Cas régulier (Cramér-Rao) & $\approx c/N$ & $O(1/\sqrt{N})$ \\[0.3em]
+Loi uniforme & $\approx \theta^2/N^2$ & $O(1/N)$ \\
 \hline
 \end{tabular}
 \end{center}
@@ -2580,7 +2580,7 @@ Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n)$ \\
 \medskip
 
 \begin{alertblock}{Résultat remarquable}
-L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son écart-type décroît en $1/n$, et non en $1/\sqrt{n}$.
+L'estimateur du maximum converge à la vitesse $N$ au lieu de $\sqrt{N}$ : son écart-type décroît en $1/N$, et non en $1/\sqrt{N}$.
 \end{alertblock}
 
 \end{frame}
@@ -2589,19 +2589,19 @@ L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son �
 
 \begin{itemize}
 
-\item Variance de $\tilde{\theta} = \frac{n+1}{n} X_{(n)}$ :
+\item Variance de $\tilde{\theta} = \frac{N+1}{N} y_{(N)}$ :
   \[
-  \Var[\tilde{\theta}] = \left(\frac{n+1}{n}\right)^2 \Var[X_{(n)}] = \frac{\theta^2}{n(n+2)}
+  \Var[\tilde{\theta}] = \left(\frac{N+1}{N}\right)^2 \Var[y_{(N)}] = \frac{\theta^2}{N(N+2)}
   \]
 
-\item Variance de $\tilde{\theta}_2 = 2\bar{X}$ :
+\item Variance de $\tilde{\theta}_2 = 2\bar{y}$ :
   \[
-  \Var[\tilde{\theta}_2] = 4 \cdot \Var[\bar{X}] = 4 \cdot \frac{\theta^2/12}{n} = \frac{\theta^2}{3n}
+  \Var[\tilde{\theta}_2] = 4 \cdot \Var[\bar{y}] = 4 \cdot \frac{\theta^2/12}{N} = \frac{\theta^2}{3N}
   \]
 
 \item Rapport d'efficacité :
   \[
-  \frac{\Var[\tilde{\theta}]}{\Var[\tilde{\theta}_2]} = \frac{\theta^2/[n(n+2)]}{\theta^2/(3n)} = \frac{3}{n+2} \to 0
+  \frac{\Var[\tilde{\theta}]}{\Var[\tilde{\theta}_2]} = \frac{\theta^2/[N(N+2)]}{\theta^2/(3N)} = \frac{3}{N+2} \to 0
   \]
   L'estimateur basé sur le maximum est beaucoup plus efficace.
 
@@ -2613,12 +2613,12 @@ L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son �
 
 \begin{itemize}
 
-\item Posons $Y_n = n(\theta - X_{(n)})$. Pour $y \geq 0$ :
+\item Posons $Z_N = N(\theta - y_{(N)})$. Pour $t \geq 0$ :
   \[
-  P(Y_n > y) = P\left(X_{(n)} < \theta - \frac{y}{n}\right) = \left(1 - \frac{y}{n\theta}\right)^n
+  \Prob(Z_N > t) = \Prob\left(y_{(N)} < \theta - \frac{t}{N}\right) = \left(1 - \frac{t}{N\theta}\right)^N
   \]
 
-\item Quand $n \to \infty$ : $\left(1 - \frac{y}{n\theta}\right)^n \to e^{-y/\theta}$
+\item Quand $N \to \infty$ : $\left(1 - \frac{t}{N\theta}\right)^N \to e^{-t/\theta}$
 
 \end{itemize}
 
@@ -2626,7 +2626,7 @@ L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son �
 
 \begin{alertblock}{Distribution asymptotique}
 \[
-\boxed{n(\theta - X_{(n)}) \xrightarrow{d} \text{Exp}(1/\theta)}
+\boxed{N(\theta - y_{(N)}) \dlim \text{Exp}(1/\theta)}
 \]
 \end{alertblock}
 
@@ -2640,13 +2640,13 @@ Convergence vers une loi exponentielle, pas une loi normale !
 
 \begin{enumerate}
 
-\item Estimateur MV : $\hat{\theta} = X_{(n)} = \max(X_1, \ldots, X_n)$\newline
+\item Estimateur MV : $\hat{\theta} = y_{(N)} = \max(y_1, \ldots, y_N)$\newline
 
-\item Distribution exacte : Beta$(n,1)$ sur $[0,\theta]$\newline
+\item Distribution exacte : Beta$(N,1)$ sur $[0,\theta]$\newline
 
-\item Biais : $-\theta/(n+1)$ (sous-estimation systématique)\newline
+\item Biais : $-\theta/(N+1)$ (sous-estimation systématique)\newline
 
-\item Variance exacte : $\dfrac{n\theta^2}{(n+1)^2(n+2)} = O(1/n^2)$\newline
+\item Variance exacte : $\dfrac{N\theta^2}{(N+1)^2(N+2)} = O(1/N^2)$\newline
 
 \item Distribution asymptotique : exponentielle, pas normale\newline
 
@@ -2668,12 +2668,12 @@ Convergence vers une loi exponentielle, pas une loi normale !
 \hline
 Loi & Param. & EMV & Variance \\
 \hline
-Normale & $\mu$ & $\bar{X}$ & $\dfrac{\sigma^2}{n}$ (exacte, efficace) \\[0.5em]
-Normale & $\sigma^2$ & $\frac{1}{n}\sum(X_i-\bar{X})^2$ & $\dfrac{2(n-1)\sigma^4}{n^2}$ \\[0.5em]
-Bernoulli & $p$ & $\bar{X}$ & $\dfrac{p(1-p)}{n}$ (exacte, efficace) \\[0.5em]
-Poisson & $\lambda$ & $\bar{X}$ & $\dfrac{\lambda}{n}$ (exacte, efficace) \\[0.5em]
-Exponentielle & $\lambda$ & $1/\bar{X}$ & $\dfrac{n^2\lambda^2}{(n-1)^2(n-2)}$ \\[0.5em]
-Géométrique & $p$ & $1/\bar{X}$ & $\approx \dfrac{p^2(1-p)}{n}$ \\[0.3em]
+Normale & $\mu$ & $\bar{y}$ & $\dfrac{\sigma^2}{N}$ (exacte, efficace) \\[0.5em]
+Normale & $\sigma^2$ & $\frac{1}{N}\sum(y_i-\bar{y})^2$ & $\dfrac{2(N-1)\sigma^4}{N^2}$ \\[0.5em]
+Bernoulli & $p$ & $\bar{y}$ & $\dfrac{p(1-p)}{N}$ (exacte, efficace) \\[0.5em]
+Poisson & $\lambda$ & $\bar{y}$ & $\dfrac{\lambda}{N}$ (exacte, efficace) \\[0.5em]
+Exponentielle & $\lambda$ & $1/\bar{y}$ & $\dfrac{N^2\lambda^2}{(N-1)^2(N-2)}$ \\[0.5em]
+Géométrique & $p$ & $1/\bar{y}$ & $\approx \dfrac{p^2(1-p)}{N}$ \\[0.3em]
 \hline
 \end{tabular}
 \end{center}
@@ -2688,18 +2688,18 @@ Géométrique & $p$ & $1/\bar{X}$ & $\approx \dfrac{p^2(1-p)}{n}$ \\[0.3em]
 \hline
 Loi & Param. & EMV & Variance \\
 \hline
-Gamma ($\alpha$ connu) & $\beta$ & $\alpha/\bar{X}$ & $\dfrac{(n\alpha)^2\beta^2}{(n\alpha-1)^2(n\alpha-2)}$ \\[0.5em]
-Log-normale & $\mu$ & $\overline{\log X}$ & $\dfrac{\sigma^2}{n}$ (exacte) \\[0.5em]
-Pareto ($x_m$ connu) & $\alpha$ & $n/\sum\log(X_i/x_m)$ & $\dfrac{n^2\alpha^2}{(n-1)^2(n-2)}$ \\[0.5em]
-Binomiale nég. & $p$ & $r/(r+\bar{X})$ & $\approx \dfrac{p^2(1-p)}{nr}$ \\[0.5em]
-\textcolor{blue}{Cauchy} & $\mu$ & \textcolor{blue}{numérique} & $\approx \dfrac{2\sigma^2}{n}$ \\[0.5em]
-\textcolor{red}{Uniforme} & $\theta$ & $X_{(n)}$ & $\dfrac{n\theta^2}{(n+1)^2(n+2)}$ \\[0.3em]
+Gamma ($\alpha$ connu) & $\beta$ & $\alpha/\bar{y}$ & $\dfrac{(N\alpha)^2\beta^2}{(N\alpha-1)^2(N\alpha-2)}$ \\[0.5em]
+Log-normale & $\mu$ & $\overline{\ln y}$ & $\dfrac{\sigma^2}{N}$ (exacte) \\[0.5em]
+Pareto ($y_m$ connu) & $\alpha$ & $N/\sum\ln(y_i/y_m)$ & $\dfrac{N^2\alpha^2}{(N-1)^2(N-2)}$ \\[0.5em]
+Binomiale nég. & $p$ & $r/(r+\bar{y})$ & $\approx \dfrac{p^2(1-p)}{Nr}$ \\[0.5em]
+\textcolor{blue}{Cauchy} & $\mu$ & \textcolor{blue}{numérique} & $\approx \dfrac{2\sigma^2}{N}$ \\[0.5em]
+\textcolor{red}{Uniforme} & $\theta$ & $y_{(N)}$ & $\dfrac{N\theta^2}{(N+1)^2(N+2)}$ \\[0.3em]
 \hline
 \end{tabular}
 \end{center}
 
 \small
-Légende : \textcolor{blue}{Bleu} = pas de moments, EMV fonctionne ; \textcolor{red}{Rouge} = conditions violées, $O(1/n^2)$
+Légende : \textcolor{blue}{Bleu} = pas de moments, EMV fonctionne ; \textcolor{red}{Rouge} = conditions violées, $O(1/N^2)$
 
 \end{frame}
 
