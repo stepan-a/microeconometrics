@@ -168,7 +168,7 @@
 
 \item Les solutions des conditions du premier ordre sont des \textbf{candidats} : il faut vérifier la condition du second ordre et comparer les maxima locaux.\newline
 
-\item Si $\ell$ est concave, le maximum est unique et donné par les conditions du premier ordre.\newline
+\item Si $\ell$ est strictement concave, le maximum est unique et donné par les conditions du premier ordre.\newline
 
 \item Deux situations :
   \begin{itemize}
@@ -190,7 +190,7 @@ On note $\theta_0$ la vraie valeur, inconnue, du paramètre.
 
 \begin{itemize}
 
-\item[(A1)] Les $y_i$ sont i.i.d. de densité $f(y; \theta_0)$, avec $\theta_0 \in \Theta \subseteq \R^p$.\newline
+\item[(A1)] Les couples $(y_i, X_i)$ sont i.i.d. et le modèle est \textbf{bien spécifié} : la densité de $y_i$ sachant $X_i$ est $f(y | X_i; \theta_0)$, avec $\theta_0 \in \Theta \subseteq \R^p$.\newline
 
 \item[(A2)] L'espace des paramètres $\Theta$ est \textbf{compact}.\newline
 
@@ -211,7 +211,7 @@ On note $\theta_0$ la vraie valeur, inconnue, du paramètre.
 
 \begin{itemize}
 
-\item[(A5)] $\E_{\theta_0}\left[\ln f(y_i; \theta)\right]$ existe pour tout $\theta \in \Theta$.\newline
+\item[(A5)] $\E_{\theta_0}\left[\ln f(y_i; \theta)\right]$ existe et est finie pour tout $\theta \in \Theta$.\newline
 
 \item[(A6)] $N^{-1} \ell(\theta)$ converge presque sûrement vers $\E_{\theta_0}\left[\ln f(y_i; \theta)\right]$, \textbf{uniformément} sur $\Theta$.\newline
 
@@ -313,11 +313,11 @@ On note $\theta_0$ la vraie valeur, inconnue, du paramètre.
   \ell_\infty(\theta) - \ell_\infty(\theta_0)
   &= \E_{\theta_0}\left[ \ln \frac{f(y; \theta)}{f(y; \theta_0)} \right]
   \leq \ln \E_{\theta_0}\left[ \frac{f(y; \theta)}{f(y; \theta_0)} \right] \\
-  &= \ln \int \frac{f(y; \theta)}{f(y; \theta_0)} \, f(y; \theta_0) \, \dd y = \ln \int f(y; \theta) \, \dd y = \ln 1 = 0
+  &= \ln \int_{f(y; \theta_0) > 0} f(y; \theta) \, \dd y \leq \ln 1 = 0
   \end{aligned}
   \]
 
-\item L'inégalité est \textbf{stricte} pour $\theta \neq \theta_0$ : $\ln$ est strictement concave et le rapport $f(y;\theta)/f(y;\theta_0)$ n'est pas constant par (A3).\newline
+\item L'inégalité est \textbf{stricte} pour $\theta \neq \theta_0$ : par (A3), soit le rapport $f(y;\theta)/f(y;\theta_0)$ n'est pas constant et l'inégalité de Jensen est stricte, soit il vaut une constante $c \neq 1$, et alors $c < 1$.\newline
 
 \item Le maximum de $N^{-1}\ell$ est donc proche du maximum unique de $\ell_\infty$, qui est $\theta_0$.
 
@@ -340,6 +340,7 @@ Sous les hypothèses (A1) à (A6), l'estimateur du maximum de vraisemblance est 
 \item Rôle des hypothèses :
   \begin{itemize}
     \item (A2) et (A4) : le maximum existe ;\newline
+    \item (A5) : la limite $\ell_\infty$ est bien définie ;\newline
     \item (A3) : la limite $\ell_\infty$ a un maximum \textbf{unique} ;\newline
     \item (A6) : le maximum de $N^{-1}\ell$ ne peut pas s'éloigner de celui de $\ell_\infty$.
   \end{itemize}
@@ -487,12 +488,13 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \item Comme $\theta_0$ est intérieur (A2'), $\hat{\theta}_N$ l'est aussi pour $N$ assez grand, et vérifie $s(\hat{\theta}_N) = 0$.\newline
 
-\item Développement de Taylor à l'ordre 1 du score au voisinage de $\theta_0$, évalué en $\hat{\theta}_N$ :
+\item Théorème des accroissements finis appliqué au score entre $\theta_0$ et $\hat{\theta}_N$ :
   \[
-  0 = \frac{\partial \ell(\hat{\theta}_N)}{\partial \theta} \approx \frac{\partial \ell(\theta_0)}{\partial \theta} + \frac{\partial^2 \ell(\theta_0)}{\partial \theta \partial \theta'} \left( \hat{\theta}_N - \theta_0 \right)
+  0 = \frac{\partial \ell(\hat{\theta}_N)}{\partial \theta} = \frac{\partial \ell(\theta_0)}{\partial \theta} + \frac{\partial^2 \ell(\bar{\theta}_N)}{\partial \theta \partial \theta'} \left( \hat{\theta}_N - \theta_0 \right)
   \]
+  où $\bar{\theta}_N$ est entre $\theta_0$ et $\hat{\theta}_N$ (un point par ligne du hessien), donc $\bar{\theta}_N \to \theta_0$.\newline
 
-\item En multipliant par $1/\sqrt{N}$ et en réarrangeant :
+\item Par (A7), on peut remplacer $\bar{\theta}_N$ par $\theta_0$ dans le hessien. En multipliant par $1/\sqrt{N}$ et en réarrangeant :
   \[
   \boxed{\sqrt{N} \left( \hat{\theta}_N - \theta_0 \right) \approx \left( -\frac{1}{N} \frac{\partial^2 \ell(\theta_0)}{\partial \theta \partial \theta'} \right)^{-1} \frac{1}{\sqrt{N}} \frac{\partial \ell(\theta_0)}{\partial \theta}}
   \]
@@ -552,7 +554,7 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \item Pour un estimateur \textbf{sans biais}, la borne de Cramér-Rao est la plus petite variance possible. L'EMV est en général biaisé à distance finie, mais :
   \begin{itemize}
-    \item son biais tend vers zéro ;\newline
+    \item la loi limite de $\sqrt{N}(\hat{\theta}_N - \theta_0)$ est centrée ;\newline
     \item sa variance asymptotique atteint la borne.
   \end{itemize}
 
@@ -584,7 +586,10 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
       \(
       \hat{I} = \dfrac{1}{N} \displaystyle\sum_{i=1}^{N} s_i(\hat{\theta}_N) \, s_i(\hat{\theta}_N)'
       \)\newline
-    \item \textbf{espérance} (cf. algorithme du score), quand elle a une forme analytique : $I_1(\hat{\theta}_N)$.
+    \item \textbf{espérance} (cf. algorithme du score), quand l'espérance conditionnelle a une forme analytique :
+      \(
+      \dfrac{1}{N} \displaystyle\sum_{i=1}^{N} \E\left[ -\frac{\partial^2 \ln f(y_i | X_i; \hat{\theta}_N)}{\partial \theta \partial \theta'} \Big| X_i \right]
+      \)
   \end{itemize}
 
 \item Ils ont la même limite mais diffèrent à distance finie.
@@ -635,7 +640,7 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
       \qquad
       OPG : $\hat{I} = \dfrac{1}{N} \displaystyle\sum_{i=1}^{N} \frac{(y_i - \bar{y})^2}{\hat{\lambda}^2} = \dfrac{\hat{\sigma}^2_y}{\hat{\lambda}^2}$
   \end{itemize}
-  Ils coïncident seulement si $\hat{\sigma}^2_y = \bar{y}$ (équidispersion).
+  avec $\hat{\sigma}^2_y = \frac{1}{N}\sum_{i=1}^{N}(y_i - \bar{y})^2$. Ils coïncident seulement si $\hat{\sigma}^2_y = \bar{y}$ (équidispersion).
 
 \end{itemize}
 
@@ -749,12 +754,12 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
         Propriété & Énoncé & Hypothèses \\
         \midrule
         Convergence & $\hat{\theta}_N \to \theta_0$ & (A1)--(A6) \\
-        Score & $\E[s_i(\theta_0)] = 0$ & (A7) \\
-        Égalité de l'information & $\E[s_i s_i'] = \E[-\partial^2 \ln f / \partial\theta\partial\theta'] = I_1(\theta_0)$ & (A7) \\
+        Score & $\E[s_i(\theta_0)] = 0$ & (A1), (A7) \\
+        Égalité de l'information & $\E[s_i s_i'] = \E[-\partial^2 \ln f / \partial\theta\partial\theta'] = I_1(\theta_0)$ & (A1), (A7) \\
         Normalité asymptotique & $\sqrt{N}(\hat{\theta}_N - \theta_0) \dlim \mathcal{N}(0, I_1(\theta_0)^{-1})$ & (A1)--(A8) \\
         Efficacité asymptotique & variance asymptotique $= I_N(\theta_0)^{-1}$ (Cramér-Rao) & (A1)--(A8) \\
         Invariance & $\widehat{h(\theta)} = h(\hat{\theta}_N)$ & $h$ bijective \\
-        Méthode delta & $\Var_{as}[h(\hat{\theta}_N)] = G \, \Var_{as}[\hat{\theta}_N] \, G'$ & $h$ de classe $C^1$ \\
+        Méthode delta & $\sqrt{N}(h(\hat{\theta}_N) - h(\theta_0)) \dlim \mathcal{N}(0, G \, \Omega \, G')$ & $h$ de classe $C^1$ \\
         \bottomrule
     \end{tabular}
 \end{center}
