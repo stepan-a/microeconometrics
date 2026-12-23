@@ -12,4 +12,5 @@
  - [[https://le-mans.adjemian.eu/microeconometrics/chapitre-3.pdf][Maximum de vraisemblance : exemples]].
  - [[https://le-mans.adjemian.eu/microeconometrics/chapitre-4.pdf][Algorithmes d'optimisation numérique]].
  - [[https://le-mans.adjemian.eu/microeconometrics/chapitre-5.pdf][Modèles dichotomiques]].
+ - [[https://le-mans.adjemian.eu/microeconometrics/chapitre-6.pdf][Modèles à réponses multiples]].
 \\

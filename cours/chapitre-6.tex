@@ -1,0 +1,1553 @@
+\synctex=1
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage{variables-qualitatives}
+
+\title{Modèles à réponses multiples}
+\subtitle{Économétrie des variables qualitatives}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Plan}
+\tableofcontents
+\end{frame}
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+\begin{frame}{Introduction -- Exemples}
+
+\begin{itemize}
+
+\item La variable expliquée prend $J > 2$ modalités, codées
+  $y_i \in \{1, \ldots, J\}$.\newline
+
+\item \textbf{Modalités ordonnées} :
+  \begin{itemize}
+  \item satisfaction (pas du tout, plutôt pas, plutôt, tout à fait) ;\newline
+  \item note d'un emprunteur par une agence (AAA, AA, A, BBB, \ldots) ;\newline
+  \item durée du travail en classes (temps partiel, temps plein, semaines longues).
+  \end{itemize}
+
+\item \textbf{Modalités non ordonnées} :
+  \begin{itemize}
+  \item mode de transport (voiture, bus, train, vélo) ;\newline
+  \item secteur d'emploi (privé, public, indépendant) ;\newline
+  \item marque achetée, parti pour lequel on vote.
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction -- Pourquoi des modèles spécifiques ?}
+
+\begin{itemize}
+
+\item \textbf{MCO sur le code $y_i$} : le code est arbitraire. Passer de 1 à 2
+  n'a pas de raison de valoir autant que passer de 2 à 3, et le code n'a aucun
+  sens si les modalités ne sont pas ordonnées.\newline
+
+\item \textbf{Modèles dichotomiques} sur des regroupements ($y_i > j$ ou
+  $y_i = j$) : on perd de l'information, et les probabilités estimées
+  séparément ne somment pas à 1.\newline
+
+\item On modélise donc directement les $J$ probabilités
+  \[
+  P_{ij} = \Prob(y_i = j \mid X_i), \qquad \sum_{j=1}^{J} P_{ij} = 1
+  \]
+  et on estime par le \textbf{maximum de vraisemblance} (chapitres 2 à 4).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction -- Vraisemblance}
+
+\begin{itemize}
+
+\item On note $d_{ij} = \mathbf{1}_{\{y_i = j\}}$. Chaque observation suit une
+  loi \textbf{catégorielle} (généralisation de la loi de Bernoulli) :
+  \[
+  \Prob(y_i = j \mid X_i) = \prod_{l=1}^{J} P_{il}^{d_{il}}
+  \]
+
+\item \textbf{Log-vraisemblance} commune à tous les modèles du chapitre :
+  \[
+  \boxed{\ell(\theta) = \sum_{i=1}^{N} \sum_{j=1}^{J} d_{ij} \ln P_{ij}(\theta)}
+  \]
+  Avec $J = 2$, on retrouve la log-vraisemblance du chapitre 5.\newline
+
+\item Les modèles diffèrent par la forme de $P_{ij}(\theta)$ : \textbf{une
+  variable latente et des seuils} (modalités ordonnées), ou \textbf{une
+  utilité par modalité} (modalités non ordonnées).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Modèles ordonnés}
+%==============================================================================
+
+\begin{frame}{Ordonnés -- Variable latente}
+
+\begin{itemize}
+
+\item Comme au chapitre 5, on part d'une \textbf{variable latente} continue :
+  \[
+  y_i^* = X_i \beta + u_i, \qquad u_i \sim F \text{ symétrique}
+  \]
+
+\item On observe la classe dans laquelle tombe $y_i^*$, délimitée par des
+  \textbf{seuils} inconnus $\alpha_1 < \alpha_2 < \cdots < \alpha_{J-1}$ :
+  \[
+  y_i = j \quad \Longleftrightarrow \quad \alpha_{j-1} < y_i^* \leq \alpha_j,
+  \qquad \alpha_0 = -\infty, \ \alpha_J = +\infty
+  \]
+
+\item Le modèle dichotomique est le cas $J = 2$, avec $\alpha_1 = 0$.\newline
+
+\item Les seuils sont des \textbf{paramètres à estimer}, au même titre que
+  $\beta$ : rien n'impose qu'ils soient régulièrement espacés.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Graphique}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.6cm,
+    axis lines=left,
+    xmin=-3.2, xmax=4.2, ymin=0, ymax=0.48,
+    xtick={-0.9,0.4,1.7}, xticklabels={$\alpha_1$,$\alpha_2$,$\alpha_3$},
+    ytick=\empty,
+    xlabel={$y_i^*$}, ylabel={densité de $y_i^*$},
+    every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+    clip=false,
+]
+\addplot[fill=lightblue, draw=none, domain=-3.2:-0.9, samples=60]
+  {exp(-(x-0.5)^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[fill=lightgreen, draw=none, domain=-0.9:0.4, samples=60]
+  {exp(-(x-0.5)^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[fill=lightorange, draw=none, domain=0.4:1.7, samples=60]
+  {exp(-(x-0.5)^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[fill=red!15, draw=none, domain=1.7:4.2, samples=60]
+  {exp(-(x-0.5)^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[thick, darkblue, domain=-3.2:4.2, samples=100]
+  {exp(-(x-0.5)^2/2)/sqrt(2*pi)};
+\draw[dashed, gray] (axis cs:0.5,0) -- (axis cs:0.5,0.44)
+  node[above, black] {$X_i\beta$};
+\draw[thick] (axis cs:-0.9,0) -- (axis cs:-0.9,0.42);
+\draw[thick] (axis cs:0.4,0) -- (axis cs:0.4,0.42);
+\draw[thick] (axis cs:1.7,0) -- (axis cs:1.7,0.42);
+\node at (axis cs:-2.1,0.2) {$y_i = 1$};
+\node at (axis cs:-0.25,0.2) {$2$};
+\node at (axis cs:1.05,0.2) {$3$};
+\node at (axis cs:2.9,0.2) {$y_i = 4$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+L'aire de chaque région est la probabilité de la modalité. Quand $X_i\beta$
+augmente, la densité glisse vers la droite : la masse passe des premières
+modalités aux dernières.
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Probabilités}
+
+\begin{itemize}
+
+\item Pour $j = 1, \ldots, J$ :
+  \begin{align*}
+  P_{ij} &= \Prob(\alpha_{j-1} < X_i\beta + u_i \leq \alpha_j) \\
+         &= \boxed{F(\alpha_j - X_i\beta) - F(\alpha_{j-1} - X_i\beta)}
+  \end{align*}
+  avec $F(-\infty) = 0$ et $F(+\infty) = 1$.\newline
+
+\item Aux deux extrémités :
+  \[
+  P_{i1} = F(\alpha_1 - X_i\beta), \qquad
+  P_{iJ} = 1 - F(\alpha_{J-1} - X_i\beta) = F(X_i\beta - \alpha_{J-1})
+  \]
+
+\item Les probabilités sont positives si et seulement si les seuils sont
+  ordonnés, et elles somment à 1 par construction.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Identification}
+
+\begin{itemize}
+
+\item \textbf{Position} : ajouter une constante $c$ à $X_i\beta$ et à tous les
+  seuils ne change aucune probabilité. On ne peut pas identifier à la fois
+  une constante et tous les seuils.
+  \begin{itemize}
+  \item Convention usuelle (statsmodels, Stata) : \textbf{pas de constante}
+    dans $X_i$.\newline
+  \item Autre convention : une constante et $\alpha_1 = 0$ (seuil 0 du
+    chapitre 5).
+  \end{itemize}
+
+\item \textbf{Échelle} : multiplier $\beta$, les seuils et l'écart type de
+  $u_i$ par $\lambda > 0$ ne change rien. On fixe la loi de $u_i$ :
+  \begin{itemize}
+  \item \textbf{probit ordonné} : $u_i \sim \mathcal{N}(0, 1)$ ;\newline
+  \item \textbf{logit ordonné} : $u_i$ logistique, de variance $\pi^2/3$.
+  \end{itemize}
+
+\item Comme au chapitre 5 : $\beta_{\text{probit}} \approx 0{,}55 \times
+  \beta_{\text{logit}}$, et seules les quantités sans échelle (rapports de
+  coefficients, probabilités, effets marginaux) sont comparables.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Avec $\theta = (\beta, \alpha_1, \ldots, \alpha_{J-1})$ :
+  \[
+  \ell(\theta) = \sum_{i=1}^{N} \sum_{j=1}^{J} d_{ij}
+  \ln \bigl[ F(\alpha_j - X_i\beta) - F(\alpha_{j-1} - X_i\beta) \bigr]
+  \]
+
+\item Pour les lois normale et logistique (densités log-concaves),
+  $\ell$ est \textbf{concave} en $\theta$ (Pratt, 1981) : un maximum, s'il
+  existe, est unique.\newline
+
+\item \textbf{Contrainte d'ordre} $\alpha_1 < \cdots < \alpha_{J-1}$ : on
+  l'impose en estimant des paramètres libres $\gamma$ :
+  \[
+  \alpha_1 = \gamma_1, \qquad \alpha_j = \alpha_{j-1} + e^{\gamma_j}
+  \quad (j \geq 2)
+  \]
+  C'est le choix de statsmodels. Les écarts types des $\alpha_j$ s'obtiennent
+  par la méthode delta (chapitre 2).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Score}
+
+\begin{itemize}
+
+\item On note $z_{ij} = \alpha_j - X_i\beta$, $F_{ij} = F(z_{ij})$,
+  $f_{ij} = f(z_{ij})$, avec $f_{i0} = f_{iJ} = 0$.\newline
+
+\item \textbf{Score par rapport à $\beta$} :
+  \[
+  \frac{\partial \ell}{\partial \beta} = \sum_{i=1}^{N} \sum_{j=1}^{J} d_{ij}\,
+  \frac{f_{i,j-1} - f_{ij}}{F_{ij} - F_{i,j-1}} \, X_i'
+  \]
+
+\item \textbf{Score par rapport à $\alpha_m$} : seules les modalités $m$ et
+  $m+1$ dépendent de $\alpha_m$ :
+  \[
+  \frac{\partial \ell}{\partial \alpha_m} = \sum_{i=1}^{N} \left[
+  d_{im} \frac{f_{im}}{F_{im} - F_{i,m-1}}
+  - d_{i,m+1} \frac{f_{im}}{F_{i,m+1} - F_{im}} \right]
+  \]
+
+\item Newton-Raphson, BHHH ou BFGS (chapitre 4) convergent en quelques
+  itérations grâce à la concavité.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Lecture des coefficients}
+
+\begin{itemize}
+
+\item Le signe de $\beta_k$ indique le sens du déplacement de $y_i^*$ :
+  $\beta_k > 0$ pousse vers les \textbf{modalités élevées}.\newline
+
+\item Probabilités cumulées :
+  \[
+  \Prob(y_i \leq j) = F(\alpha_j - X_i\beta), \qquad
+  \frac{\partial \Prob(y_i \leq j)}{\partial x_{ik}} = -f(\alpha_j - X_i\beta)\,
+  \beta_k
+  \]
+  Si $\beta_k > 0$, \textbf{toutes} les probabilités cumulées baissent : la loi
+  de $y_i$ se déplace vers le haut (dominance stochastique).\newline
+
+\item En revanche, l'effet sur la probabilité d'\textbf{une} modalité
+  intermédiaire n'a pas de signe connu à l'avance.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Effets marginaux}
+
+\begin{itemize}
+
+\item Pour une variable continue $x_k$ :
+  \[
+  \boxed{\frac{\partial P_{ij}}{\partial x_{ik}} =
+  \bigl[ f(\alpha_{j-1} - X_i\beta) - f(\alpha_j - X_i\beta) \bigr] \beta_k}
+  \]
+
+\item \textbf{Première modalité} : $-f(\alpha_1 - X_i\beta)\,\beta_k$, de signe
+  opposé à $\beta_k$.\newline
+
+\item \textbf{Dernière modalité} : $f(\alpha_{J-1} - X_i\beta)\,\beta_k$, du
+  signe de $\beta_k$.\newline
+
+\item \textbf{Modalités intermédiaires} : le signe dépend de la position de
+  $X_i\beta$ par rapport aux seuils. La masse quitte la modalité par le bas
+  et y entre par le haut.\newline
+
+\item Les effets somment à zéro sur $j$ : ce que gagnent certaines modalités,
+  d'autres le perdent.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Probabilités selon l'indice}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.8cm,
+    axis lines=left,
+    xmin=-6, xmax=6, ymin=0, ymax=1.05,
+    xlabel={$X_i\beta$}, ylabel={$P_{ij}$},
+    xtick={-2,0,2}, xticklabels={$\alpha_1$,$\alpha_2$,$\alpha_3$},
+    ytick={0,0.5,1},
+    legend style={at={(1.02,0.5)}, anchor=west, draw=none, font=\small},
+    every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+]
+\addplot[thick, darkblue, domain=-6:6, samples=120] {1/(1+exp(x+2))};
+\addplot[thick, darkgreen, domain=-6:6, samples=120] {1/(1+exp(x))-1/(1+exp(x+2))};
+\addplot[thick, orange, domain=-6:6, samples=120] {1/(1+exp(x-2))-1/(1+exp(x))};
+\addplot[thick, darkred, domain=-6:6, samples=120] {1-1/(1+exp(x-2))};
+\legend{$j=1$, $j=2$, $j=3$, $j=4$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+{\small Logit ordonné, $J = 4$, seuils $-2$, $0$, $2$. $P_{i1}$ décroît, $P_{i4}$
+croît, $P_{i2}$ et $P_{i3}$ croissent puis décroissent : l'effet d'une
+hausse de $X_i\beta$ sur une modalité intermédiaire change de signe.}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Effets moyens et variables binaires}
+
+\begin{itemize}
+
+\item Comme au chapitre 5, on résume par l'\textbf{effet marginal moyen},
+  un par modalité :
+  \[
+  \frac{1}{N} \sum_{i=1}^{N}
+  \bigl[ f(\alpha_{j-1} - X_i\beta) - f(\alpha_j - X_i\beta) \bigr] \beta_k,
+  \qquad j = 1, \ldots, J
+  \]
+
+\item Pour une variable binaire $D$, on fait la moyenne des effets
+  incrémentaux $P_{ij}\bigl(X_i^{(D=1)}\bigr) - P_{ij}\bigl(X_i^{(D=0)}\bigr)$.\newline
+
+\item On présente un \textbf{tableau} : une ligne par variable, une colonne
+  par modalité. Chaque ligne somme à zéro.\newline
+
+\item Les écarts types s'obtiennent par la méthode delta, à partir de la
+  matrice de variance de $\hat\theta$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Rapports de chances cumulés (logit)}
+
+\begin{itemize}
+
+\item Dans le logit ordonné, la cote de « dépasser la modalité $j$ » est :
+  \[
+  \frac{\Prob(y_i > j)}{\Prob(y_i \leq j)} = \exp(X_i\beta - \alpha_j)
+  \]
+
+\item Une hausse d'une unité de $x_k$ multiplie cette cote par
+  \[
+  \boxed{e^{\beta_k}, \quad \text{quel que soit le seuil } j}
+  \]
+
+\item On parle de modèle à \textbf{cotes proportionnelles} : le rapport de
+  chances est le même pour tous les seuils.\newline
+
+\item Chaque indicatrice $\mathbf{1}_{\{y_i > j\}}$ suit un logit
+  dichotomique, avec les \textbf{mêmes pentes} $\beta$ pour tous les $j$ et
+  une constante $-\alpha_j$ propre à chaque seuil.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ordonnés -- Hypothèse des droites parallèles}
+
+\begin{itemize}
+
+\item Hypothèse forte : une variable agit de la même façon sur tous les
+  seuils. Elle est fausse si, par exemple, une variable fait surtout passer
+  du temps partiel au temps plein, mais pas du temps plein aux semaines
+  longues.\newline
+
+\item \textbf{Diagnostic simple} : estimer séparément les $J - 1$ logits
+  $\mathbf{1}_{\{y_i > j\}}$ et comparer leurs pentes. Le test de
+  \textbf{Brant} (1990) formalise cette comparaison.\newline
+
+\item Si l'hypothèse est rejetée :
+  \begin{itemize}
+  \item \textbf{logit ordonné généralisé} : des pentes $\beta_j$ propres à chaque
+    seuil (mais les probabilités peuvent devenir négatives) ;\newline
+  \item \textbf{logit multinomial} : on renonce à l'ordre (section suivante).
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Utilité aléatoire}
+%==============================================================================
+
+\begin{frame}{Utilité aléatoire -- Principe}
+
+\begin{itemize}
+
+\item Sans ordre entre les modalités, il n'y a plus de variable latente
+  unique. On attribue à l'individu $i$ une \textbf{utilité} pour chaque
+  alternative $j$ :
+  \[
+  U_{ij} = V_{ij} + \varepsilon_{ij}, \qquad j = 1, \ldots, J
+  \]
+  \begin{itemize}
+  \item $V_{ij}$ : partie \textbf{représentative}, fonction des variables
+    observées et des paramètres ;\newline
+  \item $\varepsilon_{ij}$ : ce que l'économètre n'observe pas.
+  \end{itemize}
+
+\item L'individu choisit l'alternative d'\textbf{utilité maximale} :
+  \[
+  y_i = j \quad \Longleftrightarrow \quad U_{ij} > U_{il} \quad \forall\, l \neq j
+  \]
+
+\item Pour l'économètre, le choix est aléatoire :
+  $P_{ij} = \Prob(\varepsilon_{il} - \varepsilon_{ij} < V_{ij} - V_{il},\ \forall\, l \neq j)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Utilité aléatoire -- Seules les différences comptent}
+
+\begin{itemize}
+
+\item Le choix ne dépend que des \textbf{différences} d'utilité
+  $U_{ij} - U_{il}$ :
+  \begin{itemize}
+  \item ajouter la même quantité à toutes les utilités ne change rien ;\newline
+  \item une variable qui ne varie pas entre alternatives (âge, sexe) ne peut
+    entrer que par un coefficient \textbf{propre à chaque alternative}.
+  \end{itemize}
+
+\item \textbf{Normalisation de niveau} : on fixe l'utilité représentative
+  d'une alternative de référence, par exemple $V_{i1} = 0$.\newline
+
+\item \textbf{Normalisation d'échelle} : multiplier toutes les utilités par
+  $\lambda > 0$ ne change rien. On fixe la variance des $\varepsilon_{ij}$,
+  comme pour $\sigma$ au chapitre 5.\newline
+
+\item La loi des $\varepsilon_{ij}$ détermine le modèle : Gumbel
+  $\Rightarrow$ logit multinomial ; normale $\Rightarrow$ probit
+  multinomial.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Utilité aléatoire -- Loi de Gumbel}
+
+\begin{itemize}
+
+\item \textbf{Loi de Gumbel} (valeurs extrêmes de type I) :
+  \[
+  G(\varepsilon) = \exp\bigl(-e^{-\varepsilon}\bigr), \qquad
+  g(\varepsilon) = e^{-\varepsilon} \exp\bigl(-e^{-\varepsilon}\bigr)
+  \]
+  Espérance $0{,}577$ (constante d'Euler), variance $\pi^2/6$.\newline
+
+\item \textbf{Stabilité par le maximum} : si les $\varepsilon_{l}$ sont
+  indépendants de loi de Gumbel, $\max_l (V_l + \varepsilon_l)$ suit une loi
+  de Gumbel décalée de $\ln \sum_l e^{V_l}$.\newline
+
+\item \textbf{Différence} : si $\varepsilon_1$ et $\varepsilon_2$ sont
+  indépendants de loi de Gumbel, $\varepsilon_2 - \varepsilon_1$ suit une
+  \textbf{loi logistique}.\newline
+
+\item Avec $J = 2$ : $\Prob(y_i = 2) = \Prob(\varepsilon_{i1} - \varepsilon_{i2}
+  < V_{i2} - V_{i1}) = \Lambda(V_{i2} - V_{i1})$ : c'est le \textbf{logit du
+  chapitre 5}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Utilité aléatoire -- Probabilités logit}
+
+\begin{alertblock}{Théorème (McFadden, 1974)}
+Si les $\varepsilon_{ij}$ sont indépendants et de même loi de Gumbel, alors
+\[
+P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
+\]
+\end{alertblock}
+
+\begin{itemize}
+
+\item Formule fermée : pas d'intégrale à calculer, contrairement au probit
+  multinomial.\newline
+
+\item Les probabilités sont positives et somment à 1.\newline
+
+\item Le rapport de deux probabilités ne dépend que des deux alternatives :
+  \[
+  \frac{P_{ij}}{P_{il}} = e^{V_{ij} - V_{il}}
+  \]
+  Cette propriété, centrale, est discutée à la section 5.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Utilité aléatoire -- Démonstration\complementaire}
+
+\begin{itemize}
+
+\item Conditionnellement à $\varepsilon_{ij} = \varepsilon$, l'alternative
+  $j$ est choisie si $\varepsilon_{il} < \varepsilon + V_{ij} - V_{il}$ pour
+  tout $l \neq j$ :
+  \[
+  P_{ij} = \int_{-\infty}^{+\infty} g(\varepsilon) \prod_{l \neq j}
+  G(\varepsilon + V_{ij} - V_{il}) \, \dd\varepsilon
+  \]
+
+\item Le terme $l = j$ du produit est $\exp(-e^{-\varepsilon})$, déjà présent
+  dans $g$ ; avec $S_{ij} = \sum_{l} e^{V_{il} - V_{ij}}$ :
+  \[
+  P_{ij} = \int_{-\infty}^{+\infty} e^{-\varepsilon}
+  \exp\bigl(-e^{-\varepsilon} S_{ij}\bigr) \, \dd\varepsilon
+  \]
+
+\item Le changement de variable $t = e^{-\varepsilon}$ donne
+  \[
+  P_{ij} = \int_0^{+\infty} e^{-t S_{ij}} \, \dd t = \frac{1}{S_{ij}}
+  = \frac{e^{V_{ij}}}{\sum_l e^{V_{il}}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Logit multinomial}
+%==============================================================================
+
+\begin{frame}{Logit multinomial -- Modèle}
+
+\begin{itemize}
+
+\item Les variables explicatives $X_i$ (vecteur ligne, avec une constante)
+  décrivent l'\textbf{individu} et ne varient pas entre alternatives. Pour
+  qu'elles influencent le choix, le coefficient dépend de l'alternative :
+  \[
+  V_{ij} = X_i \beta_j
+  \]
+
+\item \textbf{Normalisation} : $\beta_1 = 0$ (alternative 1 de référence).
+  Il reste $(J - 1) \times K$ paramètres.\newline
+
+\item \textbf{Probabilités} :
+  \[
+  \boxed{P_{ij} = \frac{e^{X_i\beta_j}}{1 + \sum_{l=2}^{J} e^{X_i\beta_l}}},
+  \qquad
+  P_{i1} = \frac{1}{1 + \sum_{l=2}^{J} e^{X_i\beta_l}}
+  \]
+
+\item Avec $J = 2$, c'est le logit dichotomique.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit multinomial -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item \textbf{Log-vraisemblance} :
+  \[
+  \ell(\beta_2, \ldots, \beta_J) = \sum_{i=1}^{N} \left[ \sum_{j=2}^{J} d_{ij}\,
+  X_i\beta_j - \ln\Bigl(1 + \sum_{l=2}^{J} e^{X_i\beta_l}\Bigr) \right]
+  \]
+
+\item \textbf{Score} : même forme qu'au chapitre 5, une équation par
+  alternative :
+  \[
+  \frac{\partial \ell}{\partial \beta_j} = \sum_{i=1}^{N} X_i' (d_{ij} - P_{ij}),
+  \qquad j = 2, \ldots, J
+  \]
+
+\item \textbf{Hessien} : il ne dépend pas des $y_i$ :
+  \[
+  \frac{\partial^2 \ell}{\partial \beta_j \partial \beta_m'} =
+  -\sum_{i=1}^{N} P_{ij} \bigl(\mathbf{1}_{\{j = m\}} - P_{im}\bigr) X_i'X_i
+  \]
+  Il est défini négatif : $\ell$ est \textbf{strictement concave}, et
+  Newton-Raphson coïncide avec la méthode du score.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit multinomial -- Interprétation}
+
+\begin{itemize}
+
+\item Le logarithme du rapport de deux probabilités est \textbf{linéaire} :
+  \[
+  \ln \frac{P_{ij}}{P_{i1}} = X_i \beta_j, \qquad
+  \ln \frac{P_{ij}}{P_{im}} = X_i (\beta_j - \beta_m)
+  \]
+
+\item $\beta_{jk}$ mesure l'effet de $x_k$ sur le choix de $j$
+  \textbf{plutôt que} la référence, et non sur la probabilité de $j$.\newline
+
+\item \textbf{Rapport de risques relatifs} : une hausse d'une unité de $x_k$
+  multiplie $P_{ij}/P_{i1}$ par
+  \[
+  \boxed{e^{\beta_{jk}}}
+  \]
+  (l'équivalent de l'odds ratio du chapitre 5).\newline
+
+\item Changer de référence change les coefficients, mais pas les
+  probabilités ni les comparaisons $\beta_j - \beta_m$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit multinomial -- Effets marginaux}
+
+\begin{itemize}
+
+\item En dérivant $P_{ij}$ par rapport à une variable continue $x_k$ :
+  \[
+  \boxed{\frac{\partial P_{ij}}{\partial x_{ik}} =
+  P_{ij} \Bigl( \beta_{jk} - \sum_{l=1}^{J} P_{il}\, \beta_{lk} \Bigr)
+  = P_{ij} \bigl( \beta_{jk} - \bar{\beta}_{ik} \bigr)}
+  \]
+  où $\bar\beta_{ik}$ est la moyenne des $\beta_{lk}$ pondérée par les
+  probabilités (avec $\beta_{1k} = 0$).\newline
+
+\item L'effet sur $P_{ij}$ dépend de \textbf{tous} les coefficients
+  $\beta_{lk}$. Son signe peut différer de celui de $\beta_{jk}$ :
+  $\beta_{jk} > 0$ n'implique pas que $P_{ij}$ augmente avec $x_k$.\newline
+
+\item Exemple : $\beta_{2k} = 0{,}5$, $\beta_{3k} = 2$. Une hausse de $x_k$
+  favorise $2$ face à $1$, mais bien plus $3$ face à $1$ et à $2$ : $P_{i2}$
+  peut baisser.\newline
+
+\item On résume par l'\textbf{effet marginal moyen}, une colonne par
+  alternative. Les effets somment à zéro sur $j$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit multinomial -- Logit conditionnel}
+
+\begin{itemize}
+
+\item Les variables peuvent aussi décrire les \textbf{alternatives} : prix
+  et durée de chaque mode de transport pour l'individu $i$, notés $Z_{ij}$.
+  Un coefficient commun suffit :
+  \[
+  V_{ij} = Z_{ij}\gamma, \qquad
+  P_{ij} = \frac{e^{Z_{ij}\gamma}}{\sum_{l=1}^{J} e^{Z_{il}\gamma}}
+  \]
+  C'est le \textbf{logit conditionnel} (McFadden, 1974).\newline
+
+\item \textbf{Modèle mixte} : $V_{ij} = Z_{ij}\gamma + X_i\beta_j$, avec des
+  caractéristiques de l'individu et des alternatives.\newline
+
+\item \textbf{Effets marginaux} d'un attribut $z$ :
+  \[
+  \frac{\partial P_{ij}}{\partial z_{ij}} = \gamma P_{ij}(1 - P_{ij}), \qquad
+  \frac{\partial P_{ij}}{\partial z_{il}} = -\gamma P_{ij} P_{il} \quad (l \neq j)
+  \]
+  Un bus plus cher perd des usagers, qui se reportent sur les autres modes.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit multinomial -- Tests}
+
+\begin{itemize}
+
+\item \textbf{Nullité de toutes les pentes} : test LR contre le modèle à
+  constantes seules, dont la log-vraisemblance est
+  \[
+  \ell_0 = N \sum_{j=1}^{J} \hat p_j \ln \hat p_j \qquad (\hat p_j :
+  \text{fréquence de } j), \qquad
+  LR \overset{a}{\sim} \chi^2\bigl((J-1)(K-1)\bigr)
+  \]
+  Pseudo-R² de McFadden : $1 - \ell(\hat\theta)/\ell_0$.\newline
+
+\item \textbf{Nullité d'une variable} : $x_k$ n'a aucun effet si
+  $\beta_{2k} = \cdots = \beta_{Jk} = 0$. Test de Wald ou LR à $J - 1$
+  degrés de liberté.\newline
+
+\item \textbf{Regroupement de deux alternatives} $j$ et $m$ : si
+  $\beta_j = \beta_m$ (hors constante), les variables ne les distinguent
+  pas. Test de Wald à $K - 1$ degrés de liberté.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Indépendance des alternatives non pertinentes}
+%==============================================================================
+
+\begin{frame}{IIA -- La propriété}
+
+\begin{itemize}
+
+\item Dans le logit multinomial ou conditionnel :
+  \[
+  \frac{P_{ij}}{P_{il}} = e^{V_{ij} - V_{il}}
+  \]
+  Le rapport ne dépend \textbf{ni de l'existence ni des caractéristiques} des
+  autres alternatives : c'est l'\textbf{indépendance des alternatives non
+  pertinentes} (IIA).\newline
+
+\item \textbf{Conséquence} : ajouter, retirer ou modifier une alternative
+  change toutes les autres probabilités \textbf{dans la même proportion}.\newline
+
+\item Elle découle de l'indépendance des $\varepsilon_{ij}$ : deux
+  alternatives proches ne peuvent pas avoir des chocs corrélés.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Bus rouge, bus bleu}
+
+\begin{itemize}
+
+\item Un individu hésite entre la \textbf{voiture} et un \textbf{bus rouge} :
+  $P_{\text{voiture}} = P_{\text{rouge}} = 1/2$.\newline
+
+\item On ajoute un \textbf{bus bleu}, identique au bus rouge sauf la couleur.\newline
+
+\item \textbf{Logit} : le rapport voiture/bus rouge reste égal à 1, et le bus
+  bleu vaut le bus rouge, donc
+  \[
+  P_{\text{voiture}} = P_{\text{rouge}} = P_{\text{bleu}} = 1/3
+  \]
+
+\item \textbf{Bon sens} : la couleur n'intéresse personne, les usagers du bus
+  se partagent entre les deux bus :
+  \[
+  P_{\text{voiture}} = 1/2, \qquad P_{\text{rouge}} = P_{\text{bleu}} = 1/4
+  \]
+
+\item L'IIA est raisonnable si les alternatives sont \textbf{nettement
+  distinctes} aux yeux des individus.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Substitution proportionnelle}
+
+\begin{itemize}
+
+\item Dans le logit conditionnel, l'élasticité croisée de $P_{ij}$ par rapport
+  à l'attribut $z_{il}$ de l'alternative $l$ vaut
+  \[
+  \frac{\partial \ln P_{ij}}{\partial \ln z_{il}} = -\gamma\, z_{il}\, P_{il},
+  \qquad j \neq l
+  \]
+
+\item Elle est la \textbf{même pour toutes les alternatives} $j \neq l$ : si
+  le prix du train augmente, la voiture et l'avion gagnent des voyageurs dans
+  la même proportion.\newline
+
+\item C'est peu réaliste si certaines alternatives sont des substituts plus
+  proches (le car pour le train, plus que la voiture).\newline
+
+\item En prévision (nouvelle ligne de tramway, nouveau produit), l'IIA peut
+  conduire à des erreurs importantes.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Test de Hausman-McFadden}
+
+\begin{itemize}
+
+\item \textbf{Idée} : sous l'IIA, retirer une alternative ne change pas les
+  paramètres des autres. On estime le modèle :
+  \begin{itemize}
+  \item \textbf{complet}, sur toutes les alternatives : $\hat\beta_F$,
+    $\hat V_F$ ;\newline
+  \item \textbf{restreint}, sur les individus qui ont choisi une des
+    alternatives conservées : $\hat\beta_R$, $\hat V_R$.
+  \end{itemize}
+
+\item Sous l'IIA, les deux sont convergents et $\hat\beta_F$ est efficace.
+  Sinon, $\hat\beta_F$ n'est plus convergent, alors que $\hat\beta_R$ peut
+  le rester. Statistique de Hausman sur les $q$ paramètres communs :
+  \[
+  HM = (\hat\beta_R - \hat\beta_F)' \bigl( \hat V_R - \hat V_F \bigr)^{-1}
+  (\hat\beta_R - \hat\beta_F) \overset{a}{\sim} \chi^2(q)
+  \]
+
+\item \textbf{En pratique} : $\hat V_R - \hat V_F$ n'est pas toujours définie
+  positive et $HM$ peut être \textbf{négatif}, ce qu'on interprète comme un
+  non-rejet. Le test a une faible puissance dans les petits échantillons.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Logit emboîté}
+
+\begin{center}
+\begin{tikzpicture}[
+    level distance=1.4cm,
+    level 1/.style={sibling distance=5cm},
+    level 2/.style={sibling distance=2.2cm},
+    box/.style={rectangle, draw=darkblue, fill=lightblue, align=center,
+                minimum height=0.7cm, rounded corners, font=\small},
+    leaf/.style={rectangle, draw=darkgreen, fill=lightgreen, align=center,
+                 minimum height=0.7cm, rounded corners, font=\small},
+    edge from parent/.style={draw, thick, darkblue, ->, >=stealth}
+]
+\node[box] {Déplacement}
+  child {node[box] {Individuel}
+    child {node[leaf] {Voiture}}
+    child {node[leaf] {Vélo}}}
+  child {node[box] {Collectif}
+    child {node[leaf] {Bus rouge}}
+    child {node[leaf] {Bus bleu}}
+    child {node[leaf] {Train}}};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+
+\item On regroupe les alternatives proches en \textbf{nids}. Les chocs sont
+  corrélés \textbf{à l'intérieur} d'un nid, indépendants entre nids.\newline
+
+\item L'IIA ne tient plus qu'à l'intérieur de chaque nid.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Probabilités du logit emboîté\complementaire}
+
+\begin{itemize}
+
+\item Avec des nids $B_1, \ldots, B_M$ et un paramètre $\lambda_m \in\, ]0,1]$
+  par nid, la probabilité se décompose en deux logits :
+  \[
+  P_{ij} = \underbrace{\frac{e^{V_{ij}/\lambda_m}}{\sum_{l \in B_m}
+  e^{V_{il}/\lambda_m}}}_{\Prob(j \,\mid\, B_m)} \times
+  \underbrace{\frac{e^{\lambda_m I_{im}}}{\sum_{n=1}^{M} e^{\lambda_n I_{in}}}}_{\Prob(B_m)},
+  \qquad j \in B_m
+  \]
+  avec la \textbf{valeur inclusive} $I_{im} = \ln \sum_{l \in B_m}
+  e^{V_{il}/\lambda_m}$ (utilité attendue du nid).\newline
+
+\item $1 - \lambda_m$ mesure la corrélation des chocs dans le nid $m$.
+  $\lambda_m = 1$ pour tous les nids : retour au logit multinomial.
+  Tester $\lambda_m = 1$ est un test de l'IIA.\newline
+
+\item Bus rouge, bus bleu : quand $\lambda \to 0$ dans le nid des bus, on
+  retrouve $1/2$, $1/4$, $1/4$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{IIA -- Probit multinomial}
+
+\begin{itemize}
+
+\item On suppose $(\varepsilon_{i1}, \ldots, \varepsilon_{iJ}) \sim
+  \mathcal{N}(0, \Sigma)$ avec une matrice $\Sigma$ \textbf{quelconque} :
+  toutes les corrélations entre alternatives sont permises, plus d'IIA.\newline
+
+\item \textbf{Coût} : $P_{ij}$ est une intégrale de dimension $J - 1$, sans
+  formule fermée :
+  \[
+  P_{ij} = \int \mathbf{1}_{\{V_{ij} + \varepsilon_j > V_{il} + \varepsilon_l,\
+  \forall l \neq j\}} \, \varphi_\Sigma(\varepsilon) \, \dd\varepsilon
+  \]
+
+\item Au-delà de $J = 3$ ou $4$, on la calcule par \textbf{simulation} :
+  simulateur GHK (Geweke, Hajivassiliou, Keane), puis \textbf{maximum de
+  vraisemblance simulé} (intégration de Monte-Carlo, chapitre 4).\newline
+
+\item Identification délicate : seules les différences comptent, donc seule
+  une matrice de dimension $J - 1$, normalisée, est identifiée.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Application 1 : modèle ordonné}
+%==============================================================================
+
+\begin{frame}{Application 1 -- Données}
+
+\begin{itemize}
+
+\item \textbf{Source} : \textit{Adult} (Becker \& Kohavi, 1996), comme au
+  chapitre 5. $N = 45\,222$ actifs, recensement américain de 1994.\newline
+
+\item \textbf{Variable expliquée} : la durée hebdomadaire du travail, en
+  quatre classes ordonnées :
+
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{clrr}
+        \toprule
+        $j$ & \textbf{Classe} & \textbf{Effectif} & \textbf{Part} \\
+        \midrule
+        1 & Temps partiel (moins de 35 h) & 7\,024 & 15,5\,\% \\
+        2 & Temps plein (35 à 40 h) & 24\,421 & 54,0\,\% \\
+        3 & Semaines longues (41 à 49 h) & 4\,482 & 9,9\,\% \\
+        4 & Semaines très longues (50 h ou plus) & 9\,295 & 20,6\,\% \\
+        \bottomrule
+    \end{tabular}
+  \end{center}
+
+\item 47\,\% des individus déclarent exactement 40 h : des classes sont plus
+  naturelles qu'une variable continue.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Statistiques descriptives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcccc}
+        \toprule
+        & \textbf{Partiel} & \textbf{Plein} & \textbf{Longues} & \textbf{Très longues} \\
+        \midrule
+        Hommes & 10,7\,\% & 52,3\,\% & 11,4\,\% & 25,5\,\% \\
+        Femmes & 25,5\,\% & 57,5\,\% & 6,8\,\% & 10,2\,\% \\
+        \midrule
+        Non marié(e)s & 22,1\,\% & 55,7\,\% & 8,1\,\% & 14,1\,\% \\
+        Marié(e)s & 8,1\,\% & 52,1\,\% & 11,9\,\% & 28,0\,\% \\
+        \midrule
+        Sans bachelor & 17,5\,\% & 56,5\,\% & 9,1\,\% & 16,9\,\% \\
+        Bachelor ou plus & 9,8\,\% & 46,5\,\% & 12,4\,\% & 31,4\,\% \\
+        \midrule
+        Moins de 25 ans & 41,9\,\% & 45,8\,\% & 4,5\,\% & 7,7\,\% \\
+        35 à 44 ans & 7,3\,\% & 54,6\,\% & 11,9\,\% & 26,2\,\% \\
+        65 ans et plus & 49,6\,\% & 35,0\,\% & 4,4\,\% & 11,0\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small Le temps partiel est fréquent aux deux extrémités de la vie active :
+l'âge entre avec un terme quadratique.}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Variables explicatives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llp{6.5cm}}
+        \toprule
+        \textbf{Variable} & \textbf{Type} & \textbf{Description} \\
+        \midrule
+        \texttt{AGE10} & Quantitative & Âge en décennies (moyenne 3,85) \\
+        \texttt{AGE10SQ} & Quantitative & Carré de \texttt{AGE10} \\
+        \texttt{FEMALE} & Binaire & $=1$ si femme (32,5\,\%) \\
+        \texttt{MARRIED} & Binaire & $=1$ si marié(e) (46,6\,\%) \\
+        \texttt{BACHELOR} & Binaire & $=1$ si diplôme $\geq$ bachelor (25,2\,\%) \\
+        \texttt{HIGH\_SCHOOL} & Binaire & $=1$ si high school ou college (62,2\,\%) \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Mêmes définitions qu'au chapitre 5. Pas de constante : elle est absorbée par
+les seuils.
+
+\end{frame}
+
+\begin{frame}[fragile]{Application 1 -- Syntaxe Python}
+
+\small
+\begin{verbatim}
+from statsmodels.miscmodels.ordinal_model import OrderedModel
+
+# X sans constante : les seuils en tiennent lieu
+logit = OrderedModel(y, X, distr="logit").fit(method="bfgs")
+probit = OrderedModel(y, X, distr="probit").fit(method="bfgs")
+
+# Seuils alpha_1 < alpha_2 < alpha_3 (statsmodels estime alpha_1,
+# puis les logarithmes des écarts entre seuils successifs)
+alpha = logit.model.transform_threshold_params(logit.params)[1:-1]
+
+# Probabilités prédites : une colonne par modalité
+P = logit.predict(X)
+\end{verbatim}
+
+{\small Le script complet (\texttt{codes/application\_ordonne.py}) calcule
+aussi les effets marginaux moyens et leurs écarts types par la méthode
+delta.}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Résultats}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Logit ordonné}} & \multicolumn{2}{c}{\textbf{Probit ordonné}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
+        \midrule
+        Âge (décennies) & $+2{,}554$*** & $(0{,}044)$ & $+1{,}363$*** & $(0{,}023)$ \\
+        Âge au carré & $-0{,}292$*** & $(0{,}005)$ & $-0{,}155$*** & $(0{,}003)$ \\
+        Femme & $-0{,}855$*** & $(0{,}023)$ & $-0{,}497$*** & $(0{,}013)$ \\
+        Marié(e) & $+0{,}288$*** & $(0{,}022)$ & $+0{,}169$*** & $(0{,}013)$ \\
+        Diplôme $\geq$ Bachelor & $+0{,}965$*** & $(0{,}033)$ & $+0{,}548$*** & $(0{,}019)$ \\
+        High school / College & $+0{,}441$*** & $(0{,}029)$ & $+0{,}252$*** & $(0{,}017)$ \\
+        \midrule
+        $\alpha_1$ & $3{,}407$ & $(0{,}084)$ & $1{,}745$ & $(0{,}045)$ \\
+        $\alpha_2$ & $6{,}385$ & $(0{,}089)$ & $3{,}486$ & $(0{,}047)$ \\
+        $\alpha_3$ & $6{,}966$ & $(0{,}089)$ & $3{,}827$ & $(0{,}047)$ \\
+        \midrule
+        Log-vraisemblance & \multicolumn{2}{c}{$-48\,553$} & \multicolumn{2}{c}{$-48\,622$} \\
+        Pseudo-R² (McFadden) & \multicolumn{2}{c}{$0{,}087$} & \multicolumn{2}{c}{$0{,}086$} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small $\ell_0 = -53\,193$ ; $LR = 9\,280$ pour 6 degrés de liberté
+($\chi^2_{0{,}95}(6) = 12{,}59$). Rapport probit/logit entre 0,53 et 0,59.}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Lecture des coefficients}
+
+\begin{itemize}
+
+\item \textbf{Âge} : l'indice $X_i\beta$ est maximal à
+  $-\hat\beta_1/(2\hat\beta_2) \approx 4{,}37$ décennies, soit
+  \textbf{44 ans}. La durée du travail augmente puis diminue avec l'âge.\newline
+
+\item \textbf{Femme} : $e^{-0{,}855} = 0{,}43$. À caractéristiques égales, la
+  cote de dépasser n'importe quel seuil est \textbf{divisée par 2,3} pour une
+  femme.\newline
+
+\item \textbf{Diplôme} : $e^{0{,}965} = 2{,}6$ pour un bachelor par rapport à
+  l'absence de diplôme du secondaire.\newline
+
+\item \textbf{Seuils} : $\alpha_3 - \alpha_2 = 0{,}58$ est petit devant
+  $\alpha_2 - \alpha_1 = 2{,}98$. La classe « 41 à 49 h » est étroite sur
+  l'échelle latente : rien n'impose des seuils équidistants.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Effets marginaux moyens (logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Variable} & \textbf{Partiel} & \textbf{Plein} & \textbf{Longues} & \textbf{Très longues} \\
+        \midrule
+        Âge (1 an) & $-0{,}005$*** & $+0{,}001$*** & $+0{,}001$*** & $+0{,}003$*** \\
+        Femme & $+0{,}105$*** & $+0{,}048$*** & $-0{,}037$*** & $-0{,}116$*** \\
+        Marié(e) & $-0{,}032$*** & $-0{,}022$*** & $+0{,}011$*** & $+0{,}043$*** \\
+        Diplôme $\geq$ Bachelor & $-0{,}095$*** & $-0{,}095$*** & $+0{,}032$*** & $+0{,}158$*** \\
+        High school / College & $-0{,}052$*** & $-0{,}026$*** & $+0{,}016$*** & $+0{,}063$*** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Chaque ligne somme à zéro. Être une femme augmente de 10,5 points la
+  probabilité du temps partiel et baisse de 11,6 points celle des semaines
+  très longues.\newline
+
+\item Modalité intermédiaire : le coefficient « Femme » est négatif, mais la
+  probabilité du \textbf{temps plein} augmente (+4,8 points) : ce qui arrive
+  des semaines longues dépasse ce qui part vers le temps partiel.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Profil selon l'âge}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=5.4cm,
+    axis lines=left,
+    xmin=20, xmax=75, ymin=0, ymax=0.7,
+    xlabel={âge}, ylabel={probabilité},
+    legend style={at={(1.02,0.5)}, anchor=west, draw=none, font=\small},
+    every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+]
+\addplot[thick, darkblue, mark=*, mark size=1.2pt] coordinates {
+  (20,0.144) (25,0.083) (30,0.053) (35,0.039) (40,0.033) (45,0.032)
+  (50,0.035) (55,0.045) (60,0.066) (65,0.109) (70,0.196) (75,0.361)};
+\addplot[thick, darkgreen, mark=*, mark size=1.2pt] coordinates {
+  (20,0.624) (25,0.557) (30,0.472) (35,0.404) (40,0.366) (45,0.359)
+  (50,0.382) (55,0.436) (60,0.515) (65,0.597) (70,0.631) (75,0.556)};
+\addplot[thick, orange, mark=*, mark size=1.2pt] coordinates {
+  (20,0.088) (25,0.121) (30,0.139) (35,0.144) (40,0.144) (45,0.143)
+  (50,0.144) (55,0.143) (60,0.132) (65,0.105) (70,0.068) (75,0.035)};
+\addplot[thick, darkred, mark=*, mark size=1.2pt] coordinates {
+  (20,0.145) (25,0.240) (30,0.336) (35,0.412) (40,0.457) (45,0.466)
+  (50,0.439) (55,0.377) (60,0.288) (65,0.189) (70,0.105) (75,0.048)};
+\legend{Partiel, Plein, Longues, Très longues}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+{\small Logit ordonné, homme marié titulaire d'un bachelor. L'effet marginal
+moyen de l'âge ($+0{,}003$ sur les semaines très longues) cache un effet
+positif avant 44 ans et négatif après.}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Droites parallèles ?}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{Logits dichotomiques}} & \textbf{Logit} \\
+        \cmidrule(lr){2-4}
+        \textbf{Variable} & $y > 1$ & $y > 2$ & $y > 3$ & \textbf{ordonné} \\
+        \midrule
+        Âge (décennies) & $3{,}29$ & $1{,}64$ & $1{,}44$ & $2{,}55$ \\
+        Âge au carré & $-0{,}37$ & $-0{,}19$ & $-0{,}16$ & $-0{,}29$ \\
+        Femme & $-0{,}87$ & $-0{,}88$ & $-0{,}90$ & $-0{,}86$ \\
+        Marié(e) & $+0{,}34$ & $+0{,}29$ & $+0{,}32$ & $+0{,}29$ \\
+        Diplôme $\geq$ Bachelor & $+0{,}64$ & $+1{,}06$ & $+1{,}04$ & $+0{,}97$ \\
+        High school / College & $+0{,}41$ & $+0{,}45$ & $+0{,}41$ & $+0{,}44$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Sexe, mariage et high school : pentes très proches d'un seuil à l'autre.\newline
+
+\item \textbf{Âge} et \textbf{bachelor} (écarts types de 0,04 à 0,07) :
+  l'âge joue surtout sur le temps partiel, le diplôme sur les semaines
+  longues. L'hypothèse des droites parallèles est rejetée pour ces variables.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Application 2 : logit multinomial}
+%==============================================================================
+
+\begin{frame}{Application 2 -- Données}
+
+\begin{itemize}
+
+\item Mêmes données ; on écarte les 21 personnes sans rémunération :
+  $N = 45\,201$.\newline
+
+\item \textbf{Variable expliquée} : le \textbf{secteur d'emploi}, sans ordre
+  naturel :
+
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{clrr}
+        \toprule
+        $j$ & \textbf{Secteur} & \textbf{Effectif} & \textbf{Part} \\
+        \midrule
+        1 & Salarié du privé (référence) & 33\,307 & 73,7\,\% \\
+        2 & Salarié du public (fédéral, États, local) & 6\,452 & 14,3\,\% \\
+        3 & Indépendant (avec ou sans société) & 5\,442 & 12,0\,\% \\
+        \bottomrule
+    \end{tabular}
+  \end{center}
+
+\item \textbf{Variables explicatives} : âge (en décennies), femme, marié(e),
+  blanc, né aux États-Unis (91,3\,\%), bachelor, high school / college.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Statistiques descriptives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lccc}
+        \toprule
+        & \textbf{Privé} & \textbf{Public} & \textbf{Indépendant} \\
+        \midrule
+        Hommes & 71,7\,\% & 13,1\,\% & 15,2\,\% \\
+        Femmes & 77,8\,\% & 16,6\,\% & 5,6\,\% \\
+        \midrule
+        Non blancs & 74,1\,\% & 20,1\,\% & 5,8\,\% \\
+        Blancs & 73,6\,\% & 13,3\,\% & 13,1\,\% \\
+        \midrule
+        Nés hors des États-Unis & 80,5\,\% & 8,9\,\% & 10,6\,\% \\
+        Nés aux États-Unis & 73,0\,\% & 14,8\,\% & 12,2\,\% \\
+        \midrule
+        Sans bachelor & 77,6\,\% & 11,5\,\% & 10,9\,\% \\
+        Bachelor ou plus & 62,1\,\% & 22,6\,\% & 15,3\,\% \\
+        \midrule
+        Âge moyen & 36,9 ans & 41,2 ans & 45,5 ans \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]{Application 2 -- Syntaxe Python}
+
+\small
+\begin{verbatim}
+import numpy as np
+import statsmodels.api as sm
+
+# y codé 0 (privé, référence), 1 (public), 2 (indépendant)
+mnl = sm.MNLogit(y, sm.add_constant(X)).fit()
+
+# Une colonne de coefficients par alternative hors référence
+print(mnl.params)
+
+# Rapports de risques relatifs, test LR des pentes, pseudo-R2
+rrr = np.exp(mnl.params)
+lr, lr_pval, r2 = mnl.llr, mnl.llr_pvalue, mnl.prsquared
+
+# Probabilités prédites : une colonne par alternative
+P = mnl.predict()
+\end{verbatim}
+
+{\small Effets marginaux moyens, tests de Wald et de Hausman-McFadden :
+\texttt{codes/application\_multinomial.py}.}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Résultats}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Public / Privé}} & \multicolumn{2}{c}{\textbf{Indépendant / Privé}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
+        \midrule
+        Constante & $-3{,}824$*** & $(0{,}092)$ & $-4{,}549$*** & $(0{,}095)$ \\
+        Âge (décennies) & $+0{,}242$*** & $(0{,}011)$ & $+0{,}429$*** & $(0{,}012)$ \\
+        Femme & $+0{,}229$*** & $(0{,}033)$ & $-0{,}756$*** & $(0{,}045)$ \\
+        Marié(e) & $+0{,}128$*** & $(0{,}033)$ & $+0{,}443$*** & $(0{,}036)$ \\
+        Blanc & $-0{,}613$*** & $(0{,}037)$ & $+0{,}583$*** & $(0{,}059)$ \\
+        Né(e) aux États-Unis & $+0{,}721$*** & $(0{,}061)$ & $+0{,}046$ & $(0{,}058)$ \\
+        Diplôme $\geq$ Bachelor & $+1{,}561$*** & $(0{,}061)$ & $+0{,}638$*** & $(0{,}054)$ \\
+        High school / College & $+0{,}763$*** & $(0{,}059)$ & $+0{,}269$*** & $(0{,}051)$ \\
+        \midrule
+        Log-vraisemblance & \multicolumn{4}{c}{$-31\,757$} \\
+        Pseudo-R² (McFadden) & \multicolumn{4}{c}{$0{,}073$} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small $\ell_0 = -34\,251$ ; $LR = 4\,988$ pour 14 degrés de liberté
+($\chi^2_{0{,}95}(14) = 23{,}68$). Les deux équations sont estimées
+\textbf{conjointement}.}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Rapports de risques relatifs}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Variable} & \textbf{Public / Privé} & \textbf{Indépendant / Privé} & \textbf{Public / Indépendant} \\
+        \midrule
+        Âge (10 ans) & 1,27 & 1,54 & 0,83 \\
+        Femme & 1,26 & 0,47 & 2,68 \\
+        Marié(e) & 1,14 & 1,56 & 0,73 \\
+        Blanc & 0,54 & 1,79 & 0,30 \\
+        Né(e) aux États-Unis & 2,06 & 1,05 & 1,97 \\
+        Diplôme $\geq$ Bachelor & 4,76 & 1,89 & 2,52 \\
+        High school / College & 2,14 & 1,31 & 1,64 \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Un bachelor multiplie par 4,8 le rapport $P_{\text{public}} /
+  P_{\text{privé}}$ par rapport à l'absence de diplôme du secondaire.\newline
+
+\item Dernière colonne : $e^{\beta_{\text{public}} -
+  \beta_{\text{indép.}}}$, obtenue sans réestimer. Une femme a une cote
+  public/indépendant 2,7 fois plus élevée qu'un homme.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Effets marginaux moyens}
+
+\begin{center}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & \textbf{Privé} & \textbf{Public} & \textbf{Indépendant} \\
+        \midrule
+        Âge (1 an) & $-0{,}006$*** & $+0{,}002$*** & $+0{,}004$*** \\
+        Femme & $+0{,}029$*** & $+0{,}041$*** & $-0{,}069$*** \\
+        Marié(e) & $-0{,}048$*** & $+0{,}007$ & $+0{,}041$*** \\
+        Blanc & $+0{,}036$*** & $-0{,}095$*** & $+0{,}059$*** \\
+        Né(e) aux États-Unis & $-0{,}062$*** & $+0{,}068$*** & $-0{,}006$ \\
+        Diplôme $\geq$ Bachelor & $-0{,}240$*** & $+0{,}213$*** & $+0{,}027$*** \\
+        High school / College & $-0{,}092$*** & $+0{,}080$*** & $+0{,}012$* \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Un bachelor fait passer 24 points de probabilité du privé, presque tous
+  vers le public.\newline
+
+\item \textbf{Marié(e)} : $\hat\beta_{\text{public}} = 0{,}128$ est
+  significatif, mais l'effet sur $P_{\text{public}}$ ne l'est pas. Le mariage
+  favorise davantage l'indépendance, qui prend des individus au public comme
+  au privé.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Tests}
+
+\begin{itemize}
+
+\item \textbf{Nullité d'une variable dans les deux équations} (Wald, 2 degrés
+  de liberté, $\chi^2_{0{,}95}(2) = 5{,}99$) : rejetée pour toutes les
+  variables (de $W = 138$ pour « né aux États-Unis » à $W = 1\,537$ pour
+  l'âge).\newline
+
+\item \textbf{Regroupement public / indépendant} (pentes égales, 7 degrés de
+  liberté) : $W = 1\,490$, rejeté. Les deux secteurs attirent des profils très
+  différents.\newline
+
+\item \textbf{Test de Hausman-McFadden} (7 pentes) :
+  \begin{itemize}
+  \item sans « public » : coefficients indépendant/privé de $0{,}416$ à
+    $0{,}429$ pour l'âge, $0{,}609$ à $0{,}638$ pour le bachelor\ldots{} ;
+    $HM = -171$ ;\newline
+  \item sans « indépendant » : écarts encore plus faibles ; $HM = -8{,}4$.
+  \end{itemize}
+  Statistiques négatives ($\hat V_R - \hat V_F$ non définie positive) :
+  l'IIA n'est \textbf{pas rejetée}. Les coefficients restreints sont
+  très proches des coefficients complets.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Récapitulatif}
+%==============================================================================
+
+\begin{frame}{Récapitulatif -- Choix du modèle}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.5cm and 0.6cm,
+    box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    res/.style={rectangle, draw=darkgreen, fill=lightgreen, text width=3cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    alt/.style={rectangle, draw=orange, fill=lightorange, text width=3cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    arrow/.style={->, >=stealth, thick, darkblue}
+]
+\node[box] (q) at (0,0) {Variable qualitative};
+\node[res] (bin) at (-4,-1.6) {2 modalités :\\ logit, probit (ch.~5)};
+\node[box] (ord) at (2,-1.6) {$J > 2$ : modalités ordonnées ?};
+\node[res] (oo) at (-1.2,-3.2) {Logit, probit\\ ordonnés};
+\node[box] (var) at (4,-3.2) {Variables des individus ou des alternatives};
+\node[res] (mnl) at (1,-4.8) {Logit multinomial\\ ou conditionnel};
+\node[alt] (nl) at (5.2,-4.8) {IIA rejetée : logit emboîté, probit multinomial};
+
+\draw[arrow] (q) -- (bin);
+\draw[arrow] (q) -- (ord);
+\draw[arrow] (ord) -- node[above left, font=\scriptsize] {oui} (oo);
+\draw[arrow] (ord) -- node[above right, font=\scriptsize] {non} (var);
+\draw[arrow] (var) -- (mnl);
+\draw[arrow] (mnl) -- (nl);
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Formules}
+
+\begin{itemize}
+
+\item \textbf{Modèle ordonné} :
+  \[
+  P_{ij} = F(\alpha_j - X_i\beta) - F(\alpha_{j-1} - X_i\beta), \qquad
+  \frac{\partial P_{ij}}{\partial x_{ik}} = \bigl[f(\alpha_{j-1} - X_i\beta) -
+  f(\alpha_j - X_i\beta)\bigr]\beta_k
+  \]
+
+\item \textbf{Logit multinomial} :
+  \[
+  P_{ij} = \frac{e^{X_i\beta_j}}{\sum_{l} e^{X_i\beta_l}}\ (\beta_1 = 0), \qquad
+  \frac{\partial P_{ij}}{\partial x_{ik}} = P_{ij}\Bigl(\beta_{jk} - \sum_l
+  P_{il}\beta_{lk}\Bigr)
+  \]
+
+\item \textbf{Logit conditionnel} :
+  $P_{ij} = e^{Z_{ij}\gamma} / \sum_l e^{Z_{il}\gamma}$.\newline
+
+\item \textbf{IIA} : $P_{ij}/P_{il} = e^{V_{ij} - V_{il}}$ ; test de
+  Hausman-McFadden.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Points clés}
+
+\small
+\begin{enumerate}
+
+\item Modalités \textbf{ordonnées} : une variable latente et $J - 1$
+  \textbf{seuils} estimés ; pas de constante.\newline
+
+\item Dans le modèle ordonné, le signe de $\beta_k$ donne le sens de l'effet
+  sur les modalités \textbf{extrêmes} seulement.\newline
+
+\item Le logit ordonné suppose des \textbf{droites parallèles} : à vérifier
+  en comparant les logits dichotomiques.\newline
+
+\item Modalités \textbf{non ordonnées} : \textbf{utilité aléatoire} ; des
+  chocs de Gumbel donnent le logit multinomial.\newline
+
+\item Les coefficients du logit multinomial se lisent \textbf{par rapport à
+  la référence}. On interprète avec les \textbf{effets marginaux moyens}, une
+  colonne par modalité, qui somment à zéro.\newline
+
+\item L'\textbf{IIA} est le prix de la formule fermée : à tester, sinon
+  logit emboîté ou probit multinomial.
+
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Références}
+
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+
+\item Train, K. (2009). \textit{Discrete Choice Methods with Simulation},
+  2nd ed., Cambridge University Press, ch.~3 à 5.\newline
+
+\item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics:
+  Methods and Applications}, Cambridge University Press, ch.~15.\newline
+
+\item Greene, W. (2018). \textit{Econometric Analysis}, 8th ed., Pearson,
+  ch.~18.\newline
+
+\item McFadden, D. (1974). Conditional logit analysis of qualitative choice
+  behavior. In P. Zarembka (dir.), \textit{Frontiers in Econometrics},
+  Academic Press.
+
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+
+\item McKelvey, R. \& Zavoina, W. (1975). A statistical model for the analysis
+  of ordinal level dependent variables. \textit{Journal of Mathematical
+  Sociology}, 4(1), 103--120.\newline
+
+\item Hausman, J. \& McFadden, D. (1984). Specification tests for the
+  multinomial logit model. \textit{Econometrica}, 52(5), 1219--1240.\newline
+
+\item Brant, R. (1990). Assessing proportionality in the proportional odds
+  model for ordinal logistic regression. \textit{Biometrics}, 46(4),
+  1171--1178.\newline
+
+\item Pratt, J. (1981). Concavity of the log likelihood. \textit{Journal of
+  the American Statistical Association}, 76(373), 103--106.
+
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\end{document}
