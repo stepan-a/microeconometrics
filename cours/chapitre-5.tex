@@ -1,0 +1,1574 @@
+\synctex=1
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage{variables-qualitatives}
+
+\title{Modèles dichotomiques}
+\subtitle{Économétrie des variables qualitatives}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Plan}
+\tableofcontents
+\end{frame}
+
+%==============================================================================
+\section{Cadre général}
+%==============================================================================
+
+\begin{frame}{Cadre général -- Variable dichotomique}
+
+\begin{itemize}
+
+\item Une variable $y \in \{0, 1\}$ suit une \textbf{loi de Bernoulli} de
+  paramètre $p$ :
+  \[
+  \Prob(y = k) = p^k (1-p)^{1-k} = \begin{cases}
+      p & \text{si } k = 1 \\
+      1-p & \text{si } k = 0
+  \end{cases}
+  \]
+
+\item \textbf{Espérance} : $\E[y] = 0 \times (1-p) + 1 \times p = p$.\newline
+
+\item \textbf{Variance} : $\Var[y] = p(1-p)$. Maximale pour $p = 0{,}5$,
+  s'annule quand $p \to 0$ ou $p \to 1$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Cadre général -- Modèle conditionnel}
+
+\begin{itemize}
+
+\item On observe $N$ variables de Bernoulli $(y_1, \ldots, y_N)$
+  \textbf{indépendantes} avec des paramètres \textbf{différents}
+  $(p_1, \ldots, p_N)$.\newline
+
+\item Les probabilités dépendent des variables explicatives $X_i$ :
+  \[
+  p_i = p(X_i, \beta), \quad i = 1, \ldots, N
+  \]
+  où $\beta$ est le paramètre à estimer.\newline
+
+\item Contrairement au modèle marginal (statistique classique), chaque
+  observation a sa propre probabilité $\Rightarrow$ modèle
+  \textbf{conditionnel}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Cadre général -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item \textbf{Log-vraisemblance} :
+  \[
+  \ell(y \mid X, \beta) = \sum_{i=1}^{N} \left[ y_i \ln p_i + (1-y_i) \ln(1-p_i) \right]
+  \]
+  où $p_i = p(X_i, \beta)$.\newline
+
+\item \textbf{Score} :
+  \[
+  \frac{\partial \ell}{\partial \beta} = \sum_{i=1}^{N} \frac{\partial p_i}{\partial \beta} \cdot \frac{y_i - p_i}{p_i(1-p_i)}
+  \]
+
+\item Cette représentation est valable pour \textbf{tous} les modèles
+  dichotomiques. Il suffit de spécifier la forme de $p(X_i, \beta)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Cadre général -- Modèle latent}
+
+\begin{itemize}
+
+\item On suppose que la variable dichotomique observée résulte d'une variable
+  \textbf{continue inobservable} $y_i^*$ :
+  \[
+  y_i^* = X_i \beta + u_i
+  \]
+  où $u_i$ est une perturbation d'espérance nulle.\newline
+
+\item \textbf{Règle de décision} :
+  \[
+  y_i = \begin{cases}
+      1 & \text{si } y_i^* > 0 \\
+      0 & \text{si } y_i^* \leq 0
+  \end{cases}
+  \]
+
+\item Le seuil 0 est conventionnel (sans incidence si le modèle contient une
+  constante).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Cadre général -- Probabilité}
+
+\begin{itemize}
+
+\item \textbf{Calcul de la probabilité} :
+  \begin{align*}
+      p_i &= \Prob(y_i = 1) = \Prob(y_i^* > 0) \\
+      &= \Prob(X_i \beta + u_i > 0) \\
+      &= \Prob(u_i > -X_i \beta) \\
+      &= 1 - F(-X_i \beta)
+  \end{align*}
+  où $F$ est la fonction de répartition de $u_i$.\newline
+
+\item Si $F(-z) = 1 - F(z)$ (loi symétrique), alors :
+  \[
+  \boxed{p_i = F(X_i \beta)}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Cadre général -- Choix de la distribution}
+
+\begin{center}
+    \begin{tikzpicture}[
+        box/.style={rectangle, draw=darkblue, fill=lightblue, text width=4cm,
+                    align=center, minimum height=1.2cm, rounded corners},
+        arrow/.style={->, >=stealth, thick, darkblue}
+    ]
+    \node[box] (latent) at (0,0) {Modèle latent\\$y_i^* = X_i\beta + u_i$};
+
+    \node[box, fill=lightgreen, draw=darkgreen] (logit) at (-4,-2.5)
+      {\textbf{Logit}\\$u_i \sim$ Logistique\\$F(z) = \frac{1}{1+e^{-z}}$};
+
+    \node[box, fill=lightorange, draw=orange] (probit) at (4,-2.5)
+      {\textbf{Probit}\\$u_i \sim \mathcal{N}(0,1)$\\$F(z) = \Phi(z)$};
+
+    \draw[arrow] (latent) -- (logit);
+    \draw[arrow] (latent) -- (probit);
+
+    \node[below, font=\small] at (-4,-3.5) {$\Var[u] = \pi^2/3$};
+    \node[below, font=\small] at (4,-3.5) {$\Var[u] = 1$};
+    \end{tikzpicture}
+\end{center}
+
+Les deux lois sont symétriques. Le choix entre Logit et Probit est souvent
+empirique ; les résultats sont généralement similaires.
+
+\end{frame}
+
+%==============================================================================
+\section{Le modèle Logit}
+%==============================================================================
+
+\begin{frame}{Logit -- Loi logistique}
+
+\begin{itemize}
+
+\item La fonction de répartition de la loi logistique standard est :
+  \[
+  F(z) = \frac{1}{1 + \exp(-z)} = \frac{\exp(z)}{1 + \exp(z)}
+  \]
+
+\item Propriétés :
+  \begin{itemize}
+  \item \textbf{Symétrie} : $F(-z) = 1 - F(z)$\newline
+  \item \textbf{Densité} : $f(z) = F(z)(1 - F(z))$\newline
+  \item \textbf{Moments} : $\E[u] = 0$, $\Var[u] = \dfrac{\pi^2}{3} \approx 3{,}29$
+  \end{itemize}
+
+\item La propriété $f(z) = F(z)(1-F(z))$ simplifie considérablement les
+  calculs de dérivées.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit -- Graphique}
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.8]
+        \begin{scope}[shift={(-4.5,0)}]
+            \draw[->] (-3,0) -- (3,0) node[right] {$z$};
+            \draw[->] (0,-0.5) -- (0,3.5) node[above] {$F(z)$};
+            \draw[thick, darkblue, domain=-2.8:2.8, samples=100]
+              plot (\x, {3/(1+exp(-1.5*\x))});
+            \draw[dashed, gray] (-3,3) -- (3,3);
+            \node[left, gray] at (-3,3) {$1$};
+            \node[left, gray] at (-3,1.5) {$0{,}5$};
+            \draw[dashed, gray] (-3,1.5) -- (0,1.5);
+            \node[below] at (0,-0.7) {\textbf{Répartition}};
+        \end{scope}
+
+        \begin{scope}[shift={(4.5,0)}]
+            \draw[->] (-3,0) -- (3,0) node[right] {$z$};
+            \draw[->] (0,-0.5) -- (0,3.5) node[above] {$f(z)$};
+            \draw[thick, darkred, domain=-2.8:2.8, samples=100]
+              plot (\x, {3*exp(-1.5*\x)/(1+exp(-1.5*\x))^2});
+            \node[below] at (0,-0.7) {\textbf{Densité}};
+        \end{scope}
+    \end{tikzpicture}
+\end{center}
+
+La densité logistique ressemble à la densité normale mais avec des
+\textbf{queues plus épaisses} (plus de valeurs extrêmes).
+
+\end{frame}
+
+\begin{frame}{Logit -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Avec $m_i = X_i \beta$ :
+  \[
+  p_i = F(m_i) = \frac{1}{1 + \exp(-m_i)}
+  \]
+
+\item \textbf{Log-vraisemblance} :
+  \[
+  \ell(y \mid X, \beta) = \sum_{i=1}^{N} \left[ y_i \ln F(m_i) + (1-y_i) \ln(1 - F(m_i)) \right]
+  \]
+
+\item La log-vraisemblance du Logit est \textbf{concave} $\Rightarrow$
+  maximum unique, algorithmes standards convergent.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit -- Score}
+
+\begin{itemize}
+
+\item En utilisant $f(m_i) = F(m_i)(1 - F(m_i))$ :
+  \begin{align*}
+      s(y \mid X, \beta) &= \sum_{i=1}^{N} X_i' \left[ y_i \frac{f(m_i)}{F(m_i)} - (1-y_i) \frac{f(m_i)}{1-F(m_i)} \right] \\
+      &= \sum_{i=1}^{N} X_i' \left[ y_i (1-F(m_i)) - (1-y_i) F(m_i) \right]
+  \end{align*}
+
+\item \textbf{Forme simplifiée} :
+  \[
+  \boxed{s(y \mid X, \beta) = \sum_{i=1}^{N} X_i' (y_i - F(m_i))}
+  \]
+
+\item Le score est une somme de résidus $(y_i - p_i)$ pondérés par $X_i'$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit -- Hessien}
+
+\begin{itemize}
+
+\item \textbf{Hessien} :
+  \[
+  H(y \mid X, \beta) = \frac{\partial s}{\partial \beta'} = -\sum_{i=1}^{N} X_i' X_i f(m_i)
+  \]
+  Comme $f(m_i) > 0$ pour tout $i$, on a $H \prec 0$ (défini négatif)
+  $\Rightarrow$ Newton-Raphson est \textbf{croissant}.\newline
+
+\item \textbf{Information de Fisher} :
+  \[
+  I(\beta) = \E[-H \mid X, \beta] = \sum_{i=1}^{N} X_i' X_i f(m_i)
+  \]
+
+\item Le hessien ne dépend pas de $y$ $\Rightarrow$
+  \textbf{Score = Newton-Raphson}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Logit -- Algorithmes}
+
+\begin{itemize}
+
+\item \textbf{BHHH} :
+  \[
+  W_{BHHH}^{-1} = \sum_{i=1}^{N} X_i' X_i (y_i - F(m_i))^2
+  \]
+
+\item \textbf{Newton-Raphson} (= Score) :
+  \[
+  W_{NR}^{-1} = \sum_{i=1}^{N} X_i' X_i f(m_i)
+  \]
+
+\item En pratique, Newton-Raphson converge très rapidement (3--5 itérations
+  typiquement).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Le modèle Probit}
+%==============================================================================
+
+\begin{frame}{Probit -- Loi normale}
+
+\begin{itemize}
+
+\item La fonction de répartition de la loi normale centrée réduite est :
+  \[
+  F(z) = \Phi(z) = \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}} \exp\left(-\frac{s^2}{2}\right) ds
+  \]
+
+\item Propriétés :
+  \begin{itemize}
+  \item \textbf{Densité} : $\varphi(z) = \dfrac{1}{\sqrt{2\pi}} \exp\left(-\dfrac{z^2}{2}\right)$\newline
+  \item \textbf{Dérivée} : $\varphi'(z) = -z \cdot \varphi(z)$\newline
+  \item \textbf{Moments} : $\E[u] = 0$, $\Var[u] = 1$
+  \end{itemize}
+
+\item La propriété $\varphi'(z) = -z \varphi(z)$ simplifie le calcul du
+  hessien.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Probit -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Avec $m_i = X_i \beta$ :
+  \[
+  p_i = \Phi(m_i)
+  \]
+
+\item \textbf{Log-vraisemblance} :
+  \[
+  \ell(y \mid X, \beta) = \sum_{i=1}^{N} \left[ y_i \ln \Phi(m_i) + (1-y_i) \ln(1 - \Phi(m_i)) \right]
+  \]
+
+\item Comme pour le Logit, la log-vraisemblance est \textbf{concave}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Probit -- Score}
+
+\begin{itemize}
+
+\item En notant $\varphi_i = \varphi(m_i)$ et $\Phi_i = \Phi(m_i)$ :
+  \[
+  s(y \mid X, \beta) = \sum_{i=1}^{N} X_i' \left[ y_i \frac{\varphi_i}{\Phi_i} - (1-y_i) \frac{\varphi_i}{1-\Phi_i} \right]
+  \]
+
+\item \textbf{Forme compacte} :
+  \[
+  \boxed{s(y \mid X, \beta) = \sum_{i=1}^{N} X_i' \frac{\varphi_i (y_i - \Phi_i)}{\Phi_i (1 - \Phi_i)}}
+  \]
+
+\item Contrairement au Logit, le score du Probit n'a pas de simplification
+  aussi élégante.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Probit -- Hessien et information de Fisher}
+
+\begin{itemize}
+
+\item \textbf{Hessien} :
+  \[
+  H = -\sum_{i=1}^{N} X_i' X_i \, \lambda_i (\lambda_i + m_i)
+  \]
+  où $\lambda_i$ est le terme du score ($s = \sum_i X_i' \lambda_i$) :
+  \[
+  \lambda_i = \frac{\varphi_i (y_i - \Phi_i)}{\Phi_i(1-\Phi_i)} =
+  \begin{cases}
+    \varphi_i / \Phi_i & \text{si } y_i = 1 \\
+    -\varphi_i / (1-\Phi_i) & \text{si } y_i = 0
+  \end{cases}
+  \]
+
+\item \textbf{Information de Fisher} :
+  \[
+  I(\beta) = \E[-H \mid X, \beta] = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
+  \]
+
+\end{itemize}
+
+\begin{alertblock}{Différence avec le Logit}
+Le hessien \textbf{dépend de $y$} $\Rightarrow$ Score $\neq$ Newton-Raphson.
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Probit -- Algorithmes}
+
+\begin{itemize}
+
+\item \textbf{BHHH} :
+  \[
+  W_{BHHH}^{-1} = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i^2(1-\Phi_i)^2} (y_i - \Phi_i)^2
+  \]
+
+\item \textbf{Score} :
+  \[
+  W_{SC}^{-1} = \sum_{i=1}^{N} X_i' X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
+  \]
+
+\item \textbf{Newton-Raphson} : expression complète du hessien.\newline
+
+\item L'algorithme du Score est souvent préféré : moins de calculs que N-R,
+  plus stable que BHHH.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Comparaison Logit / Probit}
+%==============================================================================
+
+\begin{frame}{Comparaison -- Identification}
+
+\begin{itemize}
+
+\item Le vrai modèle latent s'écrit :
+  \[
+  z_i^* = X_i b + v_i, \quad v_i \sim (0, \sigma^2)
+  \]
+
+\item On estime en fait :
+  \[
+  y_i^* = X_i \beta + u_i, \quad u_i \sim (0, 1)
+  \]
+  avec $y_i^* = z_i^*/\sigma$, $\beta = b/\sigma$ et $u_i = v_i/\sigma$.
+
+\end{itemize}
+
+\begin{alertblock}{Non-identification}
+Les paramètres $b$ et $\sigma$ ne sont \textbf{pas identifiables séparément}. Seul $\beta = b/\sigma$ peut être estimé.
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Comparaison -- Interprétation des coefficients}
+
+\begin{itemize}
+
+\item \textbf{Ce qu'on peut faire} :
+  \begin{enumerate}
+  \item Le \textbf{signe} de $\beta_j$ est le même que celui de $b_j$
+    ($\sigma > 0$)\newline
+  \item Le \textbf{ratio} de deux coefficients : $\beta_j/\beta_k = b_j/b_k$\newline
+  \item Comparer deux écarts tirés de la \textbf{même} régression
+  \end{enumerate}
+
+\item \textbf{Ce qu'on ne peut pas faire} :
+  \begin{enumerate}
+  \item Comparer les coefficients de \textbf{deux régressions différentes}\newline
+  \item Interpréter la \textbf{valeur absolue} d'un coefficient\newline
+  \item Interpréter la \textbf{différence} entre deux coefficients
+  \end{enumerate}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Comparaison -- Conversion}
+
+\begin{itemize}
+
+\item \textbf{Probit} : $\Var[u] = 1$ $\Rightarrow$
+  $\beta_{\text{Probit}} = b/\sigma$.\newline
+
+\item \textbf{Logit} : $\Var[u] = \pi^2/3$ $\Rightarrow$
+  $\beta_{\text{Logit}} = b/\phi$ avec
+  $\phi = \sigma\sqrt{3}/\pi$.\newline
+
+\item \textbf{Relation entre les coefficients} :
+  \[
+  \boxed{\beta_{\text{Probit}} \approx \frac{\sqrt{3}}{\pi} \beta_{\text{Logit}} \approx 0{,}55 \times \beta_{\text{Logit}}}
+  \]
+  \[
+  \boxed{\beta_{\text{Logit}} \approx 1{,}81 \times \beta_{\text{Probit}}}
+  \]
+
+\item Ces conversions sont \textbf{approximatives} car la loi logistique
+  n'est pas exactement normale.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Comparaison -- Graphique}
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.85]
+        \draw[->] (-4,0) -- (4,0) node[right] {$z$};
+        \draw[->] (0,-0.5) -- (0,4) node[above] {$F(z)$};
+
+        % Logistique
+        \draw[thick, darkblue, domain=-3.8:3.8, samples=100]
+          plot (\x, {3/(1+exp(-1.2*\x))});
+
+        % Normale (approximation)
+        \draw[thick, darkred, dashed, domain=-3.8:3.8, samples=100]
+          plot (\x, {3/(1+exp(-1.7*\x))});
+
+        \draw[dashed, gray] (-4,3) -- (4,3);
+        \node[left, gray] at (-4,3) {$1$};
+
+        \node[darkblue, right] at (2.5,2.8) {Logit};
+        \node[darkred, right] at (2.5,2.2) {Probit};
+    \end{tikzpicture}
+\end{center}
+
+Les deux courbes sont très proches. La logistique a des \textbf{queues plus
+épaisses} (kurtosis 4,2 contre 3 pour la normale).
+
+\end{frame}
+
+\begin{frame}{Comparaison -- Tableau}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lcc}
+        \toprule
+        & \textbf{Logit} & \textbf{Probit} \\
+        \midrule
+        Distribution & Logistique & Normale \\
+        Variance de $u$ & $\pi^2/3 \approx 3{,}29$ & $1$ \\
+        Score = N-R ? & \textbf{Oui} & Non \\
+        Forme fermée de $F$ & Oui & Non (intégrale) \\
+        Odds ratio simple & \textbf{Oui} & Non \\
+        Queues & Plus épaisses & Standard \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+En pratique, le choix importe peu pour les résultats. Le Logit est souvent
+préféré pour sa simplicité d'interprétation (odds ratio).
+
+\end{frame}
+
+%==============================================================================
+\section{Aides à l'interprétation}
+%==============================================================================
+
+\begin{frame}{Interprétation -- Problème}
+
+\begin{itemize}
+
+\item Les coefficients $\beta$ ne sont définis qu'à une constante
+  multiplicative près $\Rightarrow$ \textbf{pas directement
+  interprétables}.\newline
+
+\item Trois solutions :
+  \begin{enumerate}
+  \item \textbf{Odds ratio} : effet sur le rapport des probabilités\newline
+  \item \textbf{Effet marginal} : $\partial p / \partial X$\newline
+  \item \textbf{Effet incrémental} : variation de $p$ entre deux valeurs
+    de $X$
+  \end{enumerate}
+
+\item On distingue les cas des variables explicatives \textbf{binaires} et
+  \textbf{quantitatives}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Odds}
+
+\begin{itemize}
+
+\item Pour $X \in \{0, 1\}$, les \textbf{odds} (la cote) sont :
+  \[
+  R(X) = \frac{\Prob(Y=1 \mid X)}{\Prob(Y=0 \mid X)} = \frac{F(\beta_0 + \beta_1 X)}{1 - F(\beta_0 + \beta_1 X)}
+  \]
+
+\item L'\textbf{odds ratio} mesure l'effet de $X$ :
+  \[
+  \psi_X = \frac{R(1)}{R(0)} = \frac{\text{odds quand } X=1}{\text{odds quand } X=0}
+  \]
+
+\item $\psi_X > 1$ signifie que $X=1$ augmente les chances de $Y=1$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Odds ratio (Logit)}
+
+\begin{itemize}
+
+\item Pour le modèle Logit :
+  \[
+  R(X) = \frac{F(\beta_0 + \beta_1 X)}{1 - F(\beta_0 + \beta_1 X)} = \exp(\beta_0 + \beta_1 X)
+  \]
+
+\item \textbf{Odds ratio} :
+  \[
+  \boxed{\psi_X = \frac{R(1)}{R(0)} = \frac{\exp(\beta_0 + \beta_1)}{\exp(\beta_0)} = \exp(\beta_1)}
+  \]
+
+\item Il suffit de prendre l'\textbf{exponentielle du coefficient} pour
+  obtenir l'odds ratio. Cette propriété est spécifique au Logit.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Effet incrémental}
+
+\begin{itemize}
+
+\item L'\textbf{effet incrémental} de $X$ sur la probabilité est la
+  différence de probabilités quand $X$ passe de 0 à 1 :
+  \[
+  \Delta_X = \Prob(Y=1 \mid X=1) - \Prob(Y=1 \mid X=0) = F(\beta_0 + \beta_1) - F(\beta_0)
+  \]
+
+\item Pour le Logit :
+  \[
+  \Delta_X = \frac{\exp(\beta_0 + \beta_1)}{1 + \exp(\beta_0 + \beta_1)} - \frac{\exp(\beta_0)}{1 + \exp(\beta_0)}
+  \]
+
+\item L'effet incrémental dépend du point de référence $\beta_0$,
+  contrairement à l'odds ratio.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Effet marginal}
+
+\begin{itemize}
+
+\item L'\textbf{effet marginal} de $X$ sur la probabilité est :
+  \[
+  \delta_X = \frac{\partial \Prob(Y=1 \mid X)}{\partial X} = \beta_1 \times f(\beta_0 + \beta_1 X)
+  \]
+
+\item L'effet marginal \textbf{varie avec $X$}. On peut :
+  \begin{itemize}
+  \item Évaluer au point moyen $\bar{X}$\newline
+  \item Évaluer à la médiane\newline
+  \item Tracer un graphique sur toutes les valeurs de $X$
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Élasticité}
+
+\begin{itemize}
+
+\item Pour une variable \textbf{continue} $X_k$, l'\textbf{élasticité} au
+  point $X$ mesure la variation relative de $\Prob(Y=1)$ pour une variation
+  de 1\% de $X_k$ :
+  \[
+  e_{X_k} = \frac{\partial \ln \Prob(Y=1 \mid X)}{\partial \ln X_k} = \beta_k \times f(X\beta) \times \frac{X_k}{F(X\beta)}
+  \]
+
+\item L'élasticité permet de \textbf{comparer} l'influence de variables
+  mesurées sur des échelles différentes (euros, années, heures,
+  etc.).\newline
+
+\item Comme l'effet marginal, l'élasticité varie avec $X$. On l'évalue
+  généralement au \textbf{point moyen}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Effet interdécile}
+
+\begin{itemize}
+
+\item Mesurer la variation de probabilité quand $X$ passe du 1er décile
+  ($D_1$) au 9e décile ($D_9$) :
+  \[
+  \Delta_{D_1 \to D_9} = F(\beta_0 + \beta_1 D_9) - F(\beta_0 + \beta_1 D_1)
+  \]
+
+\item L'effet interdécile donne une bonne idée du \textbf{potentiel
+  d'influence} de $X$ sur la probabilité.\newline
+
+\item Pour une loi normale, cela correspond à $\E[X] \pm 1{,}2816\, \sigma_X$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Odds ratio quantitatif (Logit)}
+
+\begin{itemize}
+
+\item \textbf{Passage de $a$ à $b$} :
+  \[
+  \psi_X = \frac{R(b)}{R(a)} = \frac{\exp(\beta_0 + \beta_1 b)}{\exp(\beta_0 + \beta_1 a)} = \exp[\beta_1(b-a)]
+  \]
+
+\item \textbf{Cas particulier} : augmentation d'une unité ($b = a + 1$) :
+  \[
+  \boxed{\psi_X = \exp(\beta_1)}
+  \]
+
+\item Pour le Logit, $\exp(\beta_1)$ est l'odds ratio associé à une
+  augmentation d'une unité de $X$, que $X$ soit binaire ou quantitative.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Application 1}
+%==============================================================================
+
+\begin{frame}{Application 1 -- Données}
+
+\begin{itemize}
+
+\item \textbf{Source} : \textit{Default of Credit Card Clients} (Yeh,
+  2009), UCI Machine Learning Repository.\newline
+
+\item $N = 30\,000$ détenteurs de cartes de crédit d'une banque
+  taïwanaise, observés entre avril et septembre 2005.\newline
+
+\item \textbf{Variable expliquée} : défaut de paiement le mois suivant
+  (octobre 2005). Codée 1 si défaut, 0 sinon.\newline
+
+\item \textbf{Taux de défaut} : 22,1\% ($6\,636$ défauts sur
+  $30\,000$).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Contexte}
+
+\begin{itemize}
+
+\item Chaque client dispose d'une \textbf{limite de crédit} : montant
+  maximal que la banque l'autorise à emprunter sur sa carte.\newline
+
+\item C'est un attribut \textbf{structurel} du compte, fixé par la banque
+  en fonction du profil du client (revenus, historique, etc.). Ce n'est
+  pas un montant mensuel.\newline
+
+\item Chaque mois, le client doit rembourser (au moins partiellement)
+  son encours. Un \textbf{retard de paiement} est enregistré s'il ne
+  respecte pas l'échéance.\newline
+
+\item La variable \texttt{LATE\_SEPT} vaut 1 si le client a au moins un
+  mois de retard en septembre 2005. L'objectif est de prédire le
+  \textbf{défaut en octobre}.
+
+\end{itemize}
+
+
+\begin{alertblock}{Terminologie}
+Le «~défaut~» désigne ici un \textbf{retard de paiement} ($\geq 1$
+mois), pas une incapacité définitive de rembourser. En pratique
+bancaire, un vrai défaut (\textit{charge-off}) n'est constaté qu'après
+plusieurs mois d'impayés (généralement 6 mois).
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Variables explicatives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llp{6cm}}
+        \toprule
+        \textbf{Variable} & \textbf{Type} & \textbf{Description} \\
+        \midrule
+        \texttt{LIMIT\_K} & Quantitative & Limite de crédit accordée
+          (en milliers de NT\$) \\
+        \texttt{AGE} & Quantitative & Âge du client (en années) \\
+        \texttt{FEMALE} & Binaire & $=1$ si femme, $=0$ si homme \\
+        \texttt{MARRIED} & Binaire & $=1$ si marié(e), $=0$ sinon \\
+        \texttt{GRADUATE} & Binaire & $=1$ si diplôme de
+          3\textsuperscript{e} cycle \\
+        \texttt{UNIVERSITY} & Binaire & $=1$ si diplôme universitaire
+          (1\textsuperscript{er}/2\textsuperscript{e} cycle) \\
+        \texttt{LATE\_SEPT} & Binaire & $=1$ si retard de paiement
+          $\geq 1$ mois en septembre \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+La catégorie de référence pour l'éducation est : lycée ou moins.
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Statistiques descriptives}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Variables quantitatives} :
+\smallskip
+
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrr}
+        \toprule
+        & \texttt{LIMIT\_K} & \texttt{AGE} \\
+        \midrule
+        Moyenne & 167,5 & 35,5 \\
+        Écart-type & 129,7 & 9,2 \\
+        Médiane & 140 & 34 \\
+        Min & 10 & 21 \\
+        Max & 1\,000 & 79 \\
+        \bottomrule
+    \end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Variables binaires} :
+\smallskip
+
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrr}
+        \toprule
+        & \textbf{Prop.} & \textbf{\% déf.} \\
+        \midrule
+        Femme & 60,4\% & 20,8\% \\
+        Homme & 39,6\% & 24,2\% \\
+        Marié(e) & 45,5\% & 23,5\% \\
+        3\textsuperscript{e} cycle & 35,3\% & 19,2\% \\
+        Universitaire & 46,8\% & 23,7\% \\
+        Retard sept. & 22,7\% & 50,3\% \\
+        \bottomrule
+    \end{tabular}
+\end{column}
+\end{columns}
+
+\bigskip
+
+Le retard de paiement en septembre est le \textbf{signal le plus fort} :
+le taux de défaut passe de 13,8\% (sans retard) à 50,3\% (avec retard).
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Taux de défaut par limite de crédit}
+
+\begin{center}
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            bar width=1.2cm,
+            width=12cm, height=5.5cm,
+            ylabel={Taux de défaut (\%)},
+            symbolic x coords={$<$50, 50--100, 100--200, 200--500, $>$500},
+            xtick=data,
+            xlabel={Limite de crédit (milliers NT\$)},
+            ymin=0, ymax=45,
+            nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
+            nodes near coords align={vertical},
+            every node near coord/.append style={font=\small},
+            enlarge x limits=0.15,
+            fill=darkblue!70,
+            draw=darkblue,
+        ]
+        \addplot coordinates {
+            ($<$50, 36.1) (50--100, 26.0) (100--200, 20.8) (200--500, 15.5) ($>$500, 11.2)
+        };
+        \end{axis}
+    \end{tikzpicture}
+\end{center}
+
+Relation décroissante et monotone : plus la limite de crédit est élevée,
+plus le risque de défaut est faible.
+
+\end{frame}
+
+\begin{frame}[fragile]{Application 1 -- Syntaxe Python}
+
+\scriptsize
+\begin{verbatim}
+import numpy as np
+import statsmodels.api as sm
+
+# Estimation Logit
+logit = sm.Logit(y, X).fit()
+
+# Estimation Probit
+probit = sm.Probit(y, X).fit()
+
+# Effets marginaux (variables continues)
+mfx = logit.get_margeff(at="mean")
+
+# Effets incrémentaux (variables binaires)
+mfx_d = logit.get_margeff(at="mean", dummy=True)
+
+# Élasticités (variables continues)
+elas = logit.get_margeff(at="mean", method="eyex")
+
+# Odds ratios
+odds_ratios = np.exp(logit.params)
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Résultats Logit et Probit}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Logit}} & \multicolumn{2}{c}{\textbf{Probit}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
+        \midrule
+        Constante & $-1{,}668$*** & $(0{,}081)$ & $-0{,}999$*** & $(0{,}046)$ \\
+        Limite crédit (milliers NT\$) & $-0{,}0025$*** & $(0{,}0001)$ & $-0{,}0014$*** & $(0{,}0001)$ \\
+        Femme & $-0{,}158$*** & $(0{,}031)$ & $-0{,}088$*** & $(0{,}018)$ \\
+        Marié(e) & $+0{,}172$*** & $(0{,}034)$ & $+0{,}096$*** & $(0{,}020)$ \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $(0{,}047)$ & $+0{,}044$ & $(0{,}027)$ \\
+        Diplôme universitaire & $+0{,}120$** & $(0{,}042)$ & $+0{,}065$** & $(0{,}024)$ \\
+        Âge & $+0{,}005$** & $(0{,}002)$ & $+0{,}003$** & $(0{,}001)$ \\
+        Retard paiement sept. & $+1{,}751$*** & $(0{,}031)$ & $+1{,}042$*** & $(0{,}019)$ \\
+        \midrule
+        Log-vraisemblance & \multicolumn{2}{c}{$-13\,822$} & \multicolumn{2}{c}{$-13\,826$} \\
+        $N$ & \multicolumn{2}{c}{$30\,000$} & \multicolumn{2}{c}{$30\,000$} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small Le principal déterminant du défaut est le \textbf{retard de
+paiement}. Une limite de crédit élevée \textbf{réduit} le risque.}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Conversion Logit $\to$ Probit}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \midrule
+        Limite crédit & $-0{,}0025$ & $-0{,}0014$ & $-0{,}0014$ \\
+        Femme & $-0{,}158$ & $-0{,}087$ & $-0{,}088$ \\
+        Marié(e) & $+0{,}172$ & $+0{,}095$ & $+0{,}096$ \\
+        Diplôme univ. & $+0{,}120$ & $+0{,}066$ & $+0{,}065$ \\
+        Âge & $+0{,}005$ & $+0{,}003$ & $+0{,}003$ \\
+        Retard sept. & $+1{,}751$ & $+0{,}965$ & $+1{,}042$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+La conversion $\hat\beta_{\text{Probit}} \approx 0{,}55 \times
+\hat\beta_{\text{Logit}}$ fonctionne très bien, \textbf{sauf} pour le
+retard de paiement (coefficient élevé, queues de distribution).
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Odds ratios (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\hat{\beta}$ & $\exp(\hat{\beta})$ & \textbf{Variation odds} \\
+        \midrule
+        Limite crédit (1000 NT\$) & $-0{,}0025$ & $0{,}998$ & $-0{,}3$\% \\
+        Femme & $-0{,}158$ & $0{,}854$ & $-14{,}6$\% \\
+        Marié(e) & $+0{,}172$ & $1{,}187$ & $+18{,}7$\% \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $1{,}084$ & $+8{,}4$\% \\
+        Diplôme universitaire & $+0{,}120$ & $1{,}128$ & $+12{,}8$\% \\
+        Âge (1 an) & $+0{,}005$ & $1{,}005$ & $+0{,}5$\% \\
+        Retard paiement sept. & $+1{,}751$ & $5{,}760$ & $+476$\% \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Un retard de paiement en septembre \textbf{multiplie par 5,8} les odds de
+défaut. Être femme les \textbf{réduit de 15\%}.
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Effets marginaux au point moyen}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
+        \midrule
+        Limite crédit (1000 NT\$) & $-0{,}0004$*** & $-0{,}0004$*** \\
+        Âge (1 an) & $+0{,}001$** & $+0{,}001$** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+L'effet marginal (dérivée) n'est défini que pour les variables
+\textbf{continues}. Pour les variables binaires, on utilise l'\textbf{effet
+incrémental}.
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Élasticités au point moyen}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
+        \midrule
+        Limite crédit & $-0{,}341$*** & $-0{,}325$*** \\
+        Âge & $+0{,}146$** & $+0{,}145$** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Une hausse de 1\% de la limite de crédit réduit la probabilité de
+  défaut de \textbf{0,34\%}.\newline
+
+\item L'âge a une influence beaucoup plus faible : $+0{,}15$\% pour une
+  hausse de 1\%.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Effets incrémentaux (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\Prob(Y=1 \mid X=1)$ & $\Prob(Y=1 \mid X=0)$ & $\Delta$ \\
+        \midrule
+        Femme & $0{,}182$ & $0{,}206$ & $-0{,}025$ \\
+        Marié(e) & $0{,}206$ & $0{,}179$ & $+0{,}027$ \\
+        Diplôme 3\textsuperscript{e} cycle & $0{,}199$ & $0{,}187$ & $+0{,}013$ \\
+        Diplôme universitaire & $0{,}201$ & $0{,}183$ & $+0{,}019$ \\
+        Retard paiement sept. & $0{,}477$ & $0{,}137$ & $+0{,}341$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Pour un individu «~moyen~», un retard de paiement fait passer la
+probabilité de défaut de \textbf{14\% à 48\%}.
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Effets interdéciles (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Variable} & $D_1$ & $D_9$ & $\Prob(D_1)$ & $\Delta_{D_1 \to D_9}$ \\
+        \midrule
+        Limite de crédit & 30 & 360 & $0{,}250$ & $-0{,}123$ \\
+        Âge & 25 & 49 & $0{,}183$ & $+0{,}019$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item La limite de crédit a un \textbf{fort potentiel d'influence} :
+  passer du 1\textsuperscript{er} au 9\textsuperscript{e} décile réduit la
+  probabilité de défaut de \textbf{12,3 points}.\newline
+
+\item L'âge a un effet \textbf{très faible} ($+1{,}9$ points entre 25 et
+  49 ans).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Application 2}
+%==============================================================================
+
+\begin{frame}{Application 2 -- Données}
+
+\begin{itemize}
+
+\item \textbf{Source} : \textit{Adult} (Becker \& Kohavi, 1996), UCI
+  Machine Learning Repository. Extrait du recensement américain de
+  1994.\newline
+
+\item $N = 45\,222$ individus actifs (après suppression des valeurs
+  manquantes).\newline
+
+\item \textbf{Variable expliquée} : revenu annuel supérieur à 50\,000\,\$
+  (0/1).\newline
+
+\item \textbf{Taux de revenu élevé} : 24,8\%.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Contexte}
+
+\begin{itemize}
+
+\item Le seuil de 50\,000\,\$ correspond environ au \textbf{75\textsuperscript{e}
+  percentile} des revenus américains en 1994.\newline
+
+\item On cherche à identifier les déterminants socio-démographiques
+  d'un \textbf{revenu élevé} : éducation, âge, sexe, situation
+  matrimoniale, temps de travail.\newline
+
+\item Les variables d'éducation sont construites à partir d'une
+  variable ordinale (\texttt{education\_num}, de 1 à 16). On distingue
+  trois niveaux :
+  \begin{itemize}
+  \item \textbf{Bachelor+} : $\geq 13$ (bachelor, master, doctorat)\newline
+  \item \textbf{High school / College} : 9 à 12\newline
+  \item \textbf{Référence} : $\leq 8$ (sans diplôme du secondaire)
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Variables explicatives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llp{6cm}}
+        \toprule
+        \textbf{Variable} & \textbf{Type} & \textbf{Description} \\
+        \midrule
+        \texttt{age} & Quantitative & Âge (en années) \\
+        \texttt{hours\_per\_week} & Quantitative & Heures travaillées par
+          semaine \\
+        \texttt{FEMALE} & Binaire & $=1$ si femme, $=0$ si homme \\
+        \texttt{MARRIED} & Binaire & $=1$ si marié(e), $=0$ sinon \\
+        \texttt{WHITE} & Binaire & $=1$ si blanc, $=0$ sinon \\
+        \texttt{BACHELOR} & Binaire & $=1$ si diplôme $\geq$ bachelor \\
+        \texttt{HIGH\_SCHOOL} & Binaire & $=1$ si high school ou college \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+La catégorie de référence pour l'éducation est : sans diplôme du
+secondaire.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Statistiques descriptives}
+
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\textbf{Variables quantitatives} :
+\smallskip
+
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrr}
+        \toprule
+        & \texttt{age} & \texttt{hours} \\
+        \midrule
+        Moyenne & 38,5 & 40,9 \\
+        Écart-type & 13,2 & 12,0 \\
+        Médiane & 37 & 40 \\
+        Min & 17 & 1 \\
+        Max & 90 & 99 \\
+        \bottomrule
+    \end{tabular}
+\end{column}
+\begin{column}{0.50\textwidth}
+\textbf{Variables binaires} :
+\smallskip
+
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrr}
+        \toprule
+        & \textbf{Prop.} & \textbf{\% $>$50K} \\
+        \midrule
+        Femme & 32,5\% & 11,4\% \\
+        Homme & 67,5\% & 31,2\% \\
+        Marié(e) & 46,6\% & 45,4\% \\
+        Blanc & 86,0\% & 26,2\% \\
+        Bachelor+ & 25,2\% & 48,7\% \\
+        High school & 62,2\% & 18,9\% \\
+        \bottomrule
+    \end{tabular}
+\end{column}
+\end{columns}
+
+\bigskip
+
+L'éducation et le statut matrimonial sont les variables les plus
+discriminantes : 48,7\% des diplômés Bachelor+ gagnent $>$50K contre
+18,9\% pour les High school.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Distribution des heures travaillées}
+
+\begin{center}
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            bar width=1cm,
+            width=12cm, height=5.5cm,
+            ylabel={Proportion (\%)},
+            symbolic x coords={1--10, 11--20, 21--30, 31--39, 40, 41--45, 46--50, 51--60, 61--99},
+            xtick=data,
+            xlabel={Heures par semaine},
+            ymin=0, ymax=55,
+            nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
+            nodes near coords align={vertical},
+            every node near coord/.append style={font=\small},
+            enlarge x limits=0.08,
+            fill=darkblue!70,
+            draw=darkblue,
+            x tick label style={font=\small},
+        ]
+        \addplot coordinates {
+            (1--10, 1.7) (11--20, 6.2) (21--30, 6.5) (31--39, 7.9)
+            (40, 47.2) (41--45, 7.7) (46--50, 11.2) (51--60, 8.0) (61--99, 3.5)
+        };
+        \end{axis}
+    \end{tikzpicture}
+\end{center}
+
+\textbf{47\%} des individus déclarent exactement 40 heures (semaine légale
+standard aux É.-U.). La variable n'est pas véritablement continue : l'effet
+marginal et l'élasticité ont ici un intérêt limité. L'effet
+\textbf{interdécile} (25h $\to$ 55h) est plus informatif.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Taux de revenu élevé par âge}
+
+\begin{center}
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            bar width=1.2cm,
+            width=12cm, height=5.5cm,
+            ylabel={Taux $>$50K (\%)},
+            symbolic x coords={17--24, 25--34, 35--44, 45--54, 55--64, 65+},
+            xtick=data,
+            xlabel={Tranche d'âge},
+            ymin=0, ymax=50,
+            nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
+            nodes near coords align={vertical},
+            every node near coord/.append style={font=\small},
+            enlarge x limits=0.12,
+            fill=darkblue!70,
+            draw=darkblue,
+        ]
+        \addplot coordinates {
+            (17--24, 1.2) (25--34, 17.3) (35--44, 33.7)
+            (45--54, 39.9) (55--64, 32.8) (65+, 22.2)
+        };
+        \end{axis}
+    \end{tikzpicture}
+\end{center}
+
+Relation en \textbf{cloche} : le taux de revenu élevé croît avec l'âge
+jusqu'à 45--54 ans, puis décroît. Un modèle linéaire en âge est donc une
+\textbf{simplification} : il faudrait ajouter $\text{âge}^2$ pour capter la
+non-monotonie.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Résultats Logit et Probit}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Logit}} & \multicolumn{2}{c}{\textbf{Probit}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
+        \midrule
+        Constante & $-7{,}260$*** & $(0{,}111)$ & $-4{,}119$*** & $(0{,}060)$ \\
+        Âge & $+0{,}032$*** & $(0{,}001)$ & $+0{,}019$*** & $(0{,}001)$ \\
+        Femme & $-0{,}085$* & $(0{,}038)$ & $-0{,}074$*** & $(0{,}021)$ \\
+        Marié(e) & $+2{,}288$*** & $(0{,}035)$ & $+1{,}283$*** & $(0{,}019)$ \\
+        Blanc & $+0{,}246$*** & $(0{,}044)$ & $+0{,}133$*** & $(0{,}025)$ \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$*** & $(0{,}065)$ & $+1{,}694$*** & $(0{,}034)$ \\
+        High school / College & $+1{,}497$*** & $(0{,}062)$ & $+0{,}819$*** & $(0{,}033)$ \\
+        Heures / semaine & $+0{,}032$*** & $(0{,}001)$ & $+0{,}018$*** & $(0{,}001)$ \\
+        \midrule
+        Log-vraisemblance & \multicolumn{2}{c}{$-17\,358$} & \multicolumn{2}{c}{$-17\,314$} \\
+        $N$ & \multicolumn{2}{c}{$45\,222$} & \multicolumn{2}{c}{$45\,222$} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small Tous les coefficients sont significatifs. Les principaux
+déterminants du revenu élevé sont le \textbf{diplôme} et le
+\textbf{statut matrimonial}.}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Conversion Logit $\to$ Probit}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \midrule
+        Âge & $+0{,}032$ & $+0{,}018$ & $+0{,}019$ \\
+        Femme & $-0{,}085$ & $-0{,}047$ & $-0{,}074$ \\
+        Marié(e) & $+2{,}288$ & $+1{,}262$ & $+1{,}283$ \\
+        Blanc & $+0{,}246$ & $+0{,}136$ & $+0{,}133$ \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$ & $+1{,}663$ & $+1{,}694$ \\
+        High school / College & $+1{,}497$ & $+0{,}826$ & $+0{,}819$ \\
+        Heures / semaine & $+0{,}032$ & $+0{,}017$ & $+0{,}018$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+La conversion $\times 0{,}55$ fonctionne bien pour la plupart des
+variables. L'écart pour \texttt{FEMALE} (coefficient faible, peu
+significatif en Logit) est plus marqué.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Odds ratios (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\hat{\beta}$ & $\exp(\hat{\beta})$ & \textbf{Variation odds} \\
+        \midrule
+        Âge (1 an) & $+0{,}032$ & $1{,}033$ & $+3{,}3$\% \\
+        Femme & $-0{,}085$ & $0{,}919$ & $-8{,}1$\% \\
+        Marié(e) & $+2{,}288$ & $9{,}857$ & $+886$\% \\
+        Blanc & $+0{,}246$ & $1{,}279$ & $+27{,}9$\% \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$ & $20{,}407$ & $+1\,941$\% \\
+        High school / College & $+1{,}497$ & $4{,}470$ & $+347$\% \\
+        Heures / semaine (1h) & $+0{,}032$ & $1{,}032$ & $+3{,}2$\% \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Un diplôme Bachelor+ \textbf{multiplie par 20} les odds de revenu élevé.
+Le mariage les \textbf{multiplie par 10} (effet de sélection probable).
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Effets marginaux au point moyen}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
+        \midrule
+        Âge (1 an) & $+0{,}004$*** & $+0{,}004$*** \\
+        Heures / semaine (1h) & $+0{,}004$*** & $+0{,}004$*** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+L'effet marginal (dérivée) n'est défini que pour les variables
+\textbf{continues}. Pour les variables binaires, on utilise l'\textbf{effet
+incrémental}.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Élasticités au point moyen}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
+        \midrule
+        Âge & $+1{,}082$*** & $+1{,}134$*** \\
+        Heures / semaine & $+1{,}106$*** & $+1{,}156$*** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Les deux variables continues ont des élasticités proches de
+  \textbf{1} : une hausse de 1\% de l'âge ou des heures travaillées
+  augmente la probabilité de revenu élevé d'environ 1\%.\newline
+
+\item Les élasticités permettent de comparer des variables sur des
+  échelles différentes : ici l'âge et les heures ont un effet
+  \textbf{comparable}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Effets incrémentaux (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Variable} & $\Prob(Y=1 \mid X=1)$ & $\Prob(Y=1 \mid X=0)$ & $\Delta$ \\
+        \midrule
+        Femme & $0{,}136$ & $0{,}146$ & $-0{,}010$ \\
+        Marié(e) & $0{,}361$ & $0{,}054$ & $+0{,}307$ \\
+        Blanc & $0{,}147$ & $0{,}119$ & $+0{,}028$ \\
+        Diplôme $\geq$ Bachelor & $0{,}614$ & $0{,}072$ & $+0{,}541$ \\
+        High school / College & $0{,}227$ & $0{,}062$ & $+0{,}165$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Pour un individu «~moyen~», un diplôme Bachelor+ fait passer la
+probabilité de revenu élevé de \textbf{7\% à 61\%}.
+
+\end{frame}
+
+\begin{frame}{Application 2 -- Effets interdéciles (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Variable} & $D_1$ & $D_9$ & $\Prob(D_1)$ & $\Delta_{D_1 \to D_9}$ \\
+        \midrule
+        Âge & 22 & 57 & $0{,}089$ & $+0{,}142$ \\
+        Heures / semaine & 25 & 55 & $0{,}092$ & $+0{,}114$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item L'âge a un \textbf{potentiel d'influence notable} : $+14{,}2$ points
+  entre 22 et 57 ans.\newline
+
+\item Les heures travaillées ont un effet comparable : $+11{,}4$ points
+  entre 25 et 55 heures/semaine.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Récapitulatif}
+%==============================================================================
+
+\begin{frame}{Récapitulatif -- Modèle général}
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.9,
+        node distance=0.8cm,
+        box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3.5cm,
+                    align=center, minimum height=0.9cm, rounded corners},
+        arrow/.style={->, >=stealth, thick, darkblue}
+    ]
+    \node[box] (latent) {Variable latente\\$y_i^* = X_i\beta + u_i$};
+    \node[box, below=of latent] (regle) {Règle de décision\\$y_i = \mathbf{1}_{y_i^* > 0}$};
+    \node[box, below=of regle] (proba) {Probabilité\\$p_i = F(X_i\beta)$};
+    \node[box, below=of proba] (vrais) {Log-vraisemblance\\$\ell = \sum_i [y_i \ln p_i + (1-y_i)\ln(1-p_i)]$};
+
+    \draw[arrow] (latent) -- (regle);
+    \draw[arrow] (regle) -- (proba);
+    \draw[arrow] (proba) -- (vrais);
+    \end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Formules}
+
+\begin{itemize}
+
+\item \textbf{Logit} :
+  \begin{align*}
+      F(z) &= \frac{1}{1+e^{-z}}, \quad f(z) = F(z)(1-F(z)) \\
+      s &= \sum_i X_i'(y_i - F_i), \quad H = -\sum_i X_i'X_i f_i
+  \end{align*}
+
+\item \textbf{Probit} :
+  \begin{align*}
+      F(z) &= \Phi(z), \quad f(z) = \varphi(z) \\
+      s &= \sum_i X_i' \frac{\varphi_i(y_i - \Phi_i)}{\Phi_i(1-\Phi_i)}, \quad I = \sum_i X_i'X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
+  \end{align*}
+
+\item \textbf{Conversion} : $\beta_{\text{Probit}} \approx 0{,}55 \times
+  \beta_{\text{Logit}}$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Points clés}
+
+\begin{enumerate}
+
+\item Les modèles dichotomiques reposent sur une \textbf{variable
+  latente}.\newline
+
+\item Les coefficients ne sont identifiés qu'à \textbf{$\sigma$ près}.\newline
+
+\item \textbf{Logit} : odds ratio simple $\exp(\beta)$,
+  Score = N-R.\newline
+
+\item \textbf{Probit} : variance normalisée à 1, trois algorithmes.\newline
+
+\item Pour interpréter : \textbf{odds ratio}, \textbf{effet marginal},
+  \textbf{effet incrémental}.\newline
+
+\item En pratique, Logit et Probit donnent des résultats \textbf{très
+  similaires}.
+
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Références}
+
+\begin{itemize}
+
+\item Greene, W. (2018). \textit{Econometric Analysis}, 8th ed., Pearson,
+  ch.~17.\newline
+
+\item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section
+  and Panel Data}, MIT Press, ch.~15.\newline
+
+\item Train, K. (2009). \textit{Discrete Choice Methods with Simulation},
+  Cambridge.\newline
+
+\item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics: Methods
+  and Applications}, Cambridge University Press, ch.~14.
+
+\end{itemize}
+
+\end{frame}
+
+\end{document}

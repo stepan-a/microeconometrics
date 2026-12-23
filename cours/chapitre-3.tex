@@ -3,7 +3,7 @@
 
 \usepackage{variables-qualitatives}
 
-\title{Algorithmes d'optimisation numérique}
+\title{Estimation par maximum de vraisemblance : exemples}
 \subtitle{Économétrie des variables qualitatives}
 
 \begin{document}
@@ -17,630 +17,874 @@
 \end{frame}
 
 %==============================================================================
-\section{Introduction et motivation}
+\section{Loi normale}
 %==============================================================================
 
-\begin{frame}{Introduction -- Pourquoi des algorithmes d'optimisation ?}
+\begin{frame}{Loi normale -- Présentation}
 
 \begin{itemize}
 
-\item En maximum de vraisemblance, on cherche $\hat{\theta}_N$ tel que :
-  \[
-  \hat{\theta}_N = \argmax_{\theta \in \Theta} \ell(y | X, \theta)
-  \]
-  où $\ell(\cdot)$ est la log-vraisemblance.\newline
-
-\item En général, la condition du premier ordre :
-  \[
-  s(\hat{\theta}_N) = \frac{\partial \ell}{\partial \theta}\bigg|_{\hat{\theta}_N} = 0
-  \]
-  n'admet pas de solution analytique (contrairement aux MCO).\newline
-
-\item $\Rightarrow$ Nécessité de méthodes \textbf{numériques itératives}.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Introduction -- Notations}
-
-\begin{itemize}
-
-\item $\ell(\theta)$ : log-vraisemblance (fonction à maximiser)\newline
-
-\item $s(\theta) = \dfrac{\partial \ell(\theta)}{\partial \theta}$ : \textbf{score} (gradient, vecteur $p \times 1$)\newline
-
-\item $H(\theta) = \dfrac{\partial^2 \ell(\theta)}{\partial \theta \partial \theta'}$ : \textbf{hessien} (matrice $p \times p$)\newline
-
-\item Contributions individuelles :
-  \[
-  \ell(\theta) = \sum_{i=1}^{N} \ln f(y_i | X_i, \theta), \quad s(\theta) = \sum_{i=1}^{N} \frac{\partial \ln f_i}{\partial \theta}, \quad H(\theta) = \sum_{i=1}^{N} \frac{\partial^2 \ln f_i}{\partial \theta \partial \theta'}
-  \]
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Introduction -- Concavité et unicité}
-
-\begin{itemize}
-
-\item $\ell(\theta)$ est \textbf{concave} si $H(\theta) \prec 0$ (définie négative) pour tout $\theta \in \Theta$.\newline
-
-\item Conséquences de la concavité :
+\item La loi normale est omniprésente en statistique :\newline
   \begin{itemize}
-    \item Le maximum est unique\newline
-    \item La CPO $s(\hat{\theta}_N) = 0$ est suffisante\newline
-    \item Tout algorithme croissant converge vers ce maximum\newline
+    \item Erreurs de mesure en physique, métrologie\newline
+    \item Taille, poids et caractéristiques biologiques\newline
+    \item Scores de tests psychométriques\newline
+    \item Rendements financiers (en première approximation)\newline
+    \item Distribution limite par le théorème central limite\newline
   \end{itemize}
 
-\item Modèles à log-vraisemblance concave : \textbf{Logit}, \textbf{Probit}, \textbf{Poisson}, modèle linéaire gaussien.
+\item C'est la distribution de référence pour la théorie de l'estimation : c'est souvent le cas où les calculs sont les plus explicites.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Introduction -- Concavité (illustration)}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.9]
-        % Fonction concave
-        \begin{scope}[shift={(-4,0)}]
-            \draw[->] (-0.5,0) -- (4,0) node[right] {$\theta$};
-            \draw[->] (0,-0.5) -- (0,3) node[above] {$\ell(\theta)$};
-            \draw[thick, darkblue, domain=0.2:3.8, samples=100] plot (\x, {-0.5*(\x-2)^2 + 2.5});
-            \fill[darkgreen] (2,2.5) circle (3pt);
-            \node[above, darkgreen] at (2,2.6) {$\hat{\theta}$};
-            \node[below] at (2,-0.7) {\textbf{Concave}};
-            \node[below, font=\small] at (2,-1.1) {(maximum unique)};
-        \end{scope}
-        % Fonction non concave
-        \begin{scope}[shift={(4,0)}]
-            \draw[->] (-0.5,0) -- (4,0) node[right] {$\theta$};
-            \draw[->] (0,-0.5) -- (0,3) node[above] {$\ell(\theta)$};
-            \draw[thick, darkblue, domain=0.2:3.8, samples=100] plot (\x, {0.3*sin(3*\x r) - 0.2*(\x-2)^2 + 2});
-            \fill[darkred] (0.72,1.92) circle (3pt);
-            \fill[darkgreen] (2.54,2.23) circle (3pt);
-            \node[above, darkred, font=\small] at (0.72,2.02) {local};
-            \node[above, darkgreen, font=\small] at (2.54,2.33) {global};
-            \node[below] at (2,-0.7) {\textbf{Non concave}};
-            \node[below, font=\small] at (2,-1.1) {(maxima multiples)};
-        \end{scope}
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-%==============================================================================
-\section{Structure générale d'un algorithme}
-%==============================================================================
-
-\begin{frame}{Algorithme -- Les quatre composantes}
-
-\begin{enumerate}
-    \item \textbf{Valeur initiale} $\theta_{(0)}$\newline
-    \item \textbf{Règle d'itération} : $\theta_{(p+1)} = \theta_{(p)} + M(\theta_{(p)})$\newline
-    \item \textbf{Critère d'arrêt} : quand s'arrêter ?\newline
-    \item \textbf{Vérification} : a-t-on bien un maximum ?
-\end{enumerate}
-
-\vspace{0.3cm}
-
-\begin{center}
-    \begin{tikzpicture}[
-        box/.style={rectangle, draw=darkblue, fill=lightblue, minimum width=2cm, minimum height=0.7cm, rounded corners},
-        arrow/.style={->, >=stealth, thick, darkblue}
-    ]
-    \node[box] (a) at (0,0) {$\theta_{(0)}$};
-    \node[box] (b) at (3,0) {$\theta_{(1)}$};
-    \node[box] (c) at (6,0) {$\theta_{(2)}$};
-    \node (d) at (8,0) {$\cdots$};
-    \node[box, fill=lightgreen, draw=darkgreen] (e) at (10,0) {$\hat{\theta}_N$};
-    \draw[arrow] (a) -- (b);
-    \draw[arrow] (b) -- (c);
-    \draw[arrow] (c) -- (d);
-    \draw[arrow] (d) -- (e);
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}{Algorithme -- Choix de la valeur initiale}
+\begin{frame}{Loi normale -- Modèle}
 
 \begin{itemize}
 
-\item \textbf{Cas d'une fonction concave :}
-  \begin{itemize}
-    \item Tout point de départ mène au maximum (avec un algorithme croissant)\newline
-    \item On peut prendre $\theta_{(0)} = 0$ ou une valeur raisonnable\newline
-  \end{itemize}
-
-\item \textbf{Cas d'une fonction non concave :}
-  \begin{itemize}
-    \item Le choix de $\theta_{(0)}$ est crucial\newline
-    \item Utiliser un estimateur convergent comme point de départ\newline
-    \item Exemple : estimateur en deux étapes (plus simple mais inefficace)\newline
-  \end{itemize}
-
-\item Un bon point de départ accélère la convergence, même avec une fonction concave.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Algorithme -- Règle d'itération}
-
-\begin{itemize}
-
-\item Forme générale :
+\item $X_i \sim \mathcal{N}(\mu, \sigma^2)$ avec $\mu \in \mathbb{R}$ et $\sigma^2 > 0$ :
   \[
-  \theta_{(p+1)} = \theta_{(p)} + M(\theta_{(p)})
-  \]
-  où $M(\theta_{(p)})$ est le \textbf{pas de l'itération}.\newline
-
-\item Propriétés souhaitables :
-  \begin{itemize}
-    \item Le pas ne dépend que de $\theta_{(p)}$ (et des données)\newline
-    \item À l'optimum : $M(\hat{\theta}_N) = 0$ (stationnarité)\newline
-    \item L'algorithme est \textbf{croissant} : $\ell(\theta_{(p+1)}) \geq \ell(\theta_{(p)})$\newline
-  \end{itemize}
-
-\item Les différents algorithmes diffèrent par leur définition de $M(\cdot)$.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Algorithme -- Critères d'arrêt}
-
-\begin{enumerate}
-
-\item \textbf{Variation de l'objectif :} $|\ell(\theta_{(p+1)}) - \ell(\theta_{(p)})| < \varepsilon_1$\newline
-
-\item \textbf{Norme du gradient :} $\|s(\theta_{(p)})\| < \varepsilon_2$\newline
-
-\item \textbf{Variation des paramètres :} $\|\theta_{(p+1)} - \theta_{(p)}\| < \varepsilon_3$\newline
-
-\item \textbf{Élasticité} (insensible aux unités) : $\left|\frac{\theta_{(p)}}{\ell(\theta_{(p)})} \cdot s(\theta_{(p)})\right| < \varepsilon_4$
-
-\end{enumerate}
-
-\vspace{0.3cm}
-
-À l'optimum, tous ces critères sont équivalents (tous nuls).
-
-\end{frame}
-
-\begin{frame}{Algorithme -- Vérification du maximum}
-
-\begin{itemize}
-
-\item Pour un \textbf{maximum local}, le hessien doit être défini négatif :
-  \[
-  H(\hat{\theta}_N) = \frac{\partial^2 \ell}{\partial \theta \partial \theta'}\bigg|_{\hat{\theta}_N} \prec 0
+  f(x; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
   \]
 
-\item Importance pratique :
-  \begin{itemize}
-    \item Si $H(\hat{\theta}_N) \not\prec 0$ : on n'est pas à un maximum !\newline
-    \item L'inverse du hessien estime la variance : $\widehat{\mathrm{Var}}(\hat{\theta}_N) \approx -H(\hat{\theta}_N)^{-1}$\newline
-    \item Si $H$ n'est pas définie négative $\Rightarrow$ variance non définie positive $\Rightarrow$ inutilisable
-  \end{itemize}
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Algorithme -- Schéma complet}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.8, every node/.style={transform shape},
-        node distance=0.7cm,
-        box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3.2cm, align=center, minimum height=0.8cm, rounded corners},
-        decision/.style={diamond, draw=darkblue, fill=orange!20, text width=1.6cm, align=center, aspect=2.2, inner sep=1pt},
-        arrow/.style={->, >=stealth, thick, darkblue}
-    ]
-    \node[box] (init) {Initialisation\\$\theta_{(0)}, \; p = 0$};
-    \node[box, below=0.5cm of init] (iter) {Calcul du pas\\$M(\theta_{(p)})$};
-    \node[box, below=0.5cm of iter] (update) {Mise à jour\\$\theta_{(p+1)} = \theta_{(p)} + M_{(p)}$};
-    \node[decision, below=0.5cm of update] (conv) {Convergé ?};
-    \node[box, right=2cm of conv] (incr) {$p \leftarrow p+1$};
-    \node[decision, below=0.5cm of conv] (cso) {$H \prec 0$ ?};
-    \node[box, below left=0.5cm and 0cm of cso, fill=lightgreen, draw=darkgreen] (ok) {$\hat{\theta}_N = \theta_{(p+1)}$};
-    \node[box, below right=0.5cm and 0cm of cso, fill=red!20, draw=darkred] (nok) {Problème !};
-    \draw[arrow] (init) -- (iter);
-    \draw[arrow] (iter) -- (update);
-    \draw[arrow] (update) -- (conv);
-    \draw[arrow] (conv) -- node[above] {Non} (incr);
-    \draw[arrow] (incr) |- (iter);
-    \draw[arrow] (conv) -- node[right] {Oui} (cso);
-    \draw[arrow] (cso) -- node[above left] {Oui} (ok);
-    \draw[arrow] (cso) -- node[above right] {Non} (nok);
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-%==============================================================================
-\section{Les méthodes de gradient}
-%==============================================================================
-
-\begin{frame}{Gradient -- Principe général}
-
-\begin{itemize}
-
-\item Un algorithme de gradient suit la règle d'itération :
+\item Moments :
   \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda W_{(p)} s(\theta_{(p)})}
-  \]
-  où :
-  \begin{itemize}
-    \item $s(\theta_{(p)})$ : gradient (score) au point courant\newline
-    \item $W_{(p)}$ : matrice de pondération ($p \times p$, symétrique)\newline
-    \item $\lambda \in (0, 1]$ : paramètre de pas (\textit{step size})\newline
-  \end{itemize}
-
-\item À l'optimum : $s(\hat{\theta}_N) = 0$ donc le pas est nul et l'algorithme s'arrête.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Gradient -- Le paramètre de pas $\lambda$}
-
-\begin{itemize}
-
-\item Contrôle l'amplitude du déplacement. Par défaut : $\lambda = 1$.\newline
-
-\item Si $\ell(\theta_{(p+1)}) < \ell(\theta_{(p)})$ : réduire $\lambda$ (\textit{line search}).
-
-\end{itemize}
-
-\vspace{0.3cm}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        \draw[->] (0,0) -- (8,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4) node[above] {$\ell(\theta)$};
-        \draw[thick, darkblue, domain=0.5:7.5, samples=100] plot (\x, {-0.15*(\x-4)^2 + 3.5});
-        \fill[darkred] (1.5,2.56) circle (3pt) node[below left] {$\theta_{(p)}$};
-        \fill[orange] (7,2.15) circle (3pt) node[below=3pt] {$\lambda = 1$};
-        \fill[darkgreen] (3.5,3.46) circle (3pt) node[above] {$\lambda < 1$};
-        \draw[->, thick, darkred] (1.5,2.56) -- (6.8,2.17);
-        \draw[->, thick, dashed, darkgreen] (1.5,2.56) -- (3.4,3.4);
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}{Gradient -- Propriété de croissance}
-
-\begin{alertblock}{Théorème}
-Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisamment petit :
-\[
-\ell(\theta_{(p+1)}) \geq \ell(\theta_{(p)})
-\]
-\end{alertblock}
-
-\begin{itemize}
-
-\item Idée de la preuve. Développement de Taylor :
-  \[
-  \ell(\theta_{(p+1)}) \approx \ell(\theta_{(p)}) + \lambda \underbrace{s(\theta_{(p)})' W_{(p)} s(\theta_{(p)})}_{> 0 \text{ si } W_{(p)} \succ 0}
+  \E[X] = \mu, \qquad \Var[X] = \sigma^2
   \]
 
-\item Pour une fonction concave, un algorithme croissant converge vers le maximum global.
+\item On peut paramétrer par $(\mu, \sigma^2)$ ou par $(\mu, \sigma)$. Nous utilisons $(\mu, \sigma^2)$.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Gradient -- Vue d'ensemble}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85, every node/.style={transform shape},
-        node distance=1cm,
-        mainbox/.style={rectangle, draw=darkgreen, fill=lightgreen, text width=4.5cm, align=center, minimum height=1cm, rounded corners},
-        box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3.5cm, align=center, minimum height=0.9cm, rounded corners},
-        arrow/.style={->, >=stealth, thick, darkblue}
-    ]
-    \node[mainbox] (grad) {Méthodes de gradient\\$\theta_{(p+1)} = \theta_{(p)} + \lambda W_{(p)} s_{(p)}$};
-    \node[box, below left=1.2cm and 0.8cm of grad] (nr) {\textbf{Newton-Raphson}\\$W = -H^{-1}$};
-    \node[box, below=1.2cm of grad] (bhhh) {\textbf{BHHH}\\$W = (S'S)^{-1}$};
-    \node[box, below right=1.2cm and 0.8cm of grad] (score) {\textbf{Score}\\$W = I^{-1}$};
-    \draw[arrow] (grad) -- (nr);
-    \draw[arrow] (grad) -- (bhhh);
-    \draw[arrow] (grad) -- (score);
-    \node[box, below=2cm of bhhh, fill=lightorange, draw=orange] (lm) {\textbf{Levenberg-Marquardt}\\$W$ modifié (robuste)};
-    \draw[arrow, orange] (nr) -- (lm);
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-%==============================================================================
-\section{Algorithme de Newton-Raphson}
-%==============================================================================
-
-\begin{frame}{Newton-Raphson -- Principe}
+\begin{frame}{Loi normale -- Log-vraisemblance}
 
 \begin{itemize}
 
-\item \textbf{Idée :} approximer $\ell(\theta)$ par une fonction quadratique au voisinage de $\theta_{(p)}$, puis maximiser cette approximation.\newline
-
-\item Développement de Taylor (ordre 2) :
+\item Vraisemblance :
   \[
-  \ell(\theta) \approx \ell(\theta_{(p)}) + s(\theta_{(p)})'(\theta - \theta_{(p)}) + \frac{1}{2}(\theta - \theta_{(p)})'H(\theta_{(p)})(\theta - \theta_{(p)})
+  L(\mu, \sigma^2) = \prod_{i=1}^n \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right)
+  \]
+
+\item Log-vraisemblance :
+  \[
+  \ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log(\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2
+  \]
+
+\item On peut réécrire le dernier terme :
+  \[
+  \sum_{i=1}^n (x_i - \mu)^2 = \sum_{i=1}^n (x_i - \bar{x})^2 + n(\bar{x} - \mu)^2
   \]
 
 \end{itemize}
 
-\vspace{0.2cm}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.7]
-        \draw[->] (-1,0) -- (6,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4) node[above] {$\ell$};
-        % l(theta) = 4 ln(theta) - theta + 1.5 ; approximation de Taylor d'ordre 2 en theta = 1.5
-        \draw[thick, darkblue, domain=1:5.5, samples=100] plot (\x, {4*ln(\x) - \x + 1.5});
-        \draw[thick, dashed, darkred, domain=0.8:4.08, samples=50] plot (\x, {2.403 - 0.8889*(\x-2.4375)^2});
-        \draw[dotted, gray] (1.5,0) -- (1.5,1.622);
-        \draw[dotted, gray] (2.4375,0) -- (2.4375,2.627);
-        \fill[darkred] (1.5,1.622) circle (3pt);
-        \fill[darkred] (2.4375,2.403) circle (2pt);
-        \fill[darkgreen] (2.4375,2.627) circle (3pt);
-        \node[below left, darkred] at (1.6,0) {$\theta_{(p)}$};
-        \node[below right, darkgreen] at (2.3,0) {$\theta_{(p+1)}$};
-        \node[right, darkred] at (4.1,0.5) {approx.};
-        \node[right, darkblue] at (5.5,2.82) {$\ell(\theta)$};
-    \end{tikzpicture}
-\end{center}
-
 \end{frame}
 
-\begin{frame}{Newton-Raphson -- Dérivation}
+\begin{frame}{Loi normale -- Estimateur de $\mu$}
 
 \begin{itemize}
 
-\item Maximisation de l'approximation quadratique (CPO) :
+\item Condition du premier ordre :
   \[
-  s(\theta_{(p)}) + H(\theta_{(p)})(\theta - \theta_{(p)}) = 0
+  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \quad \Rightarrow \quad \sum_{i=1}^n x_i = n\mu
   \]
 
 \item Solution :
   \[
-  \theta - \theta_{(p)} = -H(\theta_{(p)})^{-1} s(\theta_{(p)})
+  \boxed{\hat{\mu}_{MV} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
   \]
 
-\item Règle d'itération :
-  \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} - \lambda H(\theta_{(p)})^{-1} s(\theta_{(p)})}
-  \]
-  Ici : $W_{(p)} = -H(\theta_{(p)})^{-1}$
+\item C'est la moyenne empirique.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Newton-Raphson -- Propriétés}
+\begin{frame}{Loi normale -- Estimateur de $\sigma^2$}
 
 \begin{itemize}
 
-\item \textbf{Avantages :}
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0
+  \]
+
+\item En remplaçant $\mu$ par $\hat{\mu} = \bar{x}$ :
+  \[
+  \frac{n}{2\sigma^2} = \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \bar{x})^2
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2}
+  \]
+
+\item C'est la variance empirique (avec diviseur $n$, pas $n-1$).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Distribution exacte de $\hat{\mu}$}
+
+\begin{itemize}
+
+\item Puisque $\hat{\mu} = \frac{1}{n}\sum_{i=1}^n X_i$ est une combinaison linéaire de variables normales indépendantes :
+  \[
+  \hat{\mu} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)
+  \]
+
+\item Propriétés :
   \begin{itemize}
-    \item Convergence rapide (quadratique près de l'optimum)\newline
-    \item Peu d'itérations en général\newline
-    \item Vérifie la CSO (on calcule $H$ à chaque itération)\newline
-    \item Fournit la variance : $\widehat{\mathrm{Var}}(\hat{\theta}_N) \approx -H(\hat{\theta}_N)^{-1}$\newline
-  \end{itemize}
-
-\item \textbf{Inconvénients :}
-  \begin{itemize}
-    \item Nécessite le calcul des dérivées secondes\newline
-    \item Coûteux en temps si dérivées numériques\newline
-    \item Peut diverger si $H$ n'est pas définie négative\newline
-    \item Sensible au point de départ si fonction non concave
-  \end{itemize}
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Newton-Raphson -- Convergence}
-
-\begin{center}
-    \begin{tikzpicture}[scale=1]
-        \draw[->] (0,0) -- (9,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4.5) node[above] {$\ell(\theta)$};
-        % l(theta) = 4 ln(theta) - theta + 1.5, maximum en theta = 4 ;
-        % Newton-Raphson (lambda = 1) : theta_{p+1} = 2 theta_p - theta_p^2 / 4
-        \draw[thick, darkblue, domain=1:8.5, samples=100] plot (\x, {4*ln(\x) - \x + 1.5});
-        \fill[darkred] (1.5,1.622) circle (3pt);
-        \node[below, darkred] at (1.5,0) {$\theta_{(0)}$};
-        \fill[orange] (2.4375,2.627) circle (3pt);
-        \node[below, orange] at (2.4375,0) {$\theta_{(1)}$};
-        \fill[darkgreen] (3.39,2.993) circle (3pt);
-        \node[below, darkgreen] at (3.39,0) {$\theta_{(2)}$};
-        \fill[violet] (4,3.045) circle (3pt);
-        \node[above, violet] at (4,3.15) {$\hat{\theta}$};
-        \draw[->, thick, darkred] (1.5,1.622) to[bend left=15] (2.38,2.6);
-        \draw[->, thick, orange] (2.4375,2.627) to[bend left=10] (3.33,2.98);
-        \draw[->, thick, darkgreen] (3.39,2.993) to[bend left=10] (3.92,3.04);
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.3cm}
-
-Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèmes bien conditionnés.
-
-\end{frame}
-
-%==============================================================================
-\section{Algorithme BHHH}
-%==============================================================================
-
-\begin{frame}{BHHH -- Motivation}
-
-\begin{itemize}
-
-\item Le calcul du hessien $H(\theta)$ peut être complexe analytiquement ou coûteux numériquement.\newline
-
-\item \textbf{Idée :} utiliser l'égalité de la matrice d'information :
-  \[
-  \E\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = \E\left[\frac{\partial \ln f}{\partial \theta}\frac{\partial \ln f}{\partial \theta'}\right]
-  \]
-
-\item $\Rightarrow$ Approximer $-H(\theta)$ par les \textbf{produits croisés du score}.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{BHHH -- Approximation du hessien}
-
-\begin{itemize}
-
-\item On remplace :
-  \[
-  -H(\theta) = -\sum_{i=1}^{N}\frac{\partial^2 \ln f_i}{\partial \theta \partial \theta'}
-  \]
-  par :
-  \[
-  \sum_{i=1}^{N}\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'} = \sum_{i=1}^{N} s_i s_i'
-  \]
-  où $s_i = \frac{\partial \ln f_i}{\partial \theta}$ est le score individuel.\newline
-
-\item Cette matrice est automatiquement semi-définie positive (somme de matrices $s_i s_i' \succeq 0$).
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{BHHH -- Règle d'itération}
-
-\begin{itemize}
-
-\item Règle d'itération :
-  \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda \left(\sum_{i=1}^{N} s_i(\theta_{(p)}) s_i(\theta_{(p)})'\right)^{-1} s(\theta_{(p)})}
-  \]
-  où $s_i(\theta) = \frac{\partial \ln f(y_i | X_i, \theta)}{\partial \theta}$ et $s(\theta) = \sum_i s_i(\theta)$.\newline
-
-\item En notation compacte, soit $S$ la matrice $N \times p$ des scores individuels (ligne $i$ : $s_i'$) :
-  \[
-  W_{(p)} = (S'S)^{-1}
-  \]
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{BHHH -- Propriétés}
-
-\begin{itemize}
-
-\item \textbf{Avantages :}
-  \begin{itemize}
-    \item Ne nécessite que les dérivées premières\newline
-    \item Facile à programmer\newline
-    \item $W_{(p)} = (S'S)^{-1}$ est définie positive dès que $S$ est de rang colonne plein\newline
-    \item Algorithme croissant pour un pas $\lambda$ assez petit\newline
-  \end{itemize}
-
-\item \textbf{Inconvénients :}
-  \begin{itemize}
-    \item Convergence plus lente que Newton-Raphson\newline
-    \item Plus d'itérations nécessaires\newline
-    \item Ne vérifie pas directement que $H \prec 0$\newline
-    \item L'approximation peut être mauvaise loin de l'optimum
+    \item $\E[\hat{\mu}] = \mu$ : estimateur sans biais\newline
+    \item $\Var[\hat{\mu}] = \dfrac{\sigma^2}{n}$ : variance exacte\newline
+    \item Distribution exactement normale pour tout $n$
   \end{itemize}
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{BHHH -- Convergence}
-
-\begin{center}
-    \begin{tikzpicture}[scale=1]
-        \draw[->] (0,0) -- (9,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4.5) node[above] {$\ell(\theta)$};
-        \draw[thick, darkblue, domain=0.5:8.5, samples=100] plot (\x, {-0.08*(\x-5)^2 + 4});
-        \fill[darkred] (1.5,3.02) circle (2.5pt);
-        \fill[orange] (2.8,3.61) circle (2.5pt);
-        \fill[yellow!70!orange] (3.7,3.86) circle (2.5pt);
-        \fill[green!70!yellow] (4.3,3.96) circle (2.5pt);
-        \fill[darkgreen] (4.7,3.99) circle (2.5pt);
-        \fill[violet] (5,4) circle (3pt);
-        \node[below, darkred] at (1.5,0) {$\theta_{(0)}$};
-        \node[above, violet] at (5,4.1) {$\hat{\theta}$};
-        \draw[dashed, gray] (1.5,3.02) -- (2.8,3.61) -- (3.7,3.86) -- (4.3,3.96) -- (4.7,3.99) -- (5,4);
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.3cm}
-
-BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'itérations mais plus stable.
-
-\end{frame}
-
-%==============================================================================
-\section{Algorithme du Score}
-%==============================================================================
-
-\begin{frame}{Score -- Principe}
+\begin{frame}{Loi normale -- Distribution exacte de $\hat{\sigma}^2$}
 
 \begin{itemize}
 
-\item \textbf{Idée :} raffinement de BHHH. Remplacer les produits croisés du score par leur espérance mathématique (information de Fisher).\newline
-
-\item Approximation :
+\item On montre que :
   \[
-  -H(\theta) \approx \sum_{i=1}^{N} \E_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = \sum_{i=1}^{N} I_i(\theta) = I_N(\theta)
+  \frac{n\hat{\sigma}^2}{\sigma^2} = \frac{\sum_{i=1}^n (X_i - \bar{X})^2}{\sigma^2} \sim \chi^2_{n-1}
   \]
-  où $I_i(\theta)$ est l'information de Fisher de l'observation $i$ (elle dépend de $X_i$). Sans variable explicative, les $I_i$ sont égales et $I_N = N \cdot I_1$.
+
+\item Puisque $\E[\chi^2_{n-1}] = n-1$ :
+  \[
+  \E\left[\frac{n\hat{\sigma}^2}{\sigma^2}\right] = n-1 \quad \Rightarrow \quad \E[\hat{\sigma}^2] = \frac{n-1}{n}\sigma^2
+  \]
+
+\item L'estimateur MV est biaisé : il sous-estime $\sigma^2$.\newline
+
+\item Biais : $\text{Biais}(\hat{\sigma}^2) = -\dfrac{\sigma^2}{n}$
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Score -- Règle d'itération}
+\begin{frame}{Loi normale -- Estimateur sans biais de $\sigma^2$}
 
 \begin{itemize}
 
-\item Règle d'itération :
+\item L'estimateur sans biais de $\sigma^2$ est :
   \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda \left(\sum_{i=1}^{N} \E_y\left[s_i s_i'\right]\bigg|_{\theta_{(p)}}\right)^{-1} s(\theta_{(p)})}
+  \boxed{S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2 = \frac{n}{n-1}\hat{\sigma}^2_{MV}}
   \]
 
-\item Simplification :
-  \[
-  W_{(p)} = I_N(\theta_{(p)})^{-1}
-  \]
+\item On a $\E[S^2] = \sigma^2$.\newline
 
-\item L'algorithme du Score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique.
+\item Le diviseur $n-1$ (et non $n$) correspond aux degrés de liberté : on perd un degré de liberté en estimant $\mu$ par $\bar{X}$.\newline
+
+\item C'est l'estimateur utilisé par défaut dans la plupart des logiciels statistiques.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Score -- Équivalence avec Newton-Raphson}
+\begin{frame}{Loi normale -- Variance de $\hat{\sigma}^2$}
 
-\begin{alertblock}{Théorème}
-Si les dérivées secondes de $\ln f$ ne dépendent pas de $y$, alors :
-\[
-\E_y\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = -\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}
-\]
-et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
+\begin{itemize}
+
+\item Puisque $\Var[\chi^2_k] = 2k$, on a $\Var[\chi^2_{n-1}] = 2(n-1)$.\newline
+
+\item Variance de l'estimateur MV :
+  \[
+  \Var\left[\frac{n\hat{\sigma}^2}{\sigma^2}\right] = 2(n-1) \quad \Rightarrow \quad \frac{n^2}{\sigma^4}\Var[\hat{\sigma}^2] = 2(n-1)
+  \]
+  \[
+  \boxed{\Var[\hat{\sigma}^2] = \frac{2(n-1)\sigma^4}{n^2}}
+  \]
+
+\item Pour $n$ grand : $\Var[\hat{\sigma}^2] \approx \dfrac{2\sigma^4}{n}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Variance de $S^2$}
+
+\begin{itemize}
+
+\item Puisque $S^2 = \frac{n}{n-1}\hat{\sigma}^2$ :
+  \[
+  \Var[S^2] = \frac{n^2}{(n-1)^2}\Var[\hat{\sigma}^2] = \frac{n^2}{(n-1)^2} \cdot \frac{2(n-1)\sigma^4}{n^2}
+  \]
+  \[
+  \boxed{\Var[S^2] = \frac{2\sigma^4}{n-1}}
+  \]
+
+\item Pour $n$ grand, $\Var[\hat{\sigma}^2_{MV}] < \Var[S^2]$.\newline
+
+\item L'estimateur MV (biaisé) a une variance légèrement plus faible que l'estimateur sans biais.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Indépendance de $\hat{\mu}$ et $\hat{\sigma}^2$}
+
+\begin{alertblock}{Théorème de Cochran}
+Pour un échantillon i.i.d. de loi normale, $\bar{X}$ et $\sum_{i=1}^n(X_i - \bar{X})^2$ sont indépendants.
 \end{alertblock}
 
 \begin{itemize}
 
-\item Modèles où Score = Newton-Raphson :
+\item Conséquence : $\hat{\mu} = \bar{X}$ et $\hat{\sigma}^2$ sont indépendants.\newline
+
+\item Cette indépendance est cruciale pour construire la statistique de Student :
+  \[
+  T = \frac{\bar{X} - \mu}{S/\sqrt{n}} \sim t_{n-1}
+  \]
+  où $S = \sqrt{S^2}$ est l'écart-type empirique corrigé.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivées secondes :
+  \[
+  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{n}{\sigma^2}
+  \]
+  \[
+  \frac{\partial^2 \ell}{\partial (\sigma^2)^2} = \frac{n}{2\sigma^4} - \frac{1}{\sigma^6}\sum_{i=1}^n(x_i - \mu)^2
+  \]
+  \[
+  \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^n(x_i - \mu)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Matrice d'information de Fisher}
+
+\begin{itemize}
+
+\item $\E\left[\sum_{i=1}^n(X_i - \mu)^2\right] = n\sigma^2$ et $\E\left[\sum_{i=1}^n(X_i - \mu)\right] = 0$\newline
+
+\item Matrice d'information de Fisher :
+  \[
+  \boxed{I(\mu, \sigma^2) = \begin{pmatrix} \frac{n}{\sigma^2} & 0 \\ 0 & \frac{n}{2\sigma^4} \end{pmatrix}}
+  \]
+
+\item La matrice est diagonale : $\mu$ et $\sigma^2$ sont orthogonaux.\newline
+
+\item Les estimateurs $\hat{\mu}$ et $\hat{\sigma}^2$ sont asymptotiquement indépendants (et même exactement indépendants pour la loi normale).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Bornes de Cramér-Rao}
+
+\begin{itemize}
+
+\item Pour $\mu$ :
+  \[
+  \Var[\hat{\mu}] \geq \frac{1}{I_{\mu\mu}} = \frac{\sigma^2}{n}
+  \]
+  Variance exacte de $\hat{\mu}$ : $\dfrac{\sigma^2}{n}$ $\Rightarrow$ efficace à distance finie.
+
+\item Pour $\sigma^2$, tout estimateur \textbf{sans biais} vérifie :
+  \[
+  \Var[\tilde{\sigma}^2] \geq \frac{1}{I_{\sigma^2\sigma^2}} = \frac{2\sigma^4}{n}
+  \]
+  $S^2$ est sans biais, de variance $\dfrac{2\sigma^4}{n-1} > \dfrac{2\sigma^4}{n}$ : il n'est pas efficace à distance finie.
+
+\item $\hat{\sigma}^2_{MV}$ a une variance $\dfrac{2\sigma^4}{n}\left(1 - \dfrac{1}{n}\right)$ \textbf{inférieure} à la borne : ce n'est pas une contradiction, car il est biaisé et la borne ne s'applique pas à lui.\newline
+
+\item L'estimateur MV de $\sigma^2$ est asymptotiquement efficace.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Erreur quadratique moyenne}
+
+\begin{itemize}
+
+\item L'erreur quadratique moyenne (EQM) combine biais et variance :
+  \[
+  \text{EQM}(\hat{\theta}) = \Var[\hat{\theta}] + \text{Biais}(\hat{\theta})^2
+  \]
+
+\item Comparaison pour l'estimation de $\sigma^2$ :
+  \begin{center}
+  \begin{tabular}{lccc}
+  \hline
+  Estimateur & Biais & Variance & EQM \\
+  \hline
+  $\hat{\sigma}^2_{MV}$ & $-\sigma^2/n$ & $\frac{2(n-1)\sigma^4}{n^2}$ & $\frac{(2n-1)\sigma^4}{n^2}$ \\[0.5em]
+  $S^2$ & $0$ & $\frac{2\sigma^4}{n-1}$ & $\frac{2\sigma^4}{n-1}$ \\[0.3em]
+  \hline
+  \end{tabular}
+  \end{center}
+
+\item Pour $n \geq 2$ : $\text{EQM}(\hat{\sigma}^2_{MV}) < \text{EQM}(S^2)$ (l'estimateur MV biaisé a une EQM plus faible).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi normale -- Résumé}
+
+\begin{itemize}
+
+\item Estimateurs du maximum de vraisemblance :
+  \[
+  \hat{\mu}_{MV} = \bar{X}, \qquad \hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n(X_i - \bar{X})^2
+  \]
+
+\item Propriétés :
+  \begin{center}
+  \begin{tabular}{lcc}
+  \hline
+  & $\hat{\mu}$ & $\hat{\sigma}^2_{MV}$ \\
+  \hline
+  Biais & 0 & $-\sigma^2/n$ \\
+  Variance & $\sigma^2/n$ & $2(n-1)\sigma^4/n^2$ \\
+  Efficace & Oui (exact) & Asymptotiquement \\
+  Distribution & $\mathcal{N}(\mu, \sigma^2/n)$ & $\frac{\sigma^2}{n}\chi^2_{n-1}$ \\
+  \hline
+  \end{tabular}
+  \end{center}
+
+\item Les estimateurs $\hat{\mu}$ et $\hat{\sigma}^2$ sont indépendants (théorème de Cochran).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi de Bernoulli}
+%==============================================================================
+
+\begin{frame}{Loi de Bernoulli -- Présentation}
+
+\begin{itemize}
+
+\item La loi de Bernoulli modélise une épreuve à deux issues (succès/échec) :\newline
   \begin{itemize}
-    \item \textbf{Logit} : $H$ ne dépend que de $X$ et $\theta$\newline
-    \item \textbf{Poisson} : idem\newline
-    \item Modèle linéaire gaussien
+    \item Pile ou face\newline
+    \item Réussite ou échec d'un traitement médical\newline
+    \item Défectueux ou conforme dans un contrôle qualité\newline
+    \item Clic ou non sur une publicité en ligne\newline
+    \item Vote pour ou contre une proposition\newline
+  \end{itemize}
+
+\item C'est la brique de base pour construire :\newline
+  \begin{itemize}
+    \item Loi binomiale (somme de $n$ Bernoulli i.i.d.)\newline
+    \item Loi géométrique (nombre d'essais jusqu'au premier succès)
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Bernoulli}(p)$ avec $p \in (0,1)$ :
+  \[
+  P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}
+  \]
+  Ou : $P(X = 1) = p$, $P(X = 0) = 1 - p$\newline
+
+\item Moments :
+  \[
+  \E[X] = p, \qquad \Var[X] = p(1-p)
+  \]
+
+\item La variance est maximale pour $p = 1/2$ (incertitude maximale).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Vraisemblance :
+  \[
+  L(p) = \prod_{i=1}^n p^{x_i} (1-p)^{1-x_i} = p^{\sum_{i=1}^n x_i} (1-p)^{n - \sum_{i=1}^n x_i}
+  \]
+
+\item En notant $S = \sum_{i=1}^n x_i$ le nombre de succès : $L(p) = p^S (1-p)^{n-S}$\newline
+
+\item Log-vraisemblance :
+  \[
+  \ell(p) = S \log p + (n - S) \log(1-p)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial p} = \frac{S}{p} - \frac{n-S}{1-p} = 0 \quad \Rightarrow \quad S = pn
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{p}_{MV} = \frac{S}{n} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
+  \]
+  C'est la proportion empirique de succès.\newline
+
+\item Vérification : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{p^2} - \dfrac{n-S}{(1-p)^2} < 0$ \checkmark
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Variance exacte de l'estimateur}
+
+\begin{itemize}
+
+\item La somme $S = \sum_{i=1}^n X_i$ suit une loi binomiale $\text{Bin}(n, p)$ :
+  \[
+  \E[S] = np, \qquad \Var[S] = np(1-p)
+  \]
+
+\item Puisque $\hat{p} = S/n$ : $\E[\hat{p}] = p$ (estimateur sans biais).\newline
+
+\item Variance exacte :
+  \[
+  \boxed{\Var[\hat{p}] = \frac{\Var[S]}{n^2} = \frac{np(1-p)}{n^2} = \frac{p(1-p)}{n}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde de la log-vraisemblance :
+  \[
+  \frac{\partial^2 \ell}{\partial p^2} = -\frac{S}{p^2} - \frac{n-S}{(1-p)^2}
+  \]
+
+\item Espérance (avec $\E[S] = np$) :
+  \[
+  \E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = -\frac{np}{p^2} - \frac{n - np}{(1-p)^2} = -\frac{n}{p} - \frac{n}{1-p}
+  \]
+
+\item Information de Fisher :
+  \[
+  \boxed{I(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{n}{p} + \frac{n}{1-p} = \frac{n}{p(1-p)}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Efficacité de l'estimateur}
+
+\begin{itemize}
+
+\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{1}{I(p)} = \dfrac{p(1-p)}{n}$\newline
+
+\item Variance exacte de $\hat{p}$ : $\dfrac{p(1-p)}{n}$
+
+\end{itemize}
+
+\begin{alertblock}{Résultat remarquable}
+L'estimateur $\hat{p} = \bar{X}$ atteint exactement la borne de Cramér-Rao.
+
+C'est un estimateur efficace (pas seulement asymptotiquement).
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Loi de Bernoulli -- Distribution de l'estimateur}
+
+\begin{itemize}
+
+\item Distribution exacte (puisque $S = n\hat{p} \sim \text{Bin}(n, p)$) :
+  \[
+  P(\hat{p} = k/n) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k = 0, 1, \ldots, n
+  \]
+
+\item Distribution asymptotique (par le TCL) :
+  \[
+  \sqrt{n}(\hat{p} - p) \xrightarrow{d} \mathcal{N}(0, p(1-p))
+  \]
+  soit $\hat{p} \overset{\text{approx}}{\sim} \mathcal{N}\left(p, \frac{p(1-p)}{n}\right)$\newline
+
+\item Cette approximation est bonne pour $np \geq 5$ et $n(1-p) \geq 5$.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi de Poisson}
+%==============================================================================
+
+\begin{frame}{Loi de Poisson -- Présentation}
+
+\begin{itemize}
+
+\item La loi de Poisson modélise le nombre d'événements rares dans un intervalle :\newline
+  \begin{itemize}
+    \item Nombre d'appels reçus par heure dans un centre\newline
+    \item Nombre de défauts par mètre de tissu\newline
+    \item Nombre d'accidents par jour sur une autoroute\newline
+    \item Nombre de mutations par génome\newline
+    \item Nombre de clients arrivant dans une file d'attente\newline
+  \end{itemize}
+
+\item Limite de la loi binomiale $\text{Bin}(n, p)$ quand $n \to \infty$ et $p \to 0$ avec $np \to \lambda$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Poisson -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Poisson}(\lambda)$ avec $\lambda > 0$ :
+  \[
+  P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
+  \]
+
+\item Moments :
+  \[
+  \E[X] = \lambda, \qquad \Var[X] = \lambda
+  \]
+
+\item L'égalité espérance = variance (\textbf{équidispersion}) est une propriété forte de la loi de Poisson, souvent démentie par les données ; la loi binomiale négative la relâche.
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi de Poisson -- Calcul des moments}
+
+\begin{itemize}
+
+\item Espérance :
+  \begin{align*}
+  \E[X] &= \sum_{k=1}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-1)!} = \lambda e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^{j}}{j!} = \lambda e^{-\lambda} \cdot e^{\lambda} = \boxed{\lambda}
+  \end{align*}
+
+\item Calcul de $\E[X(X-1)]$ :
+  \[
+  \E[X(X-1)] = \sum_{k=2}^{\infty} \frac{\lambda^k e^{-\lambda}}{(k-2)!} = \lambda^2 e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^j}{j!} = \lambda^2
+  \]
+
+\item Donc $\E[X^2] = \lambda^2 + \lambda$, et :
+  \[
+  \Var[X] = \E[X^2] - \E[X]^2 = \lambda^2 + \lambda - \lambda^2 = \boxed{\lambda}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi de Poisson -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Vraisemblance :
+  \[
+  L(\lambda) = \prod_{i=1}^n \frac{\lambda^{x_i} e^{-\lambda}}{x_i!} = \frac{\lambda^{\sum_{i=1}^n x_i} e^{-n\lambda}}{\prod_{i=1}^n x_i!}
+  \]
+
+\item En notant $S = \sum_{i=1}^n x_i$ : $L(\lambda) = \dfrac{\lambda^S e^{-n\lambda}}{\prod_{i=1}^n x_i!}$\newline
+
+\item Log-vraisemblance :
+  \[
+  \ell(\lambda) = S \log \lambda - n\lambda - \sum_{i=1}^n \log(x_i!)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Poisson -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \lambda} = \frac{S}{\lambda} - n = 0
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{\lambda}_{MV} = \frac{S}{n} = \frac{1}{n}\sum_{i=1}^n X_i = \bar{X}}
+  \]
+  L'estimateur est la moyenne empirique.\newline
+
+\item Vérification : $\dfrac{\partial^2 \ell}{\partial \lambda^2} = -\dfrac{S}{\lambda^2} < 0$ \checkmark
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi de Poisson -- Variance exacte de l'estimateur}
+
+\begin{itemize}
+
+\item La somme $S = \sum_{i=1}^n X_i \sim \text{Poisson}(n\lambda)$, donc :
+  \[
+  \E[S] = n\lambda, \qquad \Var[S] = n\lambda
+  \]
+
+\item L'estimateur est sans biais : $\E[\hat{\lambda}] = \lambda$\newline
+
+\item Variance exacte :
+  \[
+  \boxed{\Var[\hat{\lambda}] = \frac{\Var[S]}{n^2} = \frac{n\lambda}{n^2} = \frac{\lambda}{n}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Poisson -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde de la log-vraisemblance :
+  \[
+  \frac{\partial^2 \ell}{\partial \lambda^2} = -\frac{S}{\lambda^2}
+  \]
+
+\item Espérance (avec $\E[S] = n\lambda$) :
+  \[
+  \E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\frac{n\lambda}{\lambda^2} = -\frac{n}{\lambda}
+  \]
+
+\item Information de Fisher :
+  \[
+  \boxed{I(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = \frac{n}{\lambda}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Poisson -- Efficacité de l'estimateur}
+
+\begin{itemize}
+
+\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I(\lambda)} = \dfrac{\lambda}{n}$\newline
+
+\item Variance exacte de $\hat{\lambda}$ : $\dfrac{\lambda}{n}$
+
+\end{itemize}
+
+\begin{alertblock}{Résultat remarquable}
+L'estimateur $\hat{\lambda} = \bar{X}$ atteint exactement la borne de Cramér-Rao.
+
+C'est un estimateur efficace (pas seulement asymptotiquement).
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Loi de Poisson -- Distribution de l'estimateur}
+
+\begin{itemize}
+
+\item Distribution exacte (puisque $n\hat{\lambda} = S \sim \text{Poisson}(n\lambda)$) :
+  \[
+  P(\hat{\lambda} = k/n) = \frac{(n\lambda)^k e^{-n\lambda}}{k!}, \quad k = 0, 1, 2, \ldots
+  \]
+
+\item Distribution asymptotique (par le TCL) :
+  \[
+  \sqrt{n}(\hat{\lambda} - \lambda) \xrightarrow{d} \mathcal{N}(0, \lambda)
+  \]
+  soit $\hat{\lambda} \overset{\text{approx}}{\sim} \mathcal{N}\left(\lambda, \frac{\lambda}{n}\right)$
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi exponentielle}
+%==============================================================================
+
+\begin{frame}{Loi exponentielle -- Présentation}
+
+\begin{itemize}
+
+\item La loi exponentielle modélise la durée de vie ou le temps d'attente :\newline
+  \begin{itemize}
+    \item Temps entre deux appels dans un centre téléphonique\newline
+    \item Durée de vie d'un composant électronique\newline
+    \item Temps d'attente à un guichet\newline
+    \item Temps entre deux tremblements de terre\newline
+  \end{itemize}
+
+\item Propriété sans mémoire (seule loi continue la vérifiant) :
+  \[
+  P(X > s + t \mid X > s) = P(X > t)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Modèle}
+
+\begin{itemize}
+
+\item $X_1, \ldots, X_n \overset{iid}{\sim} \text{Exp}(\lambda)$ avec $\lambda > 0$ :
+  \[
+  f(x; \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0
+  \]
+
+\item Moments :
+  \[
+  \E[X] = \frac{1}{\lambda}, \qquad \Var[X] = \frac{1}{\lambda^2}
+  \]
+
+\item La somme $S = \sum_{i=1}^n X_i$ est une statistique suffisante.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Vraisemblance :
+  \[
+  L(\lambda) = \prod_{i=1}^n \lambda e^{-\lambda x_i} = \lambda^n \exp\left(-\lambda \sum_{i=1}^n x_i\right)
+  \]
+
+\item Log-vraisemblance :
+  \[
+  \ell(\lambda) = \log L(\lambda) = n \log \lambda - \lambda \sum_{i=1}^n x_i
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \lambda} = \frac{n}{\lambda} - \sum_{i=1}^n x_i = 0
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{\lambda}_{MV} = \frac{n}{\sum_{i=1}^n X_i} = \frac{1}{\bar{X}}}
+  \]
+
+\item Vérification : $\dfrac{\partial^2 \ell}{\partial \lambda^2} = -\dfrac{n}{\lambda^2} < 0$ \checkmark
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Variance exacte de l'estimateur}
+
+\begin{itemize}
+
+\item On a $\hat{\lambda} = n/S$ où $S = \sum_{i=1}^n X_i$.\newline
+
+\item La somme $S$ a pour densité (loi Gamma) :
+  \[
+  f_S(s) = \frac{\lambda^n s^{n-1} e^{-\lambda s}}{(n-1)!}, \quad s > 0
+  \]
+
+\item Calcul de $\E[1/S]$ (pour $n > 1$) :
+  \[
+  \E\left[\frac{1}{S}\right] = \frac{\lambda^n}{(n-1)!} \int_0^\infty s^{n-2} e^{-\lambda s} \, \dd s
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Variance exacte (suite)}
+
+\begin{itemize}
+
+\item En utilisant $\displaystyle \int_0^\infty s^{k} e^{-\lambda s} \, \dd s = \frac{k!}{\lambda^{k+1}}$ :
+  \[
+  \E\left[\frac{1}{S}\right] = \frac{\lambda^n}{(n-1)!} \cdot \frac{(n-2)!}{\lambda^{n-1}} = \frac{\lambda}{n-1}
+  \]
+
+\item Donc $\E[\hat{\lambda}] = n \cdot \dfrac{\lambda}{n-1} = \dfrac{n\lambda}{n-1}$ (estimateur biaisé à distance finie).\newline
+
+\item Calcul de $\E[1/S^2]$ (pour $n > 2$) :
+  \[
+  \E\left[\frac{1}{S^2}\right] = \frac{\lambda^n}{(n-1)!} \cdot \frac{(n-3)!}{\lambda^{n-2}} = \frac{\lambda^2}{(n-1)(n-2)}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Variance exacte (fin)}
+
+\begin{itemize}
+
+\item $\E[\hat{\lambda}^2] = n^2 \cdot \E\left[\frac{1}{S^2}\right] = \dfrac{n^2 \lambda^2}{(n-1)(n-2)}$\newline
+
+\item Variance :
+  \[
+  \Var[\hat{\lambda}] = \frac{n^2\lambda^2}{(n-1)(n-2)} - \frac{n^2\lambda^2}{(n-1)^2} = \frac{n^2\lambda^2}{(n-1)^2} \cdot \frac{1}{n-2}
+  \]
+  \[
+  \boxed{\Var[\hat{\lambda}] = \frac{n^2 \lambda^2}{(n-1)^2(n-2)}}
+  \]
+
+\item Pour $n$ grand : $\Var[\hat{\lambda}] \approx \dfrac{\lambda^2}{n}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi exponentielle -- Information de Fisher}
+
+\begin{itemize}
+
+\item Information de Fisher :
+  \[
+  I(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\E\left[-\frac{n}{\lambda^2}\right] = \frac{n}{\lambda^2}
+  \]
+
+\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I(\lambda)} = \dfrac{\lambda^2}{n}$\newline
+
+\item Comparaison :
+  \begin{itemize}
+    \item Variance exacte : $\dfrac{n^2 \lambda^2}{(n-1)^2(n-2)} \approx \dfrac{\lambda^2}{n}$ pour $n$ grand\newline
+    \item L'estimateur atteint la borne de Cramér-Rao seulement asymptotiquement
   \end{itemize}
 
 \end{itemize}
@@ -648,1005 +892,1832 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \end{frame}
 
 %==============================================================================
-\section{Algorithme de Levenberg-Marquardt}
+\section{Loi géométrique}
 %==============================================================================
 
-\begin{frame}{Levenberg-Marquardt -- Problème de départ}
+\begin{frame}{Loi géométrique -- Présentation}
 
 \begin{itemize}
 
-\item Si $H(\theta_{(p)})$ n'est pas définie négative au point $\theta_{(p)}$ :
+\item La loi géométrique modélise le nombre d'essais jusqu'au premier succès :\newline
   \begin{itemize}
-    \item Newton-Raphson n'est plus garanti croissant\newline
-    \item L'algorithme peut diverger\newline
-    \item BHHH peut avoir une valeur propre nulle $\Rightarrow$ non inversible\newline
+    \item Nombre de lancers de dé jusqu'à obtenir un 6\newline
+    \item Nombre de clients démarchés jusqu'à une vente\newline
+    \item Nombre de tentatives jusqu'à la réussite d'un examen\newline
+    \item Position du premier défaut dans une chaîne de production\newline
   \end{itemize}
+
+\item C'est la version discrète de la loi exponentielle, elle vérifie aussi la propriété sans mémoire.
 
 \end{itemize}
 
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Geom}(p)$ avec $p \in (0,1)$ :
+  \[
+  P(X = k) = (1-p)^{k-1} p, \quad k = 1, 2, 3, \ldots
+  \]
+
+\item Moments :
+  \[
+  \E[X] = \frac{1}{p}, \qquad \Var[X] = \frac{1-p}{p^2}
+  \]
+
+\item La somme $S = \sum_{i=1}^n X_i$ est le nombre d'essais nécessaires pour obtenir $n$ succès : $S - n$ (le nombre d'échecs) suit la loi binomiale négative $\text{NegBin}(n, p)$ présentée plus loin.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Séries utiles}
+
+\begin{itemize}
+
+\item Série géométrique (pour $|q| < 1$) : $\displaystyle\sum_{k=0}^{\infty} q^k = \frac{1}{1-q}$\newline
+
+\item Dérivée première par rapport à $q$ :
+  \[
+  \sum_{k=1}^{\infty} k q^{k-1} = \frac{\mathrm{d}}{\mathrm{d}q}\left(\frac{1}{1-q}\right) = \frac{1}{(1-q)^2}
+  \]
+
+\item Dérivée seconde par rapport à $q$ :
+  \[
+  \sum_{k=2}^{\infty} k(k-1) q^{k-2} = \frac{\mathrm{d}^2}{\mathrm{d}q^2}\left(\frac{1}{1-q}\right) = \frac{2}{(1-q)^3}
+  \]
+
+\item Avec $q = 1-p$, on a $1-q = p$, donc :
+  \[
+  \boxed{\sum_{k=1}^{\infty} k q^{k-1} = \frac{1}{p^2}, \qquad \sum_{k=2}^{\infty} k(k-1) q^{k-2} = \frac{2}{p^3}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Série du logarithme}
+
+\begin{itemize}
+
+\item De la série géométrique $\frac{1}{1-x} = \sum_{k=0}^{\infty} x^k$ pour $|x| < 1$, en intégrant de 0 à $q$ :
+  \[
+  \int_0^q \frac{\dd x}{1-x} = \sum_{k=0}^{\infty} \int_0^q x^k \, \dd x
+  \]
+
+\item À gauche : $-\log(1-q)$. À droite : $\sum_{j=1}^{\infty} \frac{q^j}{j}$\newline
+
+\item Conclusion : $\boxed{\displaystyle\sum_{k=1}^{\infty} \frac{q^k}{k} = -\log(1-q)}$\newline
+
+\item Avec $q = 1-p$ : $\displaystyle\sum_{k=1}^{\infty} \frac{(1-p)^k}{k} = -\log(p)$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Calcul des moments}
+
+\begin{itemize}
+
+\item Espérance (avec $q = 1-p$) :
+  \[
+  \E[X] = \sum_{k=1}^{\infty} k \cdot q^{k-1} p = p \sum_{k=1}^{\infty} k q^{k-1} = p \cdot \frac{1}{p^2} = \boxed{\frac{1}{p}}
+  \]
+
+\item Calcul de $\E[X(X-1)]$ :
+  \[
+  \E[X(X-1)] = \sum_{k=2}^{\infty} k(k-1) q^{k-1} p = pq \sum_{k=2}^{\infty} k(k-1) q^{k-2} = pq \cdot \frac{2}{p^3} = \frac{2q}{p^2}
+  \]
+
+\item Donc $\E[X^2] = \frac{2q}{p^2} + \frac{1}{p} = \frac{2q + p}{p^2} = \frac{1+q}{p^2}$\newline
+
+\item Variance :
+  \[
+  \Var[X] = \E[X^2] - \E[X]^2 = \frac{1+q}{p^2} - \frac{1}{p^2} = \frac{q}{p^2} = \boxed{\frac{1-p}{p^2}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Vraisemblance :
+  \[
+  L(p) = \prod_{i=1}^n (1-p)^{x_i-1} p = p^n (1-p)^{\sum_{i=1}^n x_i - n}
+  \]
+
+\item Log-vraisemblance (avec $S = \sum_{i=1}^n x_i$) :
+  \[
+  \ell(p) = n \log p + (S - n) \log(1-p)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial p} = \frac{n}{p} - \frac{S - n}{1-p} = 0 \quad \Rightarrow \quad n = pS
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{p}_{MV} = \frac{n}{\sum_{i=1}^n X_i} = \frac{1}{\bar{X}}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Biais de l'estimateur}
+
+\begin{itemize}
+
+\item Par l'inégalité de Jensen (puisque $g(x) = 1/x$ est convexe) :
+  \[
+  \E[\hat{p}] = n \cdot \E\left[\frac{1}{S}\right] > n \cdot \frac{1}{\E[S]} = p
+  \]
+  L'estimateur surestime $p$ en moyenne.\newline
+
+\item Calcul exact pour $n = 1$ (avec $\sum_{k=1}^{\infty} \frac{q^k}{k} = -\log(1-q)$) :
+  \[
+  \E\left[\frac{1}{X}\right] = \frac{p}{q}\sum_{k=1}^{\infty} \frac{q^k}{k} = -\frac{p \log p}{1-p}
+  \]
+
+\item Exemple : pour $p = 0{,}5$, $\E[\hat{p}] = \log 2 \approx 0{,}693$, soit un biais de $+0{,}193$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Biais ($n=1$) : représentation graphique}
+
 \begin{center}
-    \begin{tikzpicture}[scale=0.8]
-        \draw[->] (0,0) -- (7,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,3.5) node[above] {$\ell$};
-        \draw[thick, darkblue, domain=0.5:6.5, samples=100] plot (\x, {0.4*sin(2*\x r) - 0.1*(\x-3.5)^2 + 2.5});
-        \fill[darkred] (2,1.97) circle (3pt);
-        \node[below, darkred] at (2,0) {$\theta_{(p)}$};
-        \node[right, darkred] at (2.2,1.97) {$H \not\prec 0$ ici};
-        \draw[<->, thick, orange] (1.5,2.5) -- (2.5,2.5);
-        \node[above, orange, font=\small] at (2,2.5) {zone non concave};
-    \end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.7\textwidth,
+    height=0.6\textheight,
+    xlabel={$p$},
+    ylabel={},
+    xmin=0, xmax=1,
+    ymin=0, ymax=1,
+    domain=0.02:0.98,
+    samples=100,
+    legend pos=north west,
+    grid=major,
+    grid style={dashed,gray!30},
+]
+\addplot[blue, thick] {-x*ln(x)/(1-x)};
+\addlegendentry{$\E[\hat{p}] = -\frac{p \log p}{1-p}$}
+\addplot[red, dashed, thick, domain=0:1] {x};
+\addlegendentry{$p$ (valeur vraie)}
+\end{axis}
+\end{tikzpicture}
 \end{center}
 
+\vspace{-0.5em}
+Le biais (écart entre les courbes) est toujours positif : l'estimateur surestime $p$.
+
 \end{frame}
 
-\begin{frame}{Levenberg-Marquardt -- Idée}
+\begin{frame}{Loi géométrique -- Biais : formule exacte (1/5)}
 
-\begin{itemize}
-
-\item \textbf{Solution :} modifier le hessien pour le rendre défini négatif, tout en restant aussi proche que possible de l'original.\newline
-
-\item On remplace $H(\theta_{(p)})$ par :
-  \[
-  \boxed{\tilde{H}_{(p)} = H(\theta_{(p)}) - (1 + \alpha)\mu_H I_k}
-  \]
-  où :
   \begin{itemize}
-    \item $\mu_H$ : plus grande valeur propre de $H(\theta_{(p)})$ (supposée $> 0$)\newline
-    \item $\alpha > 0$ : paramètre choisi par l'utilisateur (petit)\newline
-    \item $I_k$ : matrice identité de dimension $k$ (taille de $\theta$)
+
+  \item Pour $S - n \sim \text{NegBin}(n, p)$, soit $P(S=k) = \binom{k-1}{n-1} p^n q^{k-n}$ pour $k \geq n$ :
+    \[
+      \E\left[\frac{1}{S}\right] = \sum_{k=n}^{\infty} \frac{1}{k} \binom{k-1}{n-1} p^n q^{k-n} \qquad (q = 1-p)
+    \]
+
+    \medskip
+    
+  \item En notant que : $\displaystyle\frac{1}{k} = \int_0^1 t^{k-1} \, \dd t$, il vient :
+    \[
+      \E\left[\frac{1}{S}\right] = \sum_{k=n}^{\infty} \int_0^1 t^{k-1} \binom{k-1}{n-1} p^n q^{k-n} \, \dd t
+    \]
+    \[
+      \Leftrightarrow \int_0^1 p^n t^{n-1} \sum_{j=0}^{\infty} \binom{j+n-1}{n-1} (tq)^{j} \, \dd t
+    \]
+      
   \end{itemize}
 
-\end{itemize}
-
 \end{frame}
 
-\begin{frame}{Levenberg-Marquardt -- Justification}
+\begin{frame}{Loi géométrique -- Biais : formule exacte (2/5)}
 
-\begin{itemize}
-
-\item Si $\lambda_1, \ldots, \lambda_k$ sont les valeurs propres de $H$, alors les valeurs propres de $\tilde{H}$ sont :
-  \[
-  \tilde{\lambda}_j = \lambda_j - (1+\alpha)\mu_H
-  \]
-
-\item En particulier, pour $\lambda_j = \mu_H$ (la plus grande) :
-  \[
-  \tilde{\lambda}_j = \mu_H - (1+\alpha)\mu_H = -\alpha \mu_H < 0
-  \]
-
-\item Toutes les valeurs propres de $\tilde{H}$ sont strictement négatives $\Rightarrow$ $\tilde{H} \prec 0$.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Levenberg-Marquardt -- Règle d'itération}
-
-\begin{itemize}
-
-\item Règle complète :
-  \[
-  \theta_{(p+1)} = \begin{cases}
-      \theta_{(p)} - \lambda \left(H(\theta_{(p)}) - (1+\alpha)\mu_H I_k\right)^{-1} s(\theta_{(p)}) & \text{si } \mu_H > 0 \\[0.3cm]
-      \theta_{(p)} - \lambda H(\theta_{(p)})^{-1} s(\theta_{(p)}) & \text{si } \mu_H < 0
-  \end{cases}
-  \]
-
-\item Si $\mu_H < 0$ : $H \prec 0$ donc on utilise Newton-Raphson standard.\newline
-
-\item Si $\mu_H > 0$ : on modifie $H$ pour le rendre défini négatif.\newline
-
-\item Cas limite $\mu_H = 0$ : $H$ est singulière et la correction $(1+\alpha)\mu_H$ est nulle ; on prend $\tilde{H}_{(p)} = H(\theta_{(p)}) - \alpha I_k$.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Levenberg-Marquardt -- Choix de $\alpha$}
-
-\begin{itemize}
-
-\item Commencer avec une petite valeur : $\alpha = 0{,}01$ ou $0{,}1$.\newline
-
-\item Observer l'évolution de $\mu_H$ au fil des itérations :
   \begin{itemize}
-    \item Si $\mu_H$ croît : $\alpha$ trop élevé\newline
-    \item Si $\mu_H$ tend vers 0 : $\alpha$ trop petit\newline
-    \item Valeur correcte : comportement intermédiaire\newline
+
+  \item Sachant que $\sum_{j=0}^{\infty} \binom{j+n-1}{n-1} x^j = (1-x)^{-n}$, il vient~:
+    \[
+      \E\left[\frac{1}{S}\right] = p^n \int_0^1 \frac{t^{n-1}}{(1-tq)^n} \, \dd t
+    \]
+
+  \item En posant $u = 1 - tq$, on a $\dd t = -\frac{\dd u}{q}$, et :
+    \[
+      \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^n \int_{1-q}^{1} \frac{(1-u)^{n-1}}{u^n} \, \dd u
+    \]
+
+  \item En posant $v = (1-u)/u$, on a $\dd u = -\frac{1}{(1+v)^2} \, \dd v$, et :
+    \[
+        \E\left[\frac{1}{S}\right] = \left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v
+    \]
+    
+  \end{itemize}
+  
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Biais : formule exacte (3/5)}
+
+  \textbf{Vérification pour $n = 1$}~:\newline
+  
+    \[
+      \E\left[\frac{1}{X}\right] = \frac{p}{q} \int_0^{q/p} \frac{1}{1+v} \, \dd v = \frac{p}{q} \log\left(1 + \frac{q}{p}\right) = \frac{p}{q} \log\left(\frac{1}{p}\right) = -\frac{p \log p}{1-p} \quad \checkmark
+    \]
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Biais : formule exacte (4/5)}
+
+  \begin{itemize}
+
+  \item Pour $v \in [0, q/p]$, on a :\newline
+
+    \begin{itemize}
+
+    \item $v \geq 0 \Rightarrow 1+v \geq 1 \Rightarrow \frac{1}{1+v} \leq 1$\newline
+
+    \item $v \leq \frac{q}{p} \Rightarrow 1+v \leq \frac{p+q}{p} = \frac{1}{p} \Rightarrow \frac{1}{1+v} \geq p$\newline
+
+    \end{itemize}
+
+    \medskip
+    
+  \item Ainsi, pour tout $v \in [0, q/p]$~: $p \leq \frac{1}{1+v} \leq 1$\newline
+
+  \item En multipliant par $v^{n-1} \geq 0$, puis en intégrant sur $[0,q/p]$~:
+  \[
+      \frac{p}{n}\left(\frac{q}{p}\right)^n \leq \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \leq \frac{1}{n}\left(\frac{q}{p}\right)^n
+    \]
+
   \end{itemize}
 
-\item L'algorithme peut être sensible à de petites variations de $\alpha$ (ex. : $\alpha = 0{,}1$ fonctionne, $\alpha = 0{,}2$ diverge).\newline
+\end{frame}
 
-\item Une fois $\alpha$ trouvé pour un échantillon, on le garde généralement constant.
+\begin{frame}{Loi géométrique -- Biais : formule exacte (5/5)}
 
+
+  Finalement, en multipliant par $n\left(\frac{p}{q}\right)^n$~:
+    \[
+      p \leq n\left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \leq 1
+    \]
+    \[
+      \Leftrightarrow p \leq \E[\hat{p}] \leq 1
+    \]
+
+    \bigskip
+    
+  L'estimateur $\hat{p}$ surestime $p$ en moyenne, mais reste borné par 1 (c'est heureux).
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Convergence : concentration de $v^{n-1}$}
+
+  \begin{itemize}
+
+  \item Pour $n$ grand, $v^{n-1}$ se concentre près de la borne supérieure $v = q/p$.\newline
+
+  \item Considérons $v \in [0, q/p]$ avec $q/p > 0$~:\newline
+    \begin{itemize}
+    \item Si $v < q/p$, alors $\frac{v}{q/p} < 1$, donc $\left(\frac{v}{q/p}\right)^{n-1} \to 0$ quand $n \to \infty$\newline
+    \item Plus $v$ est petit par rapport à $q/p$, plus $v^{n-1}$ décroît vite\newline
+  \end{itemize}
+
+  \item  Découpons l'intégrale~:
+    \[
+      \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v = \underbrace{\int_0^{q/p - \varepsilon} \frac{v^{n-1}}{1+v} \, \dd v}_{I_1} + \underbrace{\int_{q/p - \varepsilon}^{q/p} \frac{v^{n-1}}{1+v} \, \dd v}_{I_2}
+    \]
+    avec $\varepsilon > 0$ petit.
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Levenberg-Marquardt -- Applications}
+\begin{frame}{Loi géométrique -- Convergence : la première intégrale $I_1$}
+
+  \begin{itemize}
+
+  \item Sur $[0, q/p - \varepsilon]$, on a $v \leq q/p - \varepsilon$ et $\frac{1}{1+v} \leq 1$, donc :
+    \[
+      I_1 = \int_0^{q/p - \varepsilon} \frac{v^{n-1}}{1+v} \, \dd v \leq \int_0^{q/p - \varepsilon} v^{n-1} \, \dd v = \frac{(q/p - \varepsilon)^n}{n}
+    \]
+
+  \item En comparant avec l'intégrale totale~:
+    \[
+      \frac{I_1}{\int_0^{q/p} v^{n-1} \, \dd v} \leq \frac{(q/p - \varepsilon)^n / n}{(q/p)^n / n} = \left(1 - \frac{\varepsilon p}{q}\right)^n \xrightarrow[n \to \infty]{} 0
+    \]
+
+  \item La contribution de $I_1$ décroît \textbf{exponentiellement} vers 0.
+    
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Convergence : la seconde intégrale $I_2$}
 
 \begin{itemize}
 
-\item \textbf{Modèles à objectif non concave :}
+\item En $v = q/p$, on a $\frac{1}{1+v} = \frac{1}{1 + q/p} = \frac{p}{p+q} = p$.\newline
+
+\item Pour $v$ proche de $q/p$, on peut approximer $\frac{1}{1+v}$ par sa valeur en $q/p$.\newline
+
+\item Ainsi, avec cette approximation :
+  \[
+    \begin{split}
+      I_2 &= \int_{q/p - \varepsilon}^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx p \int_{q/p - \varepsilon}^{q/p} v^{n-1} \, \dd v\\
+          &\approx p \cdot \frac{1}{n}\left[(q/p)^n - (q/p - \varepsilon)^n\right]\\
+          &\approx \frac{p}{n}(q/p)^n \left[1 - \left(1 - \frac{\varepsilon p}{q}\right)^n\right]
+    \end{split}
+\]
+
+\item Pour $n$ grand : $\left(1 - \frac{\varepsilon p}{q}\right)^n \to 0$, donc : $I_2 \approx \frac{p}{n}\left(\frac{q}{p}\right)^n$
+
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- Convergence : conclusion}
+
   \begin{itemize}
-    \item Tobit généralisé (modèle de Heckman)\newline
-    \item Moindres carrés non linéaires\newline
-    \item Modèles à équations simultanées\newline
-    \item Certains modèles de mélange\newline
+
+  \item Puisque $I_1/I \to 0$ et $I_2 \approx \frac{p}{n}(q/p)^n$ :
+    \[
+      \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx \frac{p}{n}\left(\frac{q}{p}\right)^n \quad \text{pour } n \text{ grand}
+    \]
+
+
+  \item On a donc~:
+    \[
+      \E[\hat{p}] = n \left(\frac{p}{q}\right)^n \int_0^{q/p} \frac{v^{n-1}}{1+v} \, \dd v \approx n \left(\frac{p}{q}\right)^n \cdot \frac{p}{n}\left(\frac{q}{p}\right)^n = p
+    \]
+    et
+    \[
+      \boxed{\text{Biais}(\hat{p}) = \E[\hat{p}] - p \xrightarrow[n \to \infty]{} 0}
+    \]
+
+    L'estimateur est \textbf{asymptotiquement sans biais}.
   \end{itemize}
 
-\item \textbf{Avantages :}
-  \begin{itemize}
-    \item Robuste : fonctionne même si $H$ n'est pas définie négative\newline
-    \item Retrouve Newton-Raphson dans les zones concaves\newline
-    \item Permet de traverser les régions non concaves
-  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Loi géométrique -- Variance : approche exacte}
+
+\begin{itemize}
+
+\item Variance exacte :
+  \[
+  \Var[\hat{p}] = \E[\hat{p}^2] - \E[\hat{p}]^2 = n^2 \E\left[\frac{1}{S^2}\right] - n^2 \E\left[\frac{1}{S}\right]^2
+  \]
+
+\item On connaît $\E[1/S]$. Pour $\E[1/S^2]$, on utilise :
+  \[
+  \frac{1}{k^2} = \int_0^1 \frac{-\log t}{1} \, t^{k-1} \, \dd t
+  \]
+
+\item Il faut alors calculer l'intégrale suivante :
+  \[
+  \E\left[\frac{1}{S^2}\right] = p^n \int_0^1 \frac{(-\log t) \, t^{n-1}}{(1-tq)^n} \, \dd t
+  \]
+
+\item Cette intégrale n'a pas de forme simple, mais on peut montrer que pour $n$ grand :
+  \[
+  \Var[\hat{p}] \sim \frac{p^2(1-p)}{n}
+  \]
 
 \end{itemize}
 
 \end{frame}
 
-%==============================================================================
-\section{Comparaison et recommandations}
-%==============================================================================
 
-\begin{frame}{Comparaison -- Tableau récapitulatif}
+\begin{frame}{Loi géométrique -- La méthode delta}
 
-\begin{center}
+\begin{itemize}
+
+\item Problème : on connaît $\E[\bar{X}_n]$ et $\Var[\bar{X}_n]$, mais on veut $\Var[g(\bar{X}_n)]$ pour $g(x) = 1/x$.\newline
+
+\item Méthode delta : si $\sqrt{n}(\bar{X}_n - \mu) \xrightarrow{d} \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
+  \[
+  \sqrt{n}(g(\bar{X}_n) - g(\mu)) \xrightarrow{d} \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
+  \]
+
+\item Conséquence pratique pour $n$ grand :
+  \[
+  \boxed{\Var[g(\bar{X}_n)] \approx [g'(\mu)]^2 \cdot \Var[\bar{X}_n]}
+  \]
+
+\item Justification par développement de Taylor de $g$ autour de $\mu = \E[\bar{X}_n]$ :
+  \[
+  g(\bar{X}_n) \approx g(\mu) + g'(\mu)(\bar{X}_n - \mu)
+  \]
+  d'où $\Var[g(\bar{X}_n)] \approx [g'(\mu)]^2 \Var[\bar{X}_n]$.
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi géométrique -- Variance : approximation par méthode delta}
+
+\begin{itemize}
+
+\item On a $\hat{p} = n/S = 1/\bar{X}_n = g(\bar{X}_n)$ avec $g(x) = 1/x$.\newline
+
+\item Application : $\mu = 1/p$, $g'(x) = -1/x^2$, donc $g'(\mu) = -p^2$, et $\Var[\bar{X}_n] = \dfrac{1-p}{np^2}$.
+  \[
+  \Var[\hat{p}] \approx p^4 \cdot \frac{1-p}{np^2}
+  \]
+  \[
+  \boxed{\Var[\hat{p}] \approx \frac{p^2(1-p)}{n}}
+  \]
+
+\item Cette approximation est asymptotique : elle devient exacte quand $n \to \infty$.\newline
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi géométrique -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde :
+  \[
+  \frac{\partial^2 \ell}{\partial p^2} = -\frac{n}{p^2} - \frac{S - n}{(1-p)^2}
+  \]
+
+\item Sachant que $\E[S] = n\E[X] = n/p$ :
+  \[
+  I(p) = -\E\left[\frac{\partial^2 \ell}{\partial p^2}\right] = \frac{n}{p^2} + \frac{n/p - n}{(1-p)^2} = \frac{n}{p^2} + \frac{n(1-p)}{p(1-p)^2}
+  \]
+  \[
+  \boxed{I(p) = \frac{n}{p^2(1-p)}}
+  \]
+
+\item Borne de Cramér-Rao (cas sans biais) : $\Var[\hat{p}] \geq \dfrac{1}{I(p)} = \dfrac{p^2(1-p)}{n}$
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Loi géométrique -- Efficacité : MSE vs borne de Cramér-Rao}
+
+\begin{itemize}
+
+\item La variance peut être calculée avec de l'intégration numérique.
+  
+\item On peut aussi calculer l'erreur quadratique moyenne de l'estimateur :
+  \[
+  \text{MSE}[\hat{p}] = \Var[\hat{p}] + \text{Biais}[\hat{p}]^2
+  \]
+
+\item Exemple pour $p = 0{,}5$ :
+
+  \medskip
+  
+  \begin{center}
     \small
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{lcccc}
-        \toprule
-        \textbf{Algorithme} & \textbf{Matrice $W$} & \textbf{Dérivées} & \textbf{Vitesse} & \textbf{Robustesse} \\
-        \midrule
-        Newton-Raphson & $-H^{-1}$ & 2nd ordre & $\star\star\star$ & $\star$ \\
-        BHHH & $(S'S)^{-1}$ & 1er ordre & $\star$ & $\star\star$ \\
-        Score & $I^{-1}$ & $\E[ss']$ & $\star\star$ & $\star\star$ \\
-        Levenberg-Marquardt & $-\tilde{H}^{-1}$ & 2nd ordre & $\star\star$ & $\star\star\star$ \\
-        \bottomrule
+    \begin{tabular}{cccccc}
+      \hline
+      $n$ & Biais$^2$ & Variance & CR & MSE & CR/Var \\
+      \hline
+      1 & 0,037 & 0,102 & 0,125 & 0,139 & 123\% \\
+      5 & 0,002 & 0,028 & 0,025 & 0,031 & 89\% \\
+      10 & 0,001 & 0,014 & 0,0125 & 0,014 & 92\% \\
+      50 & 0,000 & 0,003 & 0,0025 & 0,003 & 98\% \\
+      \hline
     \end{tabular}
-\end{center}
+  \end{center}
 
-\vspace{0.5cm}
+  \medskip
 
-$\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
-
-\end{frame}
-
-\begin{frame}{Comparaison -- Guide de choix}
-
-\begin{itemize}
-
-\item \textbf{Fonction objectif concave (cas usuel) :}
-  \begin{enumerate}
-    \item Newton-Raphson si dérivées analytiques disponibles\newline
-    \item BHHH pour le prototypage ou si dérivées 2nd ordre complexes\newline
-    \item Score si $H$ ne dépend pas de $y$ (équivalent à N-R)\newline
-  \end{enumerate}
-
-\item \textbf{Fonction objectif non concave :}
-  \begin{enumerate}
-    \item Levenberg-Marquardt : choix par défaut\newline
-    \item Commencer par un bon point initial (estimateur convergent)\newline
-    \item Ajuster $\alpha$ si nécessaire
-  \end{enumerate}
+\item La variance représente l'essentiel du MSE. La part du biais est maximale en petit échantillon (environ 27\% pour $n = 1$), puis devient négligeable.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Comparaison -- Stratégie pratique}
-
-\begin{enumerate}
-
-\item \textbf{Phase de développement :}
-  \begin{itemize}
-    \item Utiliser BHHH (plus simple à coder)
-    \item Vérifier numériquement les dérivées premières
-  \end{itemize}
-
-  \vspace{0.3cm}
-
-\item \textbf{Phase de production :}
-  \begin{itemize}
-    \item Passer à Newton-Raphson pour la vitesse
-    \item Vérifier numériquement les dérivées secondes
-  \end{itemize}
-
-  \vspace{0.3cm}
-
-\item \textbf{En cas de problème :}
-  \begin{itemize}
-    \item Utiliser Levenberg-Marquardt
-    \item Vérifier le point de départ
-    \item Ajuster $\alpha$ et $\lambda$
-  \end{itemize}
-
-\end{enumerate}
-
-\end{frame}
-
-%==============================================================================
-\section{Méthodes d'optimisation globale}
-%==============================================================================
-
-\begin{frame}{Optimisation globale -- Motivation}
+\begin{frame}{Loi géométrique -- Efficacité selon $p$}
 
 \begin{itemize}
 
-\item Les méthodes de gradient convergent vers un \textbf{optimum local} qui dépend du point de départ.
+\item L'efficacité dépend fortement de $p$ (ici pour $n = 5$) :
 
-\item Pour une fonction non concave, rien ne garantit que l'optimum local trouvé est le \textbf{maximum global}.
+  \medskip
 
-\item Les méthodes d'optimisation globale explorent l'espace des paramètres de manière plus large, sans dépendre d'un seul point de départ.
-
-\end{itemize}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.6]
-        \draw[->] (0,0) -- (10,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4) node[above] {$\ell(\theta)$};
-        \draw[thick, darkblue, domain=0.3:9.7, samples=200] plot (\x, {0.5*sin(1.8*\x r) + 0.3*sin(3.5*\x r) - 0.02*(\x-5)^2 + 2.5});
-        \node[below, font=\small] at (5,-0.3) {Plusieurs optima locaux $\Rightarrow$ besoin d'exploration};
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}{Recherche par grille (\textit{grid search})}
-
-\begin{itemize}
-
-\item \textbf{Principe :} évaluer $\ell(\theta)$ en chaque point d'une grille régulière et retenir le meilleur :
-  \[
-  \boxed{\hat{\theta} = \argmax_{\theta \in \mathcal{G}} \ell(\theta), \qquad \mathcal{G} = \{\theta_1, \theta_2, \ldots, \theta_M\}}
-  \]
-
-\item \textbf{Construction de la grille} (en dimension $k$) : si chaque composante prend $m$ valeurs, alors $M = m^k$ points.\newline
-
-\item \textbf{Avantages :}
-  \begin{itemize}
-    \item Extrêmement simple à implémenter\newline
-    \item Garantit de trouver le maximum global sur $\mathcal{G}$\newline
-    \item Ne nécessite aucune dérivée\newline
-  \end{itemize}
-
-\item \textbf{Inconvénient majeur :} malédiction de la dimension ($m^k$ croît exponentiellement).
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Recherche par grille -- Illustration}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        % 1D
-        \begin{scope}[shift={(-4.5,0)}]
-            \draw[->] (0,0) -- (5,0) node[right] {$\theta$};
-            \draw[->] (0,0) -- (0,3.5) node[above] {$\ell$};
-            \draw[thick, darkblue, domain=0.3:4.7, samples=100] plot (\x, {0.5*sin(2*\x r) - 0.08*(\x-2.5)^2 + 2.5});
-            % Grid points
-            \foreach \x in {0.5, 1.0, ..., 4.5} {
-                \pgfmathsetmacro{\yval}{0.5*sin(2*\x r) - 0.08*(\x-2.5)^2 + 2.5}
-                \fill[darkred] (\x, \yval) circle (2pt);
-            }
-            \node[below, font=\small] at (2.5,-0.4) {$k=1$, $m=9$, $M=9$};
-        \end{scope}
-        % 2D
-        \begin{scope}[shift={(3.5,0)}]
-            \draw[->] (0,0) -- (4,0) node[right] {$\theta_1$};
-            \draw[->] (0,0) -- (0,4) node[above] {$\theta_2$};
-            \foreach \x in {0.5, 1.0, ..., 3.5} {
-                \foreach \y in {0.5, 1.0, ..., 3.5} {
-                    \fill[darkred] (\x, \y) circle (1.5pt);
-                }
-            }
-            \node[below, font=\small] at (2,-0.4) {$k=2$, $m=7$, $M=49$};
-        \end{scope}
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.3cm}
-
-\begin{center}
+  \begin{center}
     \small
-    \begin{tabular}{lccccc}
-        \toprule
-        Dimension $k$ & 1 & 2 & 5 & 10 & 20 \\
-        \midrule
-        Points ($m=10$) & 10 & 100 & $10^5$ & $10^{10}$ & $10^{20}$ \\
-        \bottomrule
+    \begin{tabular}{ccccccc}
+      \hline
+      $p$ & $\E[\hat{p}]$ & Biais & Variance & CR & MSE & CR/Var \\
+      \hline
+      0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\% \\
+      0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\% \\
+      0,8 & 0,828 & +0,028 & 0,021 & 0,0256 & 0,022 & 121\% \\
+      \hline
     \end{tabular}
-\end{center}
+  \end{center}
+  
+  \medskip
+
+\item Pour $p$ petit : variance $>$ CR (estimateur à variance élevée)\newline
+
+\item Pour $p$ grand : variance $<$ CR (possible car l'estimateur est biaisé)\newline
+
+\item Explication : pour $p$ petit, les $X_i$ sont grands et variables, amplifiant le biais de $\hat{p} = 1/\bar{X}$.
+
+\end{itemize}
 
 \end{frame}
 
-\begin{frame}{Recherche aléatoire (\textit{random search})}
+
+\begin{frame}{Loi géométrique -- Efficacité asymptotique}
 
 \begin{itemize}
 
-\item \textbf{Principe :} tirer $M$ points au hasard dans $\Theta$ et retenir le meilleur :
-  \[
-  \boxed{\hat{\theta} = \argmax_{j=1,\ldots,M} \ell(\theta_j), \qquad \theta_j \overset{i.i.d.}{\sim} \pi(\theta)}
-  \]
-  où $\pi$ est une distribution sur l'espace des paramètres (uniforme, normale, etc.).\newline
-
-\item \textbf{Avantages par rapport à la grille :}
+\item Résumé :
   \begin{itemize}
-    \item Pas de structure rigide $\Rightarrow$ explore mieux en grande dimension\newline
-    \item Coût fixe en $M$ (indépendant de $k$)\newline
-    \item Si une seule composante de $\theta$ influence $\ell$, la recherche aléatoire explore $M$ valeurs de cette composante, contre $m = M^{1/k}$ pour la grille\newline
+    \item L'estimateur $\hat{p} = n/S$ est biaisé pour $n$ fini\newline
+    \item Le biais est positif : $\E[\hat{p}] > p$\newline
+    \item Le biais tend vers 0 quand $n \to \infty$ : estimateur asymptotiquement sans biais\newline
   \end{itemize}
 
-\item \textbf{Inconvénient :} pas de garantie de couverture uniforme.
+\item Quand $n \to \infty$ :
+  \[
+  \Var[\hat{p}] \sim \frac{p^2(1-p)}{n} = \frac{1}{I(p)}
+  \]
+
+\item L'EMV $\hat{p}$ est asymptotiquement efficace, comme attendu.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Recherche aléatoire -- Grille vs aléatoire}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        % Grid search
-        \begin{scope}[shift={(-4,0)}]
-            \draw[->] (0,0) -- (4.5,0) node[right] {$\theta_1$};
-            \draw[->] (0,0) -- (0,4) node[above] {$\theta_2$};
-            \foreach \x in {0.5, 1.25, 2.0, 2.75, 3.5} {
-                \foreach \y in {0.5, 1.25, 2.0, 2.75, 3.5} {
-                    \fill[darkred] (\x, \y) circle (2pt);
-                }
-            }
-            % Projection on axes
-            \foreach \x in {0.5, 1.25, 2.0, 2.75, 3.5} {
-                \draw[darkred, thick] (\x, -0.15) -- (\x, -0.05);
-            }
-            \node[below, font=\small] at (2,-0.5) {\textbf{Grille} : 5 valeurs par axe};
-        \end{scope}
-        % Random search
-        \begin{scope}[shift={(4,0)}]
-            \draw[->] (0,0) -- (4.5,0) node[right] {$\theta_1$};
-            \draw[->] (0,0) -- (0,4) node[above] {$\theta_2$};
-            % 25 random-looking points
-            \foreach \pos in {(0.3,2.1),(0.8,0.6),(1.1,3.2),(1.4,1.5),(1.7,2.8),
-                             (0.5,3.5),(2.1,0.4),(2.3,2.3),(2.6,3.6),(2.8,1.1),
-                             (3.1,0.8),(3.3,2.6),(3.6,1.8),(3.8,3.1),(0.9,1.9),
-                             (1.3,0.3),(1.8,3.5),(2.5,1.7),(3.0,2.0),(3.5,0.5),
-                             (0.4,1.2),(1.6,2.2),(2.9,3.3),(3.7,2.4),(2.0,1.0)} {
-                \fill[darkgreen] \pos circle (2pt);
-            }
-            % Projection on axes
-            \foreach \x in {0.3,0.8,1.1,1.4,1.7,0.5,2.1,2.3,2.6,2.8,3.1,3.3,3.6,3.8,0.9,1.3,1.8,2.5,3.0,3.5,0.4,1.6,2.9,3.7,2.0} {
-                \draw[darkgreen, thick] (\x, -0.15) -- (\x, -0.05);
-            }
-            \node[below, font=\small] at (2,-0.5) {\textbf{Aléatoire} : 25 valeurs par axe};
-        \end{scope}
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.2cm}
-
-En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs distinctes} contre 5 pour la grille (avec le même budget de 25 évaluations).
-
-\end{frame}
-
-\begin{frame}{Recherche aléatoire -- Séquences quasi-Monte Carlo}
+\begin{frame}{Loi géométrique -- Un estimateur sans biais}
 
 \begin{itemize}
 
-\item \textbf{Problème :} un tirage purement aléatoire peut laisser des «~trous~» dans l'espace de recherche.\newline
+\item À partir de l'expression du biais, on peut construire un estimateur sans biais. Pour $n \geq 2$, considérons l'estimateur $\boxed{\tilde{p} = \dfrac{n-1}{S-1}}$.
 
-\item \textbf{Séquences à faible discrépance} (\textit{quasi-Monte Carlo}) : suites \textbf{déterministes} qui remplissent l'hypercube $[0,1]^k$ de manière plus uniforme qu'un tirage aléatoire.\newline
+\item On utilise l'identité : $\dfrac{1}{k-1} \binom{k-1}{n-1} = \dfrac{1}{n-1} \binom{k-2}{n-2}$\newline
 
-\item \textbf{Avantage :} pour un budget de $M$ évaluations, la couverture de l'espace est garantie. L'erreur d'approximation décroît en $O((\log M)^k / M)$ au lieu de $O(1/\sqrt{M})$.\newline
-
-\item \textbf{Exemples classiques :} suite de Halton, suite de Sobol'. L'hypercube latin poursuit le même objectif avec un tirage aléatoire stratifié.
+\item Calcul de l'espérance :
+  \begin{align*}
+  \E\left[\frac{n-1}{S-1}\right] &= (n-1) \sum_{k=n}^{\infty} \frac{1}{k-1} \binom{k-1}{n-1} p^n q^{k-n} \\
+  &= \sum_{k=n}^{\infty} \binom{k-2}{n-2} p^n q^{k-n} = p^n \sum_{j=0}^{\infty} \binom{j+n-2}{n-2} q^j \\
+  &= p^n \cdot \frac{1}{(1-q)^{n-1}} = p^n \cdot \frac{1}{p^{n-1}} = \boxed{p}
+  \end{align*}
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Séquences quasi-Monte Carlo -- Suite de Halton}
+\begin{frame}{Loi géométrique -- Variance de l'estimateur sans biais}
 
 \begin{itemize}
 
-\item \textbf{Idée :} écrire l'entier $n$ en base $b$, puis \textbf{renverser ses chiffres} après la virgule.\newline
+\item Pour $n=2$, on a $\tilde{p} = \frac{1}{S-1}$ avec $S - 2 \sim \text{NegBin}(2, p)$.\newline
 
-\item \textbf{Exemple en base $b=2$ :}
+\item En utilisant des techniques similaires aux calculs précédents :
+  \[
+  \E\left[\frac{1}{(S-1)^2}\right] = \frac{p^2}{1-p}\sum_{j=1}^{\infty}\frac{(1-p)^j}{j} = -\frac{p^2 \log p}{1-p}
+  \]
+
+\item Variance exacte pour $n = 2$ :
+  \[
+  \Var[\tilde{p}] = \E\left[\frac{1}{(S-1)^2}\right] - p^2 = -\frac{p^2 \log p}{1-p} - p^2
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi géométrique -- La borne de Cramér-Rao est-elle atteignable ?}
+
+\begin{itemize}
+
+\item Comparaison pour $n = 2$, $p = 0{,}5$ :\newline
+  \begin{center}
+  \begin{tabular}{lccc}
+  \hline
+  Estimateur & Variance & MSE & Biais \\
+  \hline
+  $\tilde{p} = (n-1)/(S-1)$ (sans biais) & $0{,}097$ & $0{,}097$ & $0$ \\
+  $\hat{p} = n/S$ (EMV) & $0{,}067$ & $0{,}080$ & $0{,}114$ \\
+  \hline
+  Borne de Cramér-Rao & $0{,}0625$ & -- & -- \\
+  \hline
+  \end{tabular}
+  \end{center}
+
+  \medskip
+  
+\item $\Var[\tilde{p}] > \text{BCR}$ : l'estimateur sans biais n'atteint pas la borne. Aucun estimateur sans biais de $p$ ne l'atteint : le score est affine en $S$, et seul un estimateur affine en $S$ (donc de $1/p$) pourrait l'atteindre. La borne ne s'applique pas à $\hat{p}$, qui est biaisé.\newline
+
+\item Cependant :
+  \[
+  \tilde{p} - \hat{p} = \frac{n-1}{S-1} - \frac{n}{S} = \frac{n - S}{S(S-1)} = O_p\!\left(\frac{1}{n}\right)
+  \]
+  donc $\sqrt{n}(\tilde{p} - \hat{p}) \to 0$ : l'EMV $\hat{p}$ étant asymptotiquement efficace, l'estimateur sans biais $\tilde{p}$ l'est aussi.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi Gamma}
+%==============================================================================
+
+\begin{frame}{Loi Gamma -- Présentation}
+
+\begin{itemize}
+
+\item La loi Gamma généralise la loi exponentielle et modélise :\newline
+  \begin{itemize}
+    \item Temps d'attente jusqu'au $\alpha$-ième événement (processus de Poisson)\newline
+    \item Précipitations, débits de rivières (hydrologie)\newline
+    \item Temps de service dans les files d'attente\newline
+    \item Distribution des revenus, taille des sinistres (assurance)\newline
+  \end{itemize}
+
+\item Cas particuliers :\newline
+  \begin{itemize}
+    \item $\alpha = 1$ : loi exponentielle\newline
+    \item $\alpha = n/2$, $\beta = 1/2$ : loi du chi-deux à $n$ degrés de liberté
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi Gamma -- Modèle (forme connue)}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Gamma}(\alpha, \beta)$ avec $\alpha > 0$ connu et $\beta > 0$ inconnu :
+  \[
+  f(x; \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0
+  \]
+
+\item Moments :
+  \[
+  \E[X] = \frac{\alpha}{\beta}, \qquad \Var[X] = \frac{\alpha}{\beta^2}
+  \]
+
+\item La somme $S = \sum_{i=1}^n X_i \sim \text{Gamma}(n\alpha, \beta)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi Gamma -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Log-vraisemblance :
+  \begin{align*}
+  \ell(\beta) &= n\alpha \log \beta - n \log \Gamma(\alpha) + (\alpha - 1)\sum_{i=1}^n \log x_i - \beta \sum_{i=1}^n x_i
+  \end{align*}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi Gamma -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \beta} = \frac{n\alpha}{\beta} - \sum_{i=1}^n x_i = 0
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{\beta}_{MV} = \frac{n\alpha}{\sum_{i=1}^n X_i} = \frac{\alpha}{\bar{X}}}
+  \]
+
+\item Si $\alpha$ était aussi inconnu, pas de forme explicite pour $\hat{\alpha}$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi Gamma -- Variance exacte de l'estimateur}
+
+\begin{itemize}
+
+\item On a $\hat{\beta} = n\alpha/S$ où $S \sim \text{Gamma}(n\alpha, \beta)$.\newline
+
+\item Pour $n\alpha > 2$ :
+  \[
+  \E[\hat{\beta}] = \frac{n\alpha \beta}{n\alpha - 1}, \quad \E[\hat{\beta}^2] = \frac{(n\alpha)^2 \beta^2}{(n\alpha - 1)(n\alpha - 2)}
+  \]
+
+\item Variance exacte :
+  \[
+  \boxed{\Var[\hat{\beta}] = \frac{(n\alpha)^2 \beta^2}{(n\alpha - 1)^2(n\alpha - 2)}}
+  \]
+
+\item Pour $n$ grand : $\Var[\hat{\beta}] \approx \dfrac{\beta^2}{n\alpha}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi Gamma -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \beta^2} = -\dfrac{n\alpha}{\beta^2}$\newline
+
+\item Information de Fisher :
+  \[
+  \boxed{I(\beta) = -\E\left[\frac{\partial^2 \ell}{\partial \beta^2}\right] = \frac{n\alpha}{\beta^2}}
+  \]
+
+\item Borne de Cramér-Rao : $\Var[\hat{\beta}] \geq \dfrac{\beta^2}{n\alpha}$\newline
+
+\item Plus $\alpha$ est grand, plus l'estimation est précise.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi log-normale}
+%==============================================================================
+
+\begin{frame}{Loi log-normale -- Présentation}
+
+\begin{itemize}
+
+\item La loi log-normale modélise des phénomènes multiplicatifs :\newline
+  \begin{itemize}
+    \item Prix des actions, rendements financiers\newline
+    \item Taille des particules, diamètre des gouttelettes\newline
+    \item Distribution des revenus, des richesses\newline
+    \item Durée de survie en médecine\newline
+    \item Concentrations chimiques\newline
+  \end{itemize}
+
+\item Caractéristique : $X$ suit une loi log-normale $\Leftrightarrow$ $\log X$ suit une loi normale.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi log-normale -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{LogNormal}(\mu, \sigma^2)$ si $\log X_i \sim \mathcal{N}(\mu, \sigma^2)$ :
+  \[
+  f(x; \mu, \sigma^2) = \frac{1}{x\sigma\sqrt{2\pi}} \exp\left(-\frac{(\log x - \mu)^2}{2\sigma^2}\right), \quad x > 0
+  \]
+
+\item Moments de $X$ :
+  \[
+  \E[X] = e^{\mu + \sigma^2/2}, \qquad \Var[X] = e^{2\mu + \sigma^2}\left(e^{\sigma^2} - 1\right)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi log-normale -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item En posant $Y_i = \log X_i \sim \mathcal{N}(\mu, \sigma^2)$ :
+  \begin{align*}
+  \ell(\mu, \sigma^2) &= -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log(\sigma^2) - \sum_{i=1}^n \log x_i \\
+  &\quad - \frac{1}{2\sigma^2}\sum_{i=1}^n (\log x_i - \mu)^2
+  \end{align*}
+
+\item C'est la log-vraisemblance d'un échantillon normal sur les $Y_i = \log X_i$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi log-normale -- Estimateurs MV}
+
+\begin{itemize}
+
+\item Conditions du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^n (\log x_i - \mu) = 0, \quad \frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (\log x_i - \mu)^2 = 0
+  \]
+
+\item Solutions :
+  \[
+  \boxed{\hat{\mu}_{MV} = \frac{1}{n}\sum_{i=1}^n \log X_i = \overline{\log X}}, \quad \boxed{\hat{\sigma}^2_{MV} = \frac{1}{n}\sum_{i=1}^n (\log X_i - \hat{\mu})^2}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi log-normale -- Variance exacte des estimateurs}
+
+\begin{itemize}
+
+\item Les $Y_i = \log X_i$ sont i.i.d. $\mathcal{N}(\mu, \sigma^2)$.\newline
+
+\item Pour $\hat{\mu}$ : $\hat{\mu} = \bar{Y} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right)$, donc $\boxed{\Var[\hat{\mu}] = \frac{\sigma^2}{n}}$\newline
+
+\item Pour $\hat{\sigma}^2$ : $\dfrac{n\hat{\sigma}^2}{\sigma^2} \sim \chi^2_{n-1}$, donc $\boxed{\Var[\hat{\sigma}^2] = \frac{2(n-1)\sigma^4}{n^2}}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi log-normale -- Matrice d'information de Fisher}
+
+\begin{itemize}
+
+\item Dérivées secondes :
+  \[
+  \frac{\partial^2 \ell}{\partial \mu^2} = -\frac{n}{\sigma^2}, \quad \frac{\partial^2 \ell}{\partial \mu \partial \sigma^2} = -\frac{1}{\sigma^4}\sum_{i=1}^n (\log x_i - \mu)
+  \]
+
+\item Matrice d'information de Fisher :
+  \[
+  \boxed{I(\mu, \sigma^2) = n \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\ 0 & \frac{1}{2\sigma^4} \end{pmatrix}}
+  \]
+
+\item Les paramètres sont orthogonaux : $\hat{\mu}$ et $\hat{\sigma}^2$ sont asymptotiquement indépendants.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi de Pareto}
+%==============================================================================
+
+\begin{frame}{Loi de Pareto -- Présentation}
+
+\begin{itemize}
+
+\item La loi de Pareto modélise des phénomènes avec des valeurs extrêmes fréquentes :\newline
+  \begin{itemize}
+    \item Distribution des revenus et des richesses (loi des 80-20)\newline
+    \item Taille des villes, des entreprises\newline
+    \item Popularité des sites web, des mots dans un texte\newline
+    \item Montants des sinistres en assurance\newline
+    \item Énergie libérée par les tremblements de terre\newline
+  \end{itemize}
+
+\item Propriété : décroissance en loi de puissance (queue épaisse) : $P(X > x) \propto x^{-\alpha}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Pareto -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Pareto}(\alpha, x_m)$ avec $x_m > 0$ connu et $\alpha > 0$ inconnu :
+  \[
+  f(x; \alpha) = \frac{\alpha x_m^\alpha}{x^{\alpha+1}}, \quad x \geq x_m
+  \]
+
+\item Moments (pour $\alpha > 2$) :
+  \[
+  \E[X] = \frac{\alpha x_m}{\alpha - 1}, \qquad \Var[X] = \frac{\alpha x_m^2}{(\alpha-1)^2(\alpha-2)}
+  \]
+
+\item Attention : la variance n'existe que si $\alpha > 2$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Pareto -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Log-vraisemblance :
+  \[
+  \ell(\alpha) = n \log \alpha + n\alpha \log x_m - (\alpha + 1)\sum_{i=1}^n \log x_i
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Pareto -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial \alpha} = \frac{n}{\alpha} + n \log x_m - \sum_{i=1}^n \log x_i = 0
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{\alpha}_{MV} = \frac{n}{\sum_{i=1}^n \log X_i - n \log x_m} = \frac{n}{\sum_{i=1}^n \log(X_i/x_m)}}
+  \]
+  C'est l'inverse de la moyenne des log-rapports.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Pareto -- Variance exacte de l'estimateur}
+
+\begin{itemize}
+
+\item Posons $Y_i = \log(X_i/x_m)$. Si $X_i \sim \text{Pareto}(\alpha, x_m)$, alors $Y_i \sim \text{Exp}(\alpha)$.\newline
+
+\item Donc $S = \sum_{i=1}^n Y_i \sim \text{Gamma}(n, \alpha)$ et $\hat{\alpha} = n/S$.\newline
+
+\item Pour $n > 2$ : $\E[\hat{\alpha}] = \dfrac{n\alpha}{n-1}$
+  \[
+  \boxed{\Var[\hat{\alpha}] = \frac{n^2 \alpha^2}{(n-1)^2(n-2)}}
+  \]
+
+\item Asymptotiquement : $\Var[\hat{\alpha}] \approx \dfrac{\alpha^2}{n}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Pareto -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial \alpha^2} = -\dfrac{n}{\alpha^2}$ (ne dépend pas des observations !)\newline
+
+\item Information de Fisher : $\boxed{I(\alpha) = \frac{n}{\alpha^2}}$\newline
+
+\item Borne de Cramér-Rao : $\Var[\hat{\alpha}] \geq \dfrac{\alpha^2}{n}$\newline
+
+\item Même forme que pour la loi exponentielle (lien via la transformation log).
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi binomiale négative}
+%==============================================================================
+
+\begin{frame}{Loi binomiale négative -- Présentation}
+
+\begin{itemize}
+
+\item La loi binomiale négative modélise le nombre d'échecs avant $r$ succès :\newline
+  \begin{itemize}
+    \item Nombre de lancers ratés avant de gagner $r$ fois\newline
+    \item Nombre de clients non intéressés avant $r$ ventes\newline
+    \item Données de comptage avec surdispersion (alternative à Poisson)\newline
+    \item Nombre d'accidents par conducteur (hétérogénéité)\newline
+  \end{itemize}
+
+\item Relations :\newline
+  \begin{itemize}
+    \item $r = 1$ : $X + 1$ suit la loi géométrique (qui compte les essais, et non les échecs)\newline
+    \item Mélange Poisson-Gamma : modélise la surdispersion
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi binomiale négative -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{NegBin}(r, p)$ avec $r > 0$ connu et $p \in (0,1)$ inconnu :
+  \[
+  P(X = k) = \binom{k + r - 1}{k}(1-p)^k p^r, \quad k = 0, 1, 2, \ldots
+  \]
+  ($X$ = nombre d'échecs avant $r$ succès)\newline
+
+\item Moments :
+  \[
+  \E[X] = \frac{r(1-p)}{p}, \qquad \Var[X] = \frac{r(1-p)}{p^2}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi binomiale négative -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Log-vraisemblance (avec $S = \sum_{i=1}^n x_i$) :
+  \[
+  \ell(p) = \text{const} + S \log(1-p) + nr \log p
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi binomiale négative -- Estimateur MV}
+
+\begin{itemize}
+
+\item Condition du premier ordre :
+  \[
+  \frac{\partial \ell}{\partial p} = -\frac{S}{1-p} + \frac{nr}{p} = 0 \quad \Rightarrow \quad nrp = S(1-p)
+  \]
+
+\item Solution :
+  \[
+  \boxed{\hat{p}_{MV} = \frac{nr}{nr + S} = \frac{r}{r + \bar{X}}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi binomiale négative -- Variance de l'estimateur}
+
+\begin{itemize}
+
+\item Méthode delta avec $g(x) = r/(r+x)$ et $g'(x) = -r/(r+x)^2$.\newline
+
+\item Avec $\E[\bar{X}] = r(1-p)/p$ : $r + \E[\bar{X}] = r/p$, donc $g'(\E[\bar{X}]) = -p^2/r$.\newline
+
+\item Variance approchée :
+  \[
+  \Var[\hat{p}] \approx \frac{p^4}{r^2} \cdot \frac{r(1-p)}{np^2} = \boxed{\frac{p^2(1-p)}{nr}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi binomiale négative -- Information de Fisher}
+
+\begin{itemize}
+
+\item Dérivée seconde : $\dfrac{\partial^2 \ell}{\partial p^2} = -\dfrac{S}{(1-p)^2} - \dfrac{nr}{p^2}$\newline
+
+\item Espérance (avec $\E[S] = nr(1-p)/p$) :
+  \[
+  I(p) = \frac{nr(1-p)/p}{(1-p)^2} + \frac{nr}{p^2} = \boxed{\frac{nr}{p^2(1-p)}}
+  \]
+
+\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{p^2(1-p)}{nr}$ \checkmark
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Loi de Cauchy}
+%==============================================================================
+
+\begin{frame}{Loi de Cauchy -- Présentation}
+
+\begin{itemize}
+
+\item La loi de Cauchy apparaît dans plusieurs contextes :\newline
+  \begin{itemize}
+    \item Rapport de deux variables normales indépendantes centrées\newline
+    \item Distribution de certains phénomènes physiques (résonance)\newline
+    \item Modélisation de données avec valeurs extrêmes fréquentes\newline
+    \item Finance : modèles à queues épaisses\newline
+  \end{itemize}
+
+\item Exemple : si $X, Y \overset{iid}{\sim} \mathcal{N}(0,1)$, alors $X/Y \sim \text{Cauchy}(0,1)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim \text{Cauchy}(\mu, \sigma)$ avec $\mu \in \mathbb{R}$ (position) et $\sigma > 0$ (échelle) :
+  \[
+  f(x; \mu, \sigma) = \frac{1}{\pi\sigma\left(1 + \left(\frac{x-\mu}{\sigma}\right)^2\right)}
+  \]
+
+\item Fonction de répartition :
+  \[
+  F(x; \mu, \sigma) = \frac{1}{\pi}\arctan\left(\frac{x-\mu}{\sigma}\right) + \frac{1}{2}
+  \]
+
+\item Propriétés de symétrie :\newline
+  \begin{itemize}
+    \item $\mu$ est la médiane et le mode\newline
+    \item Distribution symétrique autour de $\mu$
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Absence de moments}
+
+\begin{alertblock}{Propriété fondamentale}
+La loi de Cauchy n'a ni espérance ni variance !
+\end{alertblock}
+
+\bigskip
+
+\begin{itemize}
+
+\item Pour que $\E[X]$ existe, il faut que l'intégrale soit absolument convergente, i.e. $\E[|X|] < \infty$.\newline
+
+\item Vérification pour $\mu = 0$, $\sigma = 1$ :
+  \[
+  \E[|X|] = \int_{-\infty}^{\infty} \frac{|x|}{\pi(1+x^2)} \, \dd x = \frac{2}{\pi} \int_0^{\infty} \frac{x}{1+x^2} \, \dd x = \frac{2}{\pi} \left[\frac{1}{2}\log(1+x^2)\right]_0^{\infty} = +\infty
+  \]
+
+\item L'intégrale diverge logarithmiquement : $\E[X]$ n'existe pas.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Conséquences sur les estimateurs classiques}
+
+\begin{itemize}
+
+\item Si $X_1, \ldots, X_n \overset{iid}{\sim} \text{Cauchy}(\mu, \sigma)$ :
+  \[
+  \bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i \sim \text{Cauchy}(\mu, \sigma)
+  \]
+  La moyenne suit la même loi quelle que soit la taille de l'échantillon !\newline
+
+  \begin{itemize}
+    \item Fonction caractéristique d'une v.a. de Cauchy $\varphi(t) = e^{i\mu t - \sigma|t|}$\newline
+    \item Pour la somme : $\varphi_{\sum X_i}(t) = e^{in\mu t - n\sigma|t|}$\newline
+    \item Pour la moyenne : $\varphi_{\bar{X}}(t) = \varphi_{\sum X_i}(t/n) = e^{i\mu t - \sigma|t|}$
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Pourquoi l'EMV fonctionne quand même}
+
+\begin{itemize}
+
+\item Les conditions de Cramér-Rao sont satisfaites\newline
+
+\item Ces conditions ne requièrent pas l'existence des moments de $X$ !\newline
+
+\item L'information de Fisher fait intervenir $\E\left[\left(\frac{\partial \log f}{\partial \theta}\right)^2\right]$, pas $\E[X]$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Cas général ($\mu$ et $\sigma$ inconnus) :
+  \[
+  \ell(\mu, \sigma) = -n\log\pi - n\log\sigma - \sum_{i=1}^n \log\left(1 + \left(\frac{x_i - \mu}{\sigma}\right)^2\right)
+  \]
+
+\item Cas simplifié ($\sigma = 1$ connu, estimation de $\mu$ seul) :
+  \[
+  \ell(\mu) = -n\log\pi - \sum_{i=1}^n \log\left(1 + (x_i - \mu)^2\right)
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Équations du maximum de vraisemblance}
+
+\begin{itemize}
+
+\item Dérivée par rapport à $\mu$ (avec $\sigma = 1$) :
+  \[
+  \frac{\partial \ell}{\partial \mu} = \sum_{i=1}^n \frac{2(x_i - \mu)}{1 + (x_i - \mu)^2} = 0
+  \]
+
+\item En posant $u_i = x_i - \mu$, on cherche $\mu$ tel que :
+  \[
+  \sum_{i=1}^n \frac{u_i}{1 + u_i^2} = 0
+  \]
+
+\item C'est une somme pondérée où les observations extrêmes reçoivent un poids faible (la fonction $u \mapsto \frac{u}{1+u^2}$ est bornée par $\pm 1/2$).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Robustesse de l'EMV}
+
+\begin{itemize}
+
+\item La fonction $\psi(u) = \frac{2u}{1+u^2}$ qui apparaît dans l'équation de l'EMV :\newline
+  \begin{itemize}
+    \item Est bornée : $|\psi(u)| \leq 1$\newline
+    \item Tend vers 0 quand $|u| \to \infty$\newline
+  \end{itemize}
+
+\item L'EMV de $\mu$ est naturellement robuste aux valeurs extrêmes, contrairement à la moyenne empirique.\newline
+
+\item Une observation très éloignée a une contribution bornée à l'équation d'estimation.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Résolution numérique}
+
+\begin{itemize}
+
+\item L'équation $\sum_{i=1}^n \frac{x_i - \mu}{1 + (x_i - \mu)^2} = 0$ n'a pas de forme fermée.\newline
+
+\item Méthodes de résolution :\newline
+  \begin{itemize}
+    \item Newton-Raphson avec $\frac{\partial^2 \ell}{\partial \mu^2} = \sum_{i=1}^n \frac{2[(x_i-\mu)^2 - 1]}{[1 + (x_i - \mu)^2]^2}$\newline
+    \item Point fixe : $\mu^{(k+1)} = \frac{\sum_i w_i(\mu^{(k)}) x_i}{\sum_i w_i(\mu^{(k)})}$ avec $w_i(\mu) = \frac{1}{1+(x_i-\mu)^2}$\newline
+    \item Optimisation directe de $\ell(\mu)$\newline
+  \end{itemize}
+
+\item La médiane empirique est un bon point de départ.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Information de Fisher pour $\mu$}
+
+\begin{itemize}
+
+\item Score (avec $\sigma = 1$) :
+  \[
+  \frac{\partial \log f}{\partial \mu} = \frac{2(x - \mu)}{1 + (x-\mu)^2}
+  \]
+
+\item Information de Fisher pour une observation :
+  \[
+  I_1(\mu) = \E\left[\left(\frac{\partial \log f}{\partial \mu}\right)^2\right] = \int_{-\infty}^{\infty} \frac{4(x-\mu)^2}{[1+(x-\mu)^2]^2} \cdot \frac{1}{\pi[1+(x-\mu)^2]} \, \dd x
+  \]
+
+\item En posant $u = x - \mu$ : $I_1(\mu) = \frac{4}{\pi} \int_{-\infty}^{\infty} \frac{u^2}{(1+u^2)^3} \, \dd u$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Calcul de l'information de Fisher}
+
+\begin{itemize}
+
+\item On utilise $\displaystyle \int_{-\infty}^{\infty} \frac{u^2}{(1+u^2)^3} \, \dd u = \frac{\pi}{8}$ (par résidus, ou par parties).\newline
+
+\item Résultat : $I_1(\mu) = \frac{4}{\pi} \cdot \frac{\pi}{8} = \frac{1}{2}$\newline
+
+\item Information de Fisher pour $n$ observations :
+  \[
+  \boxed{I_n(\mu) = \frac{n}{2}}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Variance asymptotique de l'EMV}
+
+\begin{itemize}
+
+\item Borne de Cramér-Rao : $\Var[\hat{\mu}_{MV}] \geq \frac{1}{I_n(\mu)} = \frac{2}{n}$\newline
+
+\item L'EMV est asymptotiquement efficace :
+  \[
+  \sqrt{n}(\hat{\mu}_{MV} - \mu) \xrightarrow{d} \mathcal{N}(0, 2)
+  \]
+
+\item Variance asymptotique :
+  \[
+  \boxed{\Var[\hat{\mu}_{MV}] \approx \frac{2}{n}}
+  \]
+
+\item Malgré l'absence de moments de $X$, l'EMV a une variance qui décroît en $1/n$ !
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Cas général avec $\sigma$ inconnu}
+
+\begin{itemize}
+
+\item Équations de vraisemblance :
+  \[
+  \frac{\partial \ell}{\partial \mu} = \frac{2}{\sigma^2}\sum_{i=1}^n \frac{x_i - \mu}{1 + \left(\frac{x_i - \mu}{\sigma}\right)^2} = 0
+  \]
+  \[
+  \frac{\partial \ell}{\partial \sigma} = -\frac{n}{\sigma} + \frac{2}{\sigma^3}\sum_{i=1}^n \frac{(x_i - \mu)^2}{1 + \left(\frac{x_i - \mu}{\sigma}\right)^2} = 0
+  \]
+
+\item Système non linéaire à résoudre numériquement (Newton-Raphson multidimensionnel).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Matrice d'information de Fisher}
+
+\begin{itemize}
+
+\item Pour le modèle complet $(\mu, \sigma)$ :
+  \[
+  I_1(\mu, \sigma) = \frac{1}{2\sigma^2}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+  \]
+  Les paramètres sont orthogonaux.\newline
+
+\item Pour $n$ observations :
+  \[
+  \boxed{I_n(\mu, \sigma) = \frac{n}{2\sigma^2}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}}
+  \]
+
+\item Variances asymptotiques :
+  \[
+  \Var[\hat{\mu}_{MV}] \approx \frac{2\sigma^2}{n}, \qquad \Var[\hat{\sigma}_{MV}] \approx \frac{2\sigma^2}{n}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Comparaison des estimateurs de $\mu$}
+
+\begin{itemize}
+
+\item La médiane $\tilde{\mu}$ est un estimateur consistant avec :
+  \[
+  \Var[\tilde{\mu}] \approx \frac{1}{4n[f(\mu)]^2} = \frac{\pi^2 \sigma^2}{4n}
+  \]
+  Pour $\sigma = 1$ : $\Var[\tilde{\mu}] \approx \dfrac{2{,}47}{n}$\newline
+
+\item Tableau comparatif (pour $\sigma = 1$) :\newline
 
 \begin{center}
-\small
-\begin{tabular}{ccccccccc}
-  \toprule
-  $n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
-  \midrule
-  Écriture binaire & 1 & 10 & 11 & 100 & 101 & 110 & 111 & 1000 \\
-  Miroir & 0{,}1 & 0{,}01 & 0{,}11 & 0{,}001 & 0{,}101 & 0{,}011 & 0{,}111 & 0{,}0001 \\
-  $\phi_2(n)$ & $\frac{1}{2}$ & $\frac{1}{4}$ & $\frac{3}{4}$ & $\frac{1}{8}$ & $\frac{5}{8}$ & $\frac{3}{8}$ & $\frac{7}{8}$ & $\frac{1}{16}$ \\
-  \bottomrule
+\begin{tabular}{lccc}
+\hline
+Estimateur & Consistant ? & Var. asympt. & Efficacité \\
+\hline
+Moyenne $\bar{X}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
+Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4n) \approx 2{,}47/n$ & $81\%$ \\
+EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
+\hline
 \end{tabular}
 \end{center}
 
-\item En dimension $k$ : on utilise une base première \textbf{différente} par dimension ($b_1=2$, $b_2=3$, $b_3=5$, \ldots). Le point $n$ est $(\phi_2(n),\, \phi_3(n),\, \phi_5(n),\, \ldots)$.
-
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Séquences quasi-Monte Carlo -- Suite de Sobol' et hypercube latin}
+\begin{frame}{Loi de Cauchy -- Efficacité relative}
 
 \begin{itemize}
 
-\item \textbf{Suite de Sobol' :} construit des suites récurrentes \textbf{en base 2} à l'aide d'opérations binaires (XOR). Chaque dimension utilise un polynôme générateur différent sur le corps $\mathbb{F}_2 = \{0, 1\}$, ce qui évite les corrélations entre coordonnées.\newline
+\item Rapport des variances :
+  \[
+  e(\tilde{\mu}, \hat{\mu}_{MV}) = \frac{\Var[\hat{\mu}_{MV}]}{\Var[\tilde{\mu}]} = \frac{2/n}{\pi^2/(4n)} = \frac{8}{\pi^2} \approx 0{,}81
+  \]
 
-\item Les polynômes générateurs sont choisis \textbf{primitifs} sur $\mathbb{F}_2$ (analogue des nombres premiers pour les polynômes). Des tables de ces polynômes sont disponibles dans les bibliothèques standard.\newline
+\item Pour atteindre la même précision que l'EMV avec $n$ observations, la médiane nécessite environ $n/0{,}81 \approx 1{,}23n$ observations.\newline
 
-\item La suite de Sobol' est la plus utilisée en pratique (notamment en finance et en optimisation).\newline
-
-\item \textbf{Hypercube latin} (\textit{Latin Hypercube Sampling}, LHS) : on découpe $[0,1]$ en $M$ strates de taille $1/M$ dans chaque dimension, et on place \textbf{exactement un point par strate}. Les strates sont appariées par une permutation aléatoire (ce n'est donc pas une suite déterministe).
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Séquences quasi-Monte Carlo -- Illustration}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        % Random
-        \begin{scope}[shift={(-4.5,0)}]
-            \draw[gray!30] (0,0) grid[step=1] (4,4);
-            \draw[->] (0,0) -- (4.3,0) node[right, font=\small] {$\theta_1$};
-            \draw[->] (0,0) -- (0,4.3) node[above, font=\small] {$\theta_2$};
-            \foreach \pos in {(1.50,3.80),(2.93,2.39),(0.62,0.62),(0.23,3.46),(2.40,2.83),
-                             (0.08,3.88),(3.33,0.85),(0.73,0.73),(1.22,2.10),(1.73,1.16),
-                             (2.45,0.56),(1.17,1.47),(1.82,3.14),(0.80,2.06),(2.37,0.19),
-                             (2.43,0.68),(0.26,3.80),(3.86,3.23),(1.22,0.39),(2.74,1.76),
-                             (0.49,1.98),(0.14,3.64),(1.04,2.65),(1.25,2.08),(2.19,0.74)} {
-                \fill[darkred] \pos circle (2pt);
-            }
-            \node[below, font=\small] at (2,-0.4) {\textbf{Aléatoire}};
-        \end{scope}
-        % Halton
-        \begin{scope}[shift={(4.5,0)}]
-            \draw[gray!30] (0,0) grid[step=1] (4,4);
-            \draw[->] (0,0) -- (4.3,0) node[right, font=\small] {$\theta_1$};
-            \draw[->] (0,0) -- (0,4.3) node[above, font=\small] {$\theta_2$};
-            \foreach \pos in {(2.00,1.33),(1.00,2.67),(3.00,0.44),(0.50,1.78),(2.50,3.11),
-                             (1.50,0.89),(3.50,2.22),(0.25,3.56),(2.25,0.15),(1.25,1.48),
-                             (3.25,2.81),(0.75,0.59),(2.75,1.93),(1.75,3.26),(3.75,1.04),
-                             (0.12,2.37),(2.12,3.70),(1.12,0.30),(3.12,1.63),(0.62,2.96),
-                             (2.62,0.74),(1.62,2.07),(3.62,3.41),(0.38,1.19),(2.38,2.52)} {
-                \fill[darkblue] \pos circle (2pt);
-            }
-            \node[below, font=\small] at (2,-0.4) {\textbf{Halton} (bases 2, 3)};
-        \end{scope}
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.1cm}
-
-Avec 25 points, la suite de Halton couvre l'espace de manière beaucoup plus \textbf{régulière} que le tirage aléatoire, qui laisse des zones vides et des amas.
-
-\end{frame}
-
-\begin{frame}{Séquences quasi-Monte Carlo -- Sobol' en 3D}
-
-\begin{center}
-    \begin{tikzpicture}
-        % --- Aléatoire (gauche) ---
-        \begin{scope}[shift={(-4.2cm,0cm)},
-            x={(-0.24cm,-0.14cm)}, y={(0.68cm,0cm)}, z={(0cm,0.68cm)}]
-            % Cube edges (back faces)
-            \draw[gray!30] (3.5,0,0) -- (3.5,3.5,0) -- (3.5,3.5,3.5) -- (3.5,0,3.5) -- cycle;
-            \draw[gray!30] (0,0,3.5) -- (3.5,0,3.5);
-            \draw[gray!30] (0,3.5,3.5) -- (3.5,3.5,3.5);
-            \draw[gray!30] (3.5,0,0) -- (0,0,0);
-            % Cube edges (front faces)
-            \draw[gray!50] (0,0,0) -- (0,3.5,0) -- (0,3.5,3.5) -- (0,0,3.5) -- cycle;
-            \draw[gray!50] (0,3.5,0) -- (3.5,3.5,0);
-            \draw[gray!50] (0,3.5,3.5) -- (3.5,3.5,3.5);
-            % Axes
-            \draw[->] (0,0,0) -- (0,4,0) node[right, font=\small] {$\theta_1$};
-            \draw[->] (0,0,0) -- (0,0,4) node[above, font=\small] {$\theta_2$};
-            \draw[->] (0,0,0) -- (4,0,0) node[below left, font=\small] {$\theta_3$};
-            % Points
-            \foreach \px/\py/\pz in {
-                1.31/3.33/2.56,2.10/0.55/0.55,0.20/3.03/2.10,2.48/0.07/3.39,
-                2.91/0.74/0.64,0.64/1.06/1.84,1.51/1.02/2.14,0.49/1.02/1.28,
-                1.60/2.75/0.70,1.80/2.07/0.16,2.13/0.60/0.23,3.32/3.38/2.83,
-                1.07/0.34/2.39,1.54/0.43/1.73,0.12/3.18/0.91,2.32/1.09/1.82,
-                1.91/0.65/3.39,2.71/3.29/3.13,2.09/3.23/0.31,0.69/0.16/1.14,
-                1.36/0.95/2.90,1.25/0.98/1.90,0.49/2.81/0.26,3.45/2.70/0.70,
-                0.02/2.85/2.47,2.55/2.70/0.26,1.25/0.41/3.02,2.18/1.16/0.22,
-                1.09/1.14/2.55,2.23/3.11/1.65,0.42/2.50/2.66,1.96/2.70/1.73} {
-                \fill[darkred] (\px,\py,\pz) circle (1.5pt);
-            }
-            \node[below, font=\small] at (0,1.75,-0.8) {\textbf{Aléatoire} (32 pts)};
-        \end{scope}
-        % --- Sobol' (droite) ---
-        \begin{scope}[shift={(4.2cm,0cm)},
-            x={(-0.24cm,-0.14cm)}, y={(0.68cm,0cm)}, z={(0cm,0.68cm)}]
-            % Cube edges (back faces)
-            \draw[gray!30] (3.5,0,0) -- (3.5,3.5,0) -- (3.5,3.5,3.5) -- (3.5,0,3.5) -- cycle;
-            \draw[gray!30] (0,0,3.5) -- (3.5,0,3.5);
-            \draw[gray!30] (0,3.5,3.5) -- (3.5,3.5,3.5);
-            \draw[gray!30] (3.5,0,0) -- (0,0,0);
-            % Cube edges (front faces)
-            \draw[gray!50] (0,0,0) -- (0,3.5,0) -- (0,3.5,3.5) -- (0,0,3.5) -- cycle;
-            \draw[gray!50] (0,3.5,0) -- (3.5,3.5,0);
-            \draw[gray!50] (0,3.5,3.5) -- (3.5,3.5,3.5);
-            % Axes
-            \draw[->] (0,0,0) -- (0,4,0) node[right, font=\small] {$\theta_1$};
-            \draw[->] (0,0,0) -- (0,0,4) node[above, font=\small] {$\theta_2$};
-            \draw[->] (0,0,0) -- (4,0,0) node[below left, font=\small] {$\theta_3$};
-            % Points
-            \foreach \px/\py/\pz in {
-                0.00/0.00/0.00,1.75/1.75/1.75,2.62/0.88/0.88,0.88/2.62/2.62,
-                1.31/1.31/2.19,3.06/3.06/0.44,2.19/0.44/3.06,0.44/2.19/1.31,
-                0.66/1.09/3.28,2.41/2.84/1.53,3.28/0.22/2.41,1.53/1.97/0.66,
-                1.09/0.66/1.09,2.84/2.41/2.84,1.97/1.53/0.22,0.22/3.28/1.97,
-                0.33/1.64/1.64,2.08/3.39/3.39,2.95/0.77/0.77,1.20/2.52/2.52,
-                1.64/0.33/2.95,3.39/2.08/1.20,2.52/1.20/2.08,0.77/2.95/0.33,
-                0.55/0.55/1.86,2.30/2.30/0.11,3.17/1.42/2.73,1.42/3.17/0.98,
-                0.98/0.98/0.55,2.73/2.73/2.30,1.86/0.11/1.42,0.11/1.86/3.17} {
-                \fill[darkblue] (\px,\py,\pz) circle (1.5pt);
-            }
-            \node[below, font=\small] at (0,1.75,-0.8) {\textbf{Sobol'} (32 pts)};
-        \end{scope}
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.1cm}
-
-En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf{quasi uniforme}, tandis que le tirage aléatoire produit des amas et des vides.
-
-\end{frame}
-
-\begin{frame}{Recuit simulé (\textit{simulated annealing}) -- Principe}
-
-\begin{itemize}
-
-\item \textbf{Analogie physique :} en métallurgie, un refroidissement lent permet aux atomes de trouver une configuration d'énergie minimale (cristal). Un refroidissement rapide fige les défauts (verre).\newline
-
-\item \textbf{Idée :} accepter parfois des solutions \textbf{moins bonnes} pour échapper aux optima locaux. La probabilité d'accepter une dégradation \textbf{décroît} au fil du temps.\newline
-
-\item \textbf{Paramètre clé :} la \textbf{température} $T$, qui contrôle l'exploration :
+\item Compromis pratique :\newline
   \begin{itemize}
-    \item $T$ élevé $\Rightarrow$ forte exploration (on accepte souvent des dégradations)\newline
-    \item $T$ faible $\Rightarrow$ exploitation locale (comportement glouton)\newline
+    \item La médiane est simple à calculer et robuste\newline
+    \item L'EMV est plus efficace mais nécessite une optimisation numérique\newline
+    \item La médiane est un excellent point de départ pour l'algorithme de l'EMV
   \end{itemize}
 
-\item $T$ décroît selon un \textbf{schéma de refroidissement} : $T_0 > T_1 > T_2 > \cdots > 0$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi de Cauchy -- Résumé}
+
+\begin{itemize}
+
+\item La loi de Cauchy n'a pas de moments (espérance, variance).\newline
+
+\item La moyenne empirique ne converge pas (suit toujours une loi de Cauchy).\newline
+
+\item Malgré cela, l'EMV est consistant et asymptotiquement normal.\newline
+
+\item L'information de Fisher est bien définie : $I_n(\mu) = n/2$ (pour $\sigma = 1$).\newline
+\item Variance asymptotique de l'EMV : $2\sigma^2/n$.\newline
+
+\item L'EMV est plus efficace que la médiane (rapport $\approx 81\%$).\newline
+
+\item L'EMV est naturellement robuste aux valeurs extrêmes.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Recuit simulé -- Algorithme}
+%==============================================================================
+\section{Loi uniforme -- Un cas singulier}
+%==============================================================================
+
+\begin{frame}{Loi uniforme -- Présentation}
 
 \begin{itemize}
 
-\item À chaque itération $p$ :
+\item La loi uniforme modélise l'incertitude totale dans un intervalle :\newline
+  \begin{itemize}
+    \item Erreurs d'arrondi\newline
+    \item Position d'un point sur un segment\newline
+    \item Génération de nombres pseudo-aléatoires\newline
+    \item Modèle de base en théorie des probabilités\newline
+  \end{itemize}
 
+\end{itemize}
+
+\begin{alertblock}{Attention : cas non-régulier !}
+La loi uniforme est un exemple où les conditions de régularité de Cramér-Rao ne sont pas satisfaites.
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Modèle}
+
+\begin{itemize}
+
+\item $X_i \sim U(0, \theta)$ avec $\theta > 0$ inconnu :
+  \[
+  f(x; \theta) = \begin{cases}
+  \frac{1}{\theta} & \text{si } 0 \leq x \leq \theta \\[0.3em]
+  0 & \text{sinon}
+  \end{cases}
+  \]
+
+\item Moments : $\E[X] = \frac{\theta}{2}$, $\Var[X] = \frac{\theta^2}{12}$\newline
+
+\end{itemize}
+
+\begin{alertblock}{Le problème}
+Le support $[0, \theta]$ dépend du paramètre $\theta$ !
+\end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Vraisemblance}
+
+\begin{itemize}
+
+\item Vraisemblance :\newline
+  \[
+  L(\theta) = \prod_{i=1}^n f(x_i; \theta) = \begin{cases}
+  \frac{1}{\theta^n} & \text{si } \theta \geq \max_i x_i \\[0.3em]
+  0 & \text{sinon}
+  \end{cases}
+  \]
+
+  \begin{itemize}
+    \item $L(\theta) = 0$ si $\theta < X_{(n)} = \max(X_1, \ldots, X_n)$\newline
+    \item $L(\theta) = \theta^{-n}$ est décroissante pour $\theta \geq X_{(n)}$\newline
+    \item Maximum atteint en $\theta = X_{(n)}$\newline
+  \end{itemize}
+
+\item Estimateur MV : $\boxed{\hat{\theta}_{MV} = X_{(n)} = \max(X_1, \ldots, X_n)}$
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Vraisemblance (représentation graphique)}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.8\textwidth,
+    height=0.6\textheight,
+    xlabel={$\theta$},
+    ylabel={$L(\theta)$},
+    xmin=0, xmax=3,
+    ymin=0, ymax=1.2,
+    domain=0:3,
+    samples=100,
+    axis lines=middle,
+    xtick={0.8},
+    xticklabels={$X_{(n)}$},
+    ytick=\empty,
+    clip=false,
+]
+% L(theta) = 0 pour theta < X_(n)
+\addplot[blue, ultra thick, domain=0:0.8] {0};
+% L(theta) = 1/theta^n pour theta >= X_(n), avec n=3 pour l'exemple
+\addplot[blue, ultra thick, domain=0.8:3] {(0.8/x)^3};
+% Point de maximum
+\addplot[only marks, mark=*, mark size=3pt, blue] coordinates {(0.8, 1)};
+% Ligne verticale en X_(n)
+\draw[dashed, gray] (axis cs:0.8,0) -- (axis cs:0.8,1);
+% Annotation
+\node[above right] at (axis cs:0.8,1) {$L(X_{(n)}) = X_{(n)}^{-n}$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item La vraisemblance est nulle pour $\theta < X_{(n)}$, puis décroît en $\theta^{-n}$.\newline
+\item Le maximum est atteint en $\theta = X_{(n)}$ (discontinuité).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Pourquoi c'est un cas singulier ?}
+
+\begin{itemize}
+
+\item Les conditions de Cramér-Rao supposent que :\newline
   \begin{enumerate}
-    \item Tirer un candidat $\theta' = \theta_{(p)} + \varepsilon$, \quad $\varepsilon \sim \mathcal{N}(0, \sigma^2 I)$\newline
-    \item Calculer $\Delta = \ell(\theta') - \ell(\theta_{(p)})$\newline
-    \item \textbf{Règle d'acceptation de Metropolis :}
+    \item Le support de $f(x;\theta)$ ne dépend pas de $\theta$ \quad \textcolor{red}{VIOLÉ}\newline
+    \item On peut intervertir dérivation et intégration\newline
+    \item La log-vraisemblance est deux fois dérivable en $\theta$\newline
   \end{enumerate}
 
+\item Conséquences :\newline
+  \begin{itemize}
+    \item L'information de Fisher classique ne s'applique pas\newline
+    \item La borne de Cramér-Rao n'est pas valide\newline
+    \item L'estimateur peut converger plus vite que $1/\sqrt{n}$ !
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Distribution de l'estimateur}
+
+\begin{itemize}
+
+\item Fonction de répartition du maximum :\newline
   \[
-  \boxed{\theta_{(p+1)} = \begin{cases}
-      \theta' & \text{si } \Delta \geq 0 \quad \text{(amélioration : toujours acceptée)} \\
-      \theta' & \text{avec probabilité } e^{\Delta / T_p} \quad \text{si } \Delta < 0 \\
-      \theta_{(p)} & \text{sinon}
-  \end{cases}}
+  F_{X_{(n)}}(x) = P(X_{(n)} \leq x) = P(\text{tous les } X_i \leq x) = \prod_{i=1}^n P(X_i \leq x)
+  \]
+  Pour $0 \leq x \leq \theta$ : $F_{X_{(n)}}(x) = \left(\frac{x}{\theta}\right)^n$\newline
+
+\item Densité du maximum :
+  \[
+  \boxed{f_{X_{(n)}}(x) = \frac{n x^{n-1}}{\theta^n}, \quad 0 \leq x \leq \theta}
   \]
 
-\item La probabilité d'accepter une dégradation $\Delta < 0$ est $e^{\Delta/T_p}$ :
-  \begin{itemize}
-    \item $T_p$ grand : $e^{\Delta/T_p} \approx 1$ (on accepte presque tout)\newline
-    \item $T_p$ petit : $e^{\Delta/T_p} \approx 0$ (on n'accepte que les améliorations)
-  \end{itemize}
+\item C'est une loi Beta$(n, 1)$ mise à l'échelle sur $[0, \theta]$.
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Recuit simulé -- Schémas de refroidissement}
+\begin{frame}{Loi uniforme -- Calcul de l'espérance}
 
 \begin{itemize}
 
-\item Schémas classiques :
-  \begin{itemize}
-    \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0{,}9 \,;\, 0{,}99)$\newline
-    \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (convergence théorique garantie)\newline
-    \item \textbf{Linéaire :} $T_p = T_0\left(1 - \dfrac{p}{P}\right)$, \quad $P$ = nombre total d'itérations\newline
-  \end{itemize}
-
-\item En pratique, le schéma géométrique avec $\alpha \approx 0{,}95$ est le plus utilisé.
-
-\end{itemize}
-
-\vspace{0.2cm}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.7]
-        \draw[->] (0,0) -- (7,0) node[right] {$p$};
-        \draw[->] (0,0) -- (0,3.5) node[above] {$T_p$};
-        \draw[thick, darkblue, domain=0:6.5, samples=100] plot (\x, {3*0.7^\x});
-        \draw[thick, darkred, dashed, domain=0:6.5, samples=100] plot (\x, {3*ln(2)/ln(\x+2)});
-        \draw[thick, darkgreen, dotted, domain=0:6.5, samples=100] plot (\x, {3*(1-\x/7)});
-        \draw[thick, darkred, dashed] (7.5,3) -- (8.1,3) node[right, font=\small] {log.};
-        \draw[thick, darkgreen, dotted] (7.5,2.5) -- (8.1,2.5) node[right, font=\small] {lin.};
-        \draw[thick, darkblue] (7.5,2) -- (8.1,2) node[right, font=\small] {géom.};
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}{Recuit simulé -- Illustration}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        \draw[->] (0,0) -- (10,0) node[right] {$\theta$};
-        \draw[->] (0,0) -- (0,4) node[above] {$\ell(\theta)$};
-        \draw[thick, darkblue, domain=0.3:9.7, samples=200] plot (\x, {0.5*sin(1.8*\x r) + 0.3*sin(3.5*\x r) - 0.02*(\x-5)^2 + 2.5});
-        % Trajectory
-        \fill[darkred] (8.5,2.15) circle (3pt);
-        \node[below, darkred, font=\small] at (8.5,0) {départ};
-        \draw[->, thick, gray] (8.5,2.15) to[bend right=15] (7.7,3.13);
-        \fill[gray] (7.7,3.13) circle (2pt);
-        \draw[->, thick, gray] (7.7,3.13) to[bend right=15] (6.5,1.87);
-        \fill[gray] (6.5,1.87) circle (2pt);
-        \node[below, orange, font=\scriptsize] at (7.1,1.7) {$\Delta < 0$ accepté};
-        \draw[->, thick, gray] (6.5,1.87) to[bend right=15] (4.15,3.23);
-        \fill[darkgreen] (4.15,3.23) circle (3pt);
-        \node[above, darkgreen, font=\small] at (4.15,3.4) {maximum global};
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.2cm}
-
-L'acceptation occasionnelle de dégradations permet de \textbf{franchir les vallées} entre optima locaux et d'atteindre le maximum global.
-
-\end{frame}
-
-\begin{frame}{Essaim de particules (\textit{particle swarm optimization})}
-
-\begin{itemize}
-
-\item \textbf{Analogie :} comportement collectif d'un banc de poissons ou d'une volée d'oiseaux. Chaque individu ajuste sa trajectoire en fonction de sa propre expérience et de celle du groupe.\newline
-
-\item \textbf{Population :} $N_p$ particules, chacune ayant une position $\theta_i$ et une vitesse $v_i$.\newline
-
-\item \textbf{Mémoires :}
-  \begin{itemize}
-    \item $\theta_i^*$ : meilleure position visitée par la particule $i$ (\textit{personal best})\newline
-    \item $\theta_g^*$ : meilleure position trouvée par l'essaim entier (\textit{global best})\newline
-  \end{itemize}
-
-\item \textbf{Initialisation :} les positions $\theta_i$ sont tirées aléatoirement dans l'espace de recherche. Les vitesses initiales $v_i$ sont tirées dans $\left[-\frac{\theta_{\max} - \theta_{\min}}{2}, \frac{\theta_{\max} - \theta_{\min}}{2}\right]$ (ou mises à zéro).
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Essaim de particules -- Mise à jour}
-
-\begin{itemize}
-
-\item \textbf{Vitesse :} la vitesse $v_i$ détermine la direction et l'amplitude du déplacement de chaque particule. Elle combine trois composantes :
-  \begin{itemize}
-    \item \textbf{Inertie} ($\omega v_i$) : tendance à continuer dans la même direction\newline
-    \item \textbf{Cognitive} ($c_1 r_1 (\theta_i^* - \theta_i)$) : attraction vers le meilleur point personnel\newline
-    \item \textbf{Sociale} ($c_2 r_2 (\theta_g^* - \theta_i)$) : attraction vers le meilleur point du groupe\newline
-  \end{itemize}
-
-\item \textbf{Règle de mise à jour :}
+\item Calcul direct :
   \[
-  \boxed{v_i \leftarrow \omega v_i + c_1 r_1 (\theta_i^* - \theta_i) + c_2 r_2 (\theta_g^* - \theta_i)}
+  \E[X_{(n)}] = \int_0^\theta x \cdot \frac{n x^{n-1}}{\theta^n} \, \dd x = \frac{n}{\theta^n} \int_0^\theta x^n \, \dd x = \frac{n}{\theta^n} \cdot \frac{\theta^{n+1}}{n+1}
   \]
   \[
-  \theta_i \leftarrow \theta_i + v_i
-  \]
-  où $r_1, r_2 \sim \mathcal{U}(0,1)$ sont retirés à chaque itération et pour chaque particule.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Essaim de particules -- Paramètres et propriétés}
-
-\begin{itemize}
-
-\item \textbf{Paramètres :}
-  \begin{itemize}
-    \item $\omega \in (0, 1)$ : inertie (mémoire de la direction précédente)\newline
-    \item $c_1$ : attraction vers le \textit{personal best} (composante cognitive)\newline
-    \item $c_2$ : attraction vers le \textit{global best} (composante sociale)\newline
-    \item $r_1, r_2 \sim \mathcal{U}(0,1)$ : aléa à chaque itération\newline
-  \end{itemize}
-
-\item Valeurs classiques : $\omega = 0{,}7$, $c_1 = c_2 = 1{,}5$, $N_p = 20$--$50$.\newline
-
-\item \textbf{Avantages :}
-  \begin{itemize}
-    \item Ne nécessite aucune dérivée\newline
-    \item Parallélisable (évaluations indépendantes)\newline
-    \item Efficace en dimension modérée
-  \end{itemize}
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Essaim de particules -- Illustration}
-
-\begin{center}
-    \begin{tikzpicture}[scale=0.85]
-        \draw[->] (0,0) -- (9,0) node[right] {$\theta_1$};
-        \draw[->] (0,0) -- (0,6) node[above] {$\theta_2$};
-        % Global best
-        \fill[darkgreen] (6,4) circle (4pt);
-        \node[above right, darkgreen, font=\small] at (6,4) {$\theta_g^*$};
-        % Particles with velocities
-        \fill[darkblue] (2,1.5) circle (3pt);
-        \draw[->, thick, darkblue] (2,1.5) -- (2.8,2.3);
-        \fill[darkblue] (3,4.5) circle (3pt);
-        \draw[->, thick, darkblue] (3,4.5) -- (3.9,4.4);
-        \fill[darkblue] (5,2) circle (3pt);
-        \draw[->, thick, darkblue] (5,2) -- (5.6,2.8);
-        \fill[darkblue] (7,1.5) circle (3pt);
-        \draw[->, thick, darkblue] (7,1.5) -- (6.8,2.4);
-        \fill[darkblue] (1.5,4) circle (3pt);
-        \draw[->, thick, darkblue] (1.5,4) -- (2.4,4.1);
-        \fill[darkblue] (4,3) circle (3pt);
-        \draw[->, thick, darkblue] (4,3) -- (4.7,3.4);
-        \fill[darkblue] (7.5,4.5) circle (3pt);
-        \draw[->, thick, darkblue] (7.5,4.5) -- (7.1,4.4);
-        % Dashed lines to global best
-        \draw[dashed, gray, thin] (2,1.5) -- (6,4);
-        \draw[dashed, gray, thin] (5,2) -- (6,4);
-        \draw[dashed, gray, thin] (4,3) -- (6,4);
-    \end{tikzpicture}
-\end{center}
-
-\vspace{0.2cm}
-
-Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur global ({\color{darkgreen}$\bullet$}) tout en gardant une part d'inertie et d'exploration individuelle.
-
-\end{frame}
-
-\begin{frame}{Méthodes globales -- Récapitulatif}
-
-\begin{center}
-    \small
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{lccc}
-        \toprule
-        \textbf{Méthode} & \textbf{Dérivées} & \textbf{Scalabilité} & \textbf{Garantie globale} \\
-        \midrule
-        Grille & Non & Très faible & Sur $\mathcal{G}$ \\
-        Aléatoire & Non & Faible & Asymptotique \\
-        Recuit simulé & Non & Moyenne & Théorique (log.) \\
-        Essaim de particules & Non & Moyenne & Non \\
-        \bottomrule
-    \end{tabular}
-\end{center}
-
-\vspace{0.3cm}
-
-\begin{itemize}
-
-\item Aucune de ces méthodes ne nécessite de dérivées.\newline
-
-\item En pratique, on les utilise pour \textbf{trouver un bon point de départ} $\theta_{(0)}$, puis on affine avec une méthode de gradient (Newton-Raphson, BHHH, etc.).\newline
-
-\item Le recuit simulé est le plus utilisé en économétrie pour les fonctions non concaves.
-
-\end{itemize}
-
-\end{frame}
-
-%==============================================================================
-\section{Méthodologie de programmation}
-%==============================================================================
-
-\begin{frame}{Méthodologie -- Vérifier la fonction objectif}
-
-\begin{itemize}
-
-\item \textbf{Méthodes :}
-  \begin{itemize}
-    \item Calcul analytique : dériver $\ell(\theta)$ à la main\newline
-    \item Vérification croisée : comparer avec les références (articles, manuels)\newline
-    \item Cas particuliers : tester sur des exemples simples à solution connue\newline
-  \end{itemize}
-
-\item \textbf{Erreurs courantes :}
-  \begin{itemize}
-    \item Oubli du signe moins devant certains termes\newline
-    \item Erreurs dans les constantes (facteur $\frac{1}{2}$, $\frac{N}{2}$, etc.)\newline
-    \item Confusion entre $\ln f$ et $f$
-  \end{itemize}
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Méthodologie -- Vérifier le gradient}
-
-\begin{itemize}
-
-\item Comparer le gradient analytique $s(\theta)$ avec l'approximation numérique :
-  \[
-  s_j^{\text{num}}(\theta) \approx \frac{\ell(\theta + h e_j) - \ell(\theta - h e_j)}{2h}
-  \]
-  où $e_j$ est le $j$-ème vecteur de base et $h \approx 10^{-5}$.\newline
-
-\item Critère de vérification :
-  \[
-  \frac{|s_j^{\text{ana}} - s_j^{\text{num}}|}{|s_j^{\text{ana}}| + |s_j^{\text{num}}| + \varepsilon} < \text{tol}
-  \]
-  avec $\text{tol} \approx 10^{-4}$ à $10^{-6}$.\newline
-
-\item Cette étape détecte une \textbf{incohérence} entre $\ell$ et $s$ (typiquement une erreur dans $s$), mais pas une erreur dans $\ell$ elle-même si $s$ en est la dérivée exacte.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Méthodologie -- Vérifier le hessien}
-
-\begin{itemize}
-
-\item Calculer le hessien numériquement \textbf{à partir du gradient analytique} :
-  \[
-  H_{jk}^{\text{num}}(\theta) \approx \frac{s_j(\theta + h e_k) - s_j(\theta - h e_k)}{2h}
+  \boxed{\E[X_{(n)}] = \frac{n}{n+1}\theta}
   \]
 
-\item Calculer $H$ numériquement à partir de $\ell$ (différences finies d'ordre 2) cumule les erreurs d'approximation $\Rightarrow$ utiliser le gradient analytique vérifié comme base.\newline
+\item Biais : $\text{Biais}(\hat{\theta}) = \E[X_{(n)}] - \theta = -\frac{\theta}{n+1}$\newline
 
-\item On peut conserver les dérivées numériques si le calcul analytique est trop complexe.
-
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Méthodologie -- Paramétrer le programme}
-
-\begin{itemize}
-
-\item \textbf{Objectif :} éviter toute intervention manuelle après vérification $\Rightarrow$ source d'erreurs.\newline
-
-\item \textbf{Bonnes pratiques :}
-  \begin{itemize}
-    \item Utiliser des paramètres pour les tolérances, $\lambda$, $\alpha$\newline
-    \item Créer des fonctions réutilisables (log-vraisemblance, gradient, hessien)\newline
-    \item Documenter le code\newline
-    \item Prévoir des messages d'erreur informatifs\newline
-    \item Sauvegarder les résultats intermédiaires
-  \end{itemize}
+\item L'estimateur MV est biaisé (il sous-estime systématiquement $\theta$).
 
 \end{itemize}
 
 \end{frame}
 
-\begin{frame}{Méthodologie -- Checklist}
-
-\begin{center}
-    \small
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{ll}
-        \toprule
-        \textbf{Élément} & \textbf{Vérification} \\
-        \midrule
-        Log-vraisemblance $\ell$ & $\square$ Formule correcte \\
-        & $\square$ Cas particuliers testés \\
-        \midrule
-        Gradient $s$ & $\square$ Dérivation analytique \\
-        & $\square$ Vérification numérique \\
-        \midrule
-        Hessien $H$ & $\square$ Dérivation analytique \\
-        & $\square$ Vérification numérique \\
-        & $\square$ Définie négative à l'optimum \\
-        \midrule
-        Convergence & $\square$ Critères d'arrêt atteints \\
-        & $\square$ Résultats stables (différents $\theta_{(0)}$) \\
-        \bottomrule
-    \end{tabular}
-\end{center}
-
-\end{frame}
-
-%==============================================================================
-\section{Récapitulatif}
-%==============================================================================
-
-\begin{frame}{Récapitulatif -- Synthèse}
-
-\begin{center}
-    \begin{tikzpicture}[
-        node distance=0.8cm,
-        box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3.2cm, align=center, minimum height=1.8cm, rounded corners, font=\small},
-        arrow/.style={->, >=stealth, thick, darkblue}
-    ]
-    \node[box] (nr) at (0,0) {\textbf{Newton-Raphson}\\[0.2cm]$W = -H^{-1}$\\[0.1cm]Rapide\\Dérivées 2nd};
-    \node[box] (bhhh) at (4.5,0) {\textbf{BHHH}\\[0.2cm]$W = (S'S)^{-1}$\\[0.1cm]Simple\\Dérivées 1er};
-    \node[box] (score) at (9,0) {\textbf{Score}\\[0.2cm]$W = I^{-1}$\\[0.1cm]Théorique\\$=$ N-R si $H$ ne dépend pas de $y$};
-    \node[box, fill=lightorange, draw=orange] (lm) at (4.5,-3) {\textbf{Levenberg-M.}\\[0.2cm]$W = -\tilde{H}^{-1}$\\[0.1cm]Robuste\\Non concave};
-    \draw[<->, thick, gray] (nr) -- (bhhh);
-    \draw[<->, thick, gray] (bhhh) -- (score);
-    \draw[arrow, orange] (nr) -- (lm);
-    \draw[arrow, orange] (bhhh) -- (lm);
-    \node[above, font=\scriptsize, gray] at (2.25,0.9) {compromis vitesse/simplicité};
-    \end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}{Récapitulatif -- Formules essentielles}
+\begin{frame}{Loi uniforme -- Estimateur sans biais}
 
 \begin{itemize}
 
-\item Forme générale :
+\item Puisque $\E[X_{(n)}] = \dfrac{n}{n+1}\theta$, on peut définir :
   \[
-  \boxed{\theta_{(p+1)} = \theta_{(p)} + \lambda W_{(p)} s(\theta_{(p)})}
+  \boxed{\tilde{\theta} = \frac{n+1}{n} X_{(n)}}
+  \]
+  Alors $\E[\tilde{\theta}] = \theta$ : c'est un estimateur sans biais.\newline
+
+\item Autre estimateur sans biais : la moyenne $\bar{X}$ vérifie $\E[\bar{X}] = \theta/2$, donc $\tilde{\theta}_2 = 2\bar{X}$ est aussi sans biais, mais il est moins efficace que $\tilde{\theta}$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Calcul de la variance}
+
+\begin{itemize}
+
+\item Moment d'ordre 2 :
+  \[
+  \E[X_{(n)}^2] = \int_0^\theta x^2 \cdot \frac{n x^{n-1}}{\theta^n} \, \dd x = \frac{n}{\theta^n} \cdot \frac{\theta^{n+2}}{n+2} = \frac{n}{n+2}\theta^2
+  \]
+
+\item Variance :
+  \[
+  \Var[X_{(n)}] = \E[X_{(n)}^2] - \E[X_{(n)}]^2 = \frac{n}{n+2}\theta^2 - \left(\frac{n}{n+1}\right)^2 \theta^2
+  \]
+  \[
+  \boxed{\Var[X_{(n)}] = \frac{n\theta^2}{(n+1)^2(n+2)}}
   \]
 
 \end{itemize}
 
-\vspace{0.2cm}
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Convergence exceptionnelle}
+
+\begin{itemize}
+
+\item Développement asymptotique :
+  \[
+  \Var[X_{(n)}] = \frac{n\theta^2}{(n+1)^2(n+2)} \sim \frac{\theta^2}{n^2} \quad \text{quand } n \to \infty
+  \]
+
+\item Comparaison des vitesses de convergence :\newline
 
 \begin{center}
-    \renewcommand{\arraystretch}{1.5}
-    \begin{tabular}{ll}
-        \toprule
-        \textbf{Algorithme} & \textbf{Matrice $W_{(p)}$} \\
-        \midrule
-        Newton-Raphson & $-H(\theta_{(p)})^{-1}$ \\
-        BHHH & $\left(\sum_i s_i s_i'\right)^{-1}$ \\
-        Score & $\left(\sum_i \E[s_i s_i']\right)^{-1}$ \\
-        Levenberg-Marquardt & $-\left(H - (1+\alpha)\mu_H I\right)^{-1}$ \\
-        \bottomrule
-    \end{tabular}
+\begin{tabular}{lcc}
+\hline
+Cas & Variance & Écart-type \\
+\hline
+Cas régulier (Cramér-Rao) & $\approx c/n$ & $O(1/\sqrt{n})$ \\[0.3em]
+Loi uniforme & $\approx \theta^2/n^2$ & $O(1/n)$ \\
+\hline
+\end{tabular}
 \end{center}
+
+\end{itemize}
+
+\medskip
+
+\begin{alertblock}{Résultat remarquable}
+L'estimateur du maximum converge à la vitesse $n$ au lieu de $\sqrt{n}$ : son écart-type décroît en $1/n$, et non en $1/\sqrt{n}$.
+\end{alertblock}
 
 \end{frame}
 
-\begin{frame}{Récapitulatif -- Points clés}
+\begin{frame}{Loi uniforme -- Comparaison des estimateurs}
+
+\begin{itemize}
+
+\item Variance de $\tilde{\theta} = \frac{n+1}{n} X_{(n)}$ :
+  \[
+  \Var[\tilde{\theta}] = \left(\frac{n+1}{n}\right)^2 \Var[X_{(n)}] = \frac{\theta^2}{n(n+2)}
+  \]
+
+\item Variance de $\tilde{\theta}_2 = 2\bar{X}$ :
+  \[
+  \Var[\tilde{\theta}_2] = 4 \cdot \Var[\bar{X}] = 4 \cdot \frac{\theta^2/12}{n} = \frac{\theta^2}{3n}
+  \]
+
+\item Rapport d'efficacité :
+  \[
+  \frac{\Var[\tilde{\theta}]}{\Var[\tilde{\theta}_2]} = \frac{\theta^2/[n(n+2)]}{\theta^2/(3n)} = \frac{3}{n+2} \to 0
+  \]
+  L'estimateur basé sur le maximum est beaucoup plus efficace.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Distribution asymptotique}
+
+\begin{itemize}
+
+\item Posons $Y_n = n(\theta - X_{(n)})$. Pour $y \geq 0$ :
+  \[
+  P(Y_n > y) = P\left(X_{(n)} < \theta - \frac{y}{n}\right) = \left(1 - \frac{y}{n\theta}\right)^n
+  \]
+
+\item Quand $n \to \infty$ : $\left(1 - \frac{y}{n\theta}\right)^n \to e^{-y/\theta}$
+
+\end{itemize}
+
+\medskip
+
+\begin{alertblock}{Distribution asymptotique}
+\[
+\boxed{n(\theta - X_{(n)}) \xrightarrow{d} \text{Exp}(1/\theta)}
+\]
+\end{alertblock}
+
+\medskip
+
+Convergence vers une loi exponentielle, pas une loi normale !
+
+\end{frame}
+
+\begin{frame}{Loi uniforme -- Résumé des originalités}
 
 \begin{enumerate}
 
-\item \textbf{Concavité :} si $\ell$ est concave, tout algorithme croissant converge.\newline
+\item Estimateur MV : $\hat{\theta} = X_{(n)} = \max(X_1, \ldots, X_n)$\newline
 
-\item \textbf{Newton-Raphson :} rapide mais nécessite $H$.\newline
+\item Distribution exacte : Beta$(n,1)$ sur $[0,\theta]$\newline
 
-\item \textbf{BHHH :} simple, utilise seulement le gradient.\newline
+\item Biais : $-\theta/(n+1)$ (sous-estimation systématique)\newline
 
-\item \textbf{Levenberg-Marquardt :} robuste pour les cas non concaves.\newline
+\item Variance exacte : $\dfrac{n\theta^2}{(n+1)^2(n+2)} = O(1/n^2)$\newline
 
-\item \textbf{Vérification :} toujours contrôler numériquement les dérivées.\newline
+\item Distribution asymptotique : exponentielle, pas normale\newline
 
-\item \textbf{CSO :} vérifier que $H(\hat{\theta}_N) \prec 0$ à la fin.
+\item Information de Fisher : non applicable (conditions violées)
 
 \end{enumerate}
 
 \end{frame}
 
-\begin{frame}{Références}
+%==============================================================================
+\section{Synthèse}
+%==============================================================================
+
+\begin{frame}{Tableau récapitulatif (1/2)}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\hline
+Loi & Param. & EMV & Variance \\
+\hline
+Normale & $\mu$ & $\bar{X}$ & $\dfrac{\sigma^2}{n}$ (exacte, efficace) \\[0.5em]
+Normale & $\sigma^2$ & $\frac{1}{n}\sum(X_i-\bar{X})^2$ & $\dfrac{2(n-1)\sigma^4}{n^2}$ \\[0.5em]
+Bernoulli & $p$ & $\bar{X}$ & $\dfrac{p(1-p)}{n}$ (exacte, efficace) \\[0.5em]
+Poisson & $\lambda$ & $\bar{X}$ & $\dfrac{\lambda}{n}$ (exacte, efficace) \\[0.5em]
+Exponentielle & $\lambda$ & $1/\bar{X}$ & $\dfrac{n^2\lambda^2}{(n-1)^2(n-2)}$ \\[0.5em]
+Géométrique & $p$ & $1/\bar{X}$ & $\approx \dfrac{p^2(1-p)}{n}$ \\[0.3em]
+\hline
+\end{tabular}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{Tableau récapitulatif (2/2)}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\hline
+Loi & Param. & EMV & Variance \\
+\hline
+Gamma ($\alpha$ connu) & $\beta$ & $\alpha/\bar{X}$ & $\dfrac{(n\alpha)^2\beta^2}{(n\alpha-1)^2(n\alpha-2)}$ \\[0.5em]
+Log-normale & $\mu$ & $\overline{\log X}$ & $\dfrac{\sigma^2}{n}$ (exacte) \\[0.5em]
+Pareto ($x_m$ connu) & $\alpha$ & $n/\sum\log(X_i/x_m)$ & $\dfrac{n^2\alpha^2}{(n-1)^2(n-2)}$ \\[0.5em]
+Binomiale nég. & $p$ & $r/(r+\bar{X})$ & $\approx \dfrac{p^2(1-p)}{nr}$ \\[0.5em]
+\textcolor{blue}{Cauchy} & $\mu$ & \textcolor{blue}{numérique} & $\approx \dfrac{2\sigma^2}{n}$ \\[0.5em]
+\textcolor{red}{Uniforme} & $\theta$ & $X_{(n)}$ & $\dfrac{n\theta^2}{(n+1)^2(n+2)}$ \\[0.3em]
+\hline
+\end{tabular}
+\end{center}
+
+\small
+Légende : \textcolor{blue}{Bleu} = pas de moments, EMV fonctionne ; \textcolor{red}{Rouge} = conditions violées, $O(1/n^2)$
+
+\end{frame}
+
+\begin{frame}{Conclusion}
 
 \begin{itemize}
 
-\item Gouriéroux, C. et Monfort, A. (1989). \textit{Statistique et Modèles Économétriques}, Economica, ch. XIII\newline
+\item L'EMV est généralement asymptotiquement efficace (atteint la borne de Cramér-Rao).\newline
 
-\item Davidson, R. et MacKinnon, J. (2004). \textit{Econometric Theory and Methods}, Oxford\newline
+\item La matrice d'information de Fisher permet de quantifier la précision de l'estimation.\newline
 
-\item Greene, W. (2018). \textit{Econometric Analysis}, 8th ed., Pearson\newline
+\item Les conditions de régularité sont essentielles : leur violation (loi uniforme) peut conduire à des comportements atypiques.\newline
 
-\item Berndt, E., Hall, B., Hall, R. et Hausman, J. (1974). ``Estimation and Inference in Nonlinear Structural Models'', \textit{Annals of Economic and Social Measurement}, 3(4), 653-665.
+\item L'absence de moments (loi de Cauchy) n'empêche pas l'EMV de fonctionner si les conditions de régularité sont satisfaites.\newline
+
+\item La distribution asymptotique est généralement normale, sauf dans les cas non-réguliers (loi uniforme $\to$ exponentielle).\newline
+
+\item Quand l'estimateur est une fonction non linéaire de statistiques simples, la méthode delta permet d'approximer la variance.
 
 \end{itemize}
 
