@@ -156,13 +156,13 @@
         \]
         avec les hypothèses classiques sur les perturbations :
         \[
-        \E(u_i \mid D_{1i}, \ldots, D_{pi}) = 0, \quad \E(u_i^2) = \sigma_u^2, \quad \E(u_i u_j) = 0 \text{ pour } i \neq j
+        \E[u_i \mid D_{1i}, \ldots, D_{pi}] = 0, \quad \E[u_i^2] = \sigma_u^2, \quad \E[u_i u_j] = 0 \text{ pour } i \neq j
         \]
     \end{block}
     
     
     \begin{proposition}[Interprétation des coefficients]
-        L'espérance conditionnelle dans le groupe $j$ est $\E(y_i \mid D_{1i}, \ldots, D_{pi}) = b_j$ pour $i \in G_j$ : les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
+        L'espérance conditionnelle dans le groupe $j$ est $\E[y_i \mid D_{1i}, \ldots, D_{pi}] = b_j$ pour $i \in G_j$ : les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
     \end{proposition}
 \end{frame}
 
@@ -170,7 +170,7 @@
     \begin{corollary}
         La différence entre deux coefficients s'interprète comme la différence des espérances conditionnelles :
         \[
-        b_j - b_k = \E(y_i \mid i \in G_j) - \E(y_i \mid i \in G_k)
+        b_j - b_k = \E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]
         \]
     \end{corollary}
     
@@ -178,8 +178,8 @@
     
     \begin{alertblock}{Distinction avec les variables quantitatives}
         \begin{itemize}
-            \item Variables \textbf{quantitatives} : $b_j = \frac{\partial \E(y)}{\partial x_j}$ (dérivée)
-            \item Variables \textbf{qualitatives} : $b_j = \E(y \mid \text{groupe } j)$ (moyenne conditionnelle)
+            \item Variables \textbf{quantitatives} : $b_j = \frac{\partial \E[y]}{\partial x_j}$ (dérivée)
+            \item Variables \textbf{qualitatives} : $b_j = \E[y \mid \text{groupe } j]$ (moyenne conditionnelle)
         \end{itemize}
     \end{alertblock}
 \end{frame}
@@ -343,8 +343,8 @@
                 \toprule
                 \textbf{Coefficient} & \textbf{Interprétation} \\
                 \midrule
-                $c_0$ & Moyenne du groupe de référence $k$ : $\E(y_i \mid i \in G_k)$ \\
-                $c_j$ & Écart par rapport à la référence : $\E(y_i \mid i \in G_j) - \E(y_i \mid i \in G_k)$ \\
+                $c_0$ & Moyenne du groupe de référence $k$ : $\E[y_i \mid i \in G_k]$ \\
+                $c_j$ & Écart par rapport à la référence : $\E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]$ \\
                 \bottomrule
             \end{tabular}
         \end{center}
@@ -365,7 +365,7 @@
         \]
         Ce qui équivaut à :
         \[
-        H_0 : \E(y_i \mid i \in G_j) = \E(y_i \mid i \in G_k) \quad \forall j \neq k
+        H_0 : \E[y_i \mid i \in G_j] = \E[y_i \mid i \in G_k] \quad \forall j \neq k
         \]
         C'est un \alert{test d'égalité des moyennes entre tous les groupes}.
     \end{remarque}
@@ -385,7 +385,7 @@
     \begin{block}{Spécification}
         On introduit un vecteur ligne de variables explicatives $X_i$ :
         \[
-        y_i = X_i a + D_i b + u_i, \qquad \E(u_i \mid X_i, D_i) = 0
+        y_i = X_i a + D_i b + u_i, \qquad \E[u_i \mid X_i, D_i] = 0
         \]
         où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times p)$.
     \end{block}
@@ -395,7 +395,7 @@
     \begin{proposition}[Espérance conditionnelle]
         L'espérance conditionnelle dans le groupe $j$ est :
         \[
-        \E(y_i \mid X_i, D_{ji} = 1) = X_i a + b_j
+        \E[y_i \mid X_i, D_{ji} = 1] = X_i a + b_j
         \]
     \end{proposition}
 \end{frame}
@@ -404,7 +404,7 @@
     \begin{corollary}
         La différence entre les groupes $j$ et $k$, \alert{à $X$ fixé}, est :
         \begin{align*}
-            &\E(y_i \mid X_i, D_{ji} = 1) - \E(y_i \mid X_i, D_{ki} = 1) \\
+            &\E[y_i \mid X_i, D_{ji} = 1] - \E[y_i \mid X_i, D_{ki} = 1] \\
             &\quad = (X_i a + b_j) - (X_i a + b_k) = b_j - b_k
         \end{align*}
     \end{corollary}
@@ -452,7 +452,7 @@
     \begin{definition}[Effet moyen du traitement]
         L'effet causal recherché est :
         \[
-        \delta = \E(y_{1i} - y_{0i})
+        \delta = \E[y_{1i} - y_{0i}]
         \]
         C'est la moyenne des variations de performance associées à la mesure.
     \end{definition}
@@ -465,7 +465,7 @@
             y_{0i} &= a_0 + X_i c_0 + u_{0i} \\
             y_{1i} &= a_1 + X_i c_1 + u_{1i}
         \end{align*}
-        où $X_i$ représente les déterminants de la performance, avec $\E(u_{0i} \mid X_i) = \E(u_{1i} \mid X_i) = 0$.
+        où $X_i$ représente les déterminants de la performance, avec $\E[u_{0i} \mid X_i] = \E[u_{1i} \mid X_i] = 0$.
     \end{block}
 \end{frame}
 
@@ -538,7 +538,7 @@
     \begin{proposition}
         L'effet du traitement est :
         \[
-        \delta = \E(y_{1i} - y_{0i}) = (a_1 - a_0) + \E(X)(c_1 - c_0) = a + \E(X) c
+        \delta = \E[y_{1i} - y_{0i}] = (a_1 - a_0) + \E[X](c_1 - c_0) = a + \E[X] c
         \]
     \end{proposition}
     
@@ -592,7 +592,7 @@
     \begin{proposition}
         L'espérance conditionnelle dans le groupe $j$ et la différence entre les groupes $j$ et $k$ sont :
         \[
-        \E(y_i \mid X_i, D_{ji} = 1) = X_i c_j + b_j, \qquad \gamma_i = X_i(c_j - c_k) + (b_j - b_k)
+        \E[y_i \mid X_i, D_{ji} = 1] = X_i c_j + b_j, \qquad \gamma_i = X_i(c_j - c_k) + (b_j - b_k)
         \]
         L'effet varie selon les caractéristiques individuelles $X_i$.
     \end{proposition}
@@ -719,7 +719,7 @@
 
 \textbf{Exemples :}
 \begin{itemize}
-    \item Participer au marché du travail ($Y_i = 1$) ou non ($Y_i = 0$)
+    \item Participer au marché du travail ($y_i = 1$) ou non ($y_i = 0$)
     \item Acheter un produit, faire défaut sur un crédit, voter pour un candidat...
 \end{itemize}
 
@@ -727,14 +727,14 @@
 
 \textbf{Modèle de probabilité linéaire (MPL) :}
 \[
-Y_i = X_i'\beta + \varepsilon_i \quad \text{avec} \quad Y_i \in \{0, 1\}
+y_i = X_i\beta + u_i \quad \text{avec} \quad y_i \in \{0, 1\}
 \]
 
 \medskip
 
 On a :
 \[
-E[Y_i | X_i] = X_i'\beta = P(Y_i = 1 | X_i) \text{(loi de Bernoulli)} 
+\E[y_i | X_i] = X_i\beta = \Prob(y_i = 1 | X_i) \quad \text{(loi de Bernoulli)}
 \]
 
 \bigskip
@@ -749,12 +749,12 @@ E[Y_i | X_i] = X_i'\beta = P(Y_i = 1 | X_i) \text{(loi de Bernoulli)}
 
 \begin{frame}{Problème 1 : Hétéroscédasticité structurelle}
 
-$Y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i'\beta$.
+$y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i\beta$.
 
 
 \textbf{Variance conditionnelle :}
 \[
-\text{Var}(Y_i | X_i) = p_i(1-p_i) = X_i'\beta \cdot (1 - X_i'\beta)
+\Var[y_i | X_i] = p_i(1-p_i) = X_i\beta \cdot (1 - X_i\beta)
 \]
 
 
@@ -762,8 +762,8 @@ $Y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i'\beta$.
 \begin{tikzpicture}[scale=0.9]
 \begin{axis}[
     width=10cm, height=5cm,
-    xlabel={$p = X'\beta$},
-    ylabel={$\text{Var}(Y|X) = p(1-p)$},
+    xlabel={$p = X\beta$},
+    ylabel={$\Var[y|X] = p(1-p)$},
     xmin=0, xmax=1,
     ymin=0, ymax=0.3,
     grid=major,
@@ -794,7 +794,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
     \item \textbf{Inférence invalide :} la matrice de variance usuelle
     \[
-    \widehat{\text{Var}}(\hat{\beta}) = \hat{\sigma}^2 (X'X)^{-1}
+    \widehat{\Var}[\hat{\beta}] = \hat{\sigma}^2 (X'X)^{-1}
     \]
     est \textbf{incorrecte}. Les tests $t$ et $F$ ne sont plus valides.
 
@@ -802,7 +802,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
     \item \textbf{Solution partielle :} utiliser les écarts-types robustes de White (HC)
     \[
-    \widehat{\text{Var}}_{HC}(\hat{\beta}) = (X'X)^{-1} \left( \sum_{i=1}^n \hat{\varepsilon}_i^2 x_i x_i' \right) (X'X)^{-1}
+    \widehat{\Var}_{HC}[\hat{\beta}] = (X'X)^{-1} \left( \sum_{i=1}^N \hat{u}_i^2 X_i'X_i \right) (X'X)^{-1}
     \]
 \end{enumerate}
 
@@ -818,7 +818,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
 \begin{frame}{Problème 2 : Prédictions hors de $[0,1]$}
 
-Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{Y}_i = X_i'\hat{\beta}$.
+Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{y}_i = X_i\hat{\beta}$.
 
 \bigskip
 
@@ -827,7 +827,7 @@ Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{Y}_i = X_i'\h
 \begin{axis}[
     width=12cm, height=6cm,
     xlabel={Variable explicative $X$},
-    ylabel={$P(Y=1|X)$},
+    ylabel={$\Prob(y=1|X)$},
     xmin=-2, xmax=6,
     ymin=-0.3, ymax=1.3,
     grid=major,
@@ -857,7 +857,7 @@ Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{Y}_i = X_i'\h
 \node[red] at (axis cs:-1.2,-0.15) {\small $\hat{P} < 0$ !};
 \node[red] at (axis cs:5.3,1.15) {\small $\hat{P} > 1$ !};
 
-\legend{Observations, MPL : $\hat{Y} = 0{,}1 + 0{,}2X$}
+\legend{Observations, MPL : $\hat{y} = 0{,}1 + 0{,}2X$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -877,10 +877,10 @@ $\Rightarrow$ Des \textbf{probabilités négatives} ou \textbf{supérieures à 1
 Les résidus ne peuvent prendre que \textbf{deux valeurs} :
 
 \[
-\varepsilon_i = Y_i - X_i'\beta =
+u_i = y_i - X_i\beta =
 \begin{cases}
-1 - X_i'\beta & \text{si } Y_i = 1 \\[6pt]
--X_i'\beta & \text{si } Y_i = 0
+1 - X_i\beta & \text{si } y_i = 1 \\[6pt]
+-X_i\beta & \text{si } y_i = 0
 \end{cases}
 \]
 
@@ -888,7 +888,7 @@ Les résidus ne peuvent prendre que \textbf{deux valeurs} :
 \begin{tikzpicture}[scale=0.85]
 \begin{axis}[
     width=10cm, height=4cm,
-    xlabel={Résidu $\varepsilon$},
+    xlabel={Résidu $u$},
     ylabel={Fréquence},
     ybar,
     bar width=15pt,
@@ -900,7 +900,7 @@ Les résidus ne peuvent prendre que \textbf{deux valeurs} :
     yticklabels={$1-p$, $p$},
     grid=major,
     thick,
-    title={Distribution des résidus (exemple : $p = X'\beta = 0{,}6$)}
+    title={Distribution des résidus (exemple : $p = X\beta = 0{,}6$)}
 ]
 \addplot[fill=blue!50] coordinates {(-0.6, 0.4) (0.4, 0.6)};
 \end{axis}
@@ -924,7 +924,7 @@ $\Rightarrow$ Les tests $t$ et $F$ (basés sur la normalité) sont invalides en 
 
 Dans le MPL, l'effet marginal est \textbf{constant} :
 \[
-\frac{\partial P(Y=1|X)}{\partial X_k} = \beta_k \quad \forall X
+\frac{\partial \Prob(y=1|X)}{\partial X_k} = \beta_k \quad \forall X
 \]
 
 \bigskip
@@ -953,7 +953,7 @@ $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} 
 \begin{tikzpicture}[scale=0.85]
 \begin{axis}[
     width=12cm, height=6cm,
-    xlabel={$X'\beta$},
+    xlabel={$X\beta$},
     ylabel={Effet marginal},
     xmin=-4, xmax=4,
     ymin=0, ymax=0.5,
@@ -970,7 +970,7 @@ $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} 
 % Logit : f(x) = exp(x)/(1+exp(x))^2
 \addplot[domain=-4:4, samples=100, green!60!black, very thick, dashed] {exp(x)/(1+exp(x))^2};
 
-\legend{MPL (constant), Probit $\phi(X'\beta)$, Logit $\Lambda'(X'\beta)$}
+\legend{MPL (constant), Probit $\phi(X\beta)$, Logit $\Lambda'(X\beta)$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -1014,16 +1014,16 @@ Effets marginaux constants & Modèle mal spécifié & \textcolor{red}{Élevée} 
 
 \begin{frame}{Solution : les modèles à variable latente}
 
-\textbf{Idée :} introduire une variable latente $Y_i^*$ continue :
+\textbf{Idée :} introduire une variable latente $y_i^*$ continue :
 \[
-Y_i^* = X_i'\beta + \varepsilon_i, \qquad Y_i = \mathbf{1}(Y_i^* > 0)
+y_i^* = X_i\beta + u_i, \qquad y_i = \mathbf{1}(y_i^* > 0)
 \]
 
 \bigskip
 
-Si $\varepsilon_i \sim F$ (fonction de répartition), alors :
+Si $u_i \sim F$ (fonction de répartition), alors :
 \[
-P(Y_i = 1 | X_i) = P(Y_i^* > 0 | X_i) = P(\varepsilon_i > -X_i'\beta) = 1 - F(-X_i'\beta) = F(X_i'\beta)
+\Prob(y_i = 1 | X_i) = \Prob(y_i^* > 0 | X_i) = \Prob(u_i > -X_i\beta) = 1 - F(-X_i\beta) = F(X_i\beta)
 \]
 la dernière égalité supposant $F$ symétrique (c'est le cas de $\Phi$ et de $\Lambda$).
 
@@ -1039,8 +1039,8 @@ la dernière égalité supposant $F$ symétrique (c'est le cas de $\Phi$ et de $
 
 \textbf{Propriétés :}
 \begin{enumerate}
-    \item $F(X'\beta) \in [0,1]$ par construction
-    \item Effets marginaux décroissants aux extrêmes : $\frac{\partial P}{\partial X_k} = f(X'\beta) \cdot \beta_k$
+    \item $F(X\beta) \in [0,1]$ par construction
+    \item Effets marginaux décroissants aux extrêmes : $\frac{\partial \Prob(y = 1 | X)}{\partial X_k} = f(X\beta) \cdot \beta_k$
     \item Estimation par \textbf{maximum de vraisemblance}
 \end{enumerate}
 
@@ -1052,8 +1052,8 @@ la dernière égalité supposant $F$ symétrique (c'est le cas de $\Phi$ et de $
 \begin{tikzpicture}[scale=0.85]
 \begin{axis}[
     width=12cm, height=6.5cm,
-    xlabel={$X'\beta$},
-    ylabel={$P(Y=1|X)$},
+    xlabel={$X\beta$},
+    ylabel={$\Prob(y=1|X)$},
     xmin=-4, xmax=4,
     ymin=-0.2, ymax=1.2,
     grid=major,
@@ -1097,7 +1097,7 @@ $\Rightarrow$ Les modèles Probit et Logit garantissent $P \in [0,1]$ et capture
 
 \begin{frame}{Résumé}
 
-\textbf{Le modèle de probabilité linéaire (MCO sur $Y$ binaire) :}
+\textbf{Le modèle de probabilité linéaire (MCO sur $y$ binaire) :}
 
 \begin{itemize}
     \item[\textcolor{green!60!black}{\checkmark}] Simple à estimer et interpréter
@@ -1111,8 +1111,8 @@ $\Rightarrow$ Les modèles Probit et Logit garantissent $P \in [0,1]$ et capture
 
 \textbf{Solutions préférées :}
 \begin{itemize}
-    \item \textbf{Probit} : $P(Y=1|X) = \Phi(X'\beta)$
-    \item \textbf{Logit} : $P(Y=1|X) = \Lambda(X'\beta) = \frac{e^{X'\beta}}{1+e^{X'\beta}}$
+    \item \textbf{Probit} : $\Prob(y=1|X) = \Phi(X\beta)$
+    \item \textbf{Logit} : $\Prob(y=1|X) = \Lambda(X\beta) = \frac{e^{X\beta}}{1+e^{X\beta}}$
     \item Nous pourrions, en principe, considérer d'autre distributions
     \end{itemize}
 
@@ -1259,7 +1259,7 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     \begin{block}{Espérance conditionnelle}
         L'espérance étant toujours strictement positive, on utilise une forme exponentielle :
         \[
-        \E(y_i \mid X_i, u_i) = \exp(X_i b + u_i) > 0, \qquad \E(e^{u_i} \mid X_i) = 1
+        \E[y_i \mid X_i, u_i] = \exp(X_i b + u_i) > 0, \qquad \E[e^{u_i} \mid X_i] = 1
         \]
     \end{block}
     
@@ -1311,8 +1311,8 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
             \toprule
             \textbf{Modèle} & \textbf{Interprétation de $b_j$} & \textbf{Remarque} \\
             \midrule
-            Sans constante & $\E(y \mid \text{groupe } j)$ & Moyenne du groupe \\
-            Avec constante & $\E(y \mid j) - \E(y \mid k)$ & Écart à la référence $k$ \\
+            Sans constante & $\E[y \mid \text{groupe } j]$ & Moyenne du groupe \\
+            Avec constante & $\E[y \mid j] - \E[y \mid k]$ & Écart à la référence $k$ \\
             Avec $X$ & Idem, à $X$ fixé & Effet contrôlé \\
             Avec interactions & Effet hétérogène & Centrer $X$ simplifie \\
             \bottomrule
