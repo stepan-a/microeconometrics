@@ -557,6 +557,113 @@ préféré pour sa simplicité d'interprétation (odds ratio).
 \end{frame}
 
 %==============================================================================
+\section{Séparation parfaite}
+%==============================================================================
+
+\begin{frame}{Séparation -- Le problème}
+
+\begin{itemize}
+
+\item Il y a \textbf{séparation parfaite} s'il existe $b \neq 0$ tel que :
+  \[
+  X_i b > 0 \text{ si } y_i = 1, \qquad X_i b < 0 \text{ si } y_i = 0
+  \]
+  Une combinaison des variables explicatives prédit $y$ sans erreur.\newline
+
+\item Le long de la direction $b$, quand $c \to +\infty$, $F(c X_i b) \to 1$ si $y_i = 1$ et $F(c X_i b) \to 0$ si $y_i = 0$ :
+  \[
+  \ell(c\, b) = \sum_{y_i = 1} \ln F(c X_i b) + \sum_{y_i = 0} \ln\bigl(1 - F(c X_i b)\bigr) \;\nearrow\; 0
+  \]
+
+\item Or $\ell(\beta) < 0$ pour tout $\beta$ : la borne 0 n'est jamais atteinte, et \textbf{l'estimateur du maximum de vraisemblance n'existe pas}. C'est le cas qu'exclut l'hypothèse de compacité (A2) du chapitre 2.\newline
+
+\item Même conclusion avec des inégalités larges (séparation \textbf{quasi complète}).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Séparation -- Exemple et remèdes}
+
+\begin{itemize}
+
+\item \textbf{Exemple} : une variable binaire $D_i$ telle que $y_i = 1$ pour tous les individus qui ont $D_i = 1$. Le coefficient de $D_i$ part vers $+\infty$. C'est le cas $S = N$ de la loi de Bernoulli du chapitre 3 : $\hat{p} = 1$ et $\ln\bigl(\hat{p}/(1-\hat{p})\bigr) = +\infty$.\newline
+
+\item \textbf{Symptômes} :
+  \begin{itemize}
+    \item coefficients et écarts-types très grands ;\newline
+    \item probabilités estimées égales à 0 ou à 1 pour certains individus ;\newline
+    \item arrêt au nombre maximal d'itérations, ou avertissement du logiciel.
+  \end{itemize}
+
+\item \textbf{Remèdes} :
+  \begin{itemize}
+    \item croiser $y$ avec chaque variable binaire avant l'estimation ;\newline
+    \item regrouper des modalités, ou retirer la variable : son effet n'est pas estimable, même si son signe est connu ;\newline
+    \item maximiser une vraisemblance pénalisée (Firth, 1993).
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Tests et qualité de l'ajustement}
+%==============================================================================
+
+\begin{frame}{Tests -- Nullité des pentes}
+
+\begin{itemize}
+
+\item Avec $X_i \beta = \beta_0 + \beta_1 X_{1i} + \cdots + \beta_K X_{Ki}$, on teste $H_0 : \beta_1 = \cdots = \beta_K = 0$.\newline
+
+\item Sous $H_0$, $p_i = F(\beta_0)$ ne dépend pas de $i$ : c'est le modèle de Bernoulli, avec $\hat{p} = \bar{y}$. Pour le Logit comme pour le Probit :
+  \[
+  \ell_0 = N \bigl[ \bar{y} \ln \bar{y} + (1 - \bar{y}) \ln(1 - \bar{y}) \bigr]
+  \]
+
+\item Statistique du rapport de vraisemblance (chapitre 2) :
+  \[
+  \boxed{LR = 2 \bigl( \ell(\hat{\beta}) - \ell_0 \bigr) \dlim \chi^2(K) \text{ sous } H_0}
+  \]
+
+\item Pour un seul coefficient, on utilise le test $z$ (Wald) des tableaux de résultats. Pour un groupe de coefficients, on compare par LR le modèle complet et le modèle contraint.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tests -- Pseudo-R² de McFadden}
+
+\begin{itemize}
+
+\item Le $R^2$ des MCO n'a pas de sens ici. McFadden propose :
+  \[
+  \boxed{R^2_{\text{McF}} = 1 - \frac{\ell(\hat{\beta})}{\ell_0}}
+  \]
+
+\item Comme $\ell_0 \leq \ell(\hat{\beta}) < 0$, on a $0 \leq R^2_{\text{McF}} < 1$ ; il ne s'approche de 1 qu'en cas de séparation.\newline
+
+\item Ce n'est pas une part de variance expliquée, et ses valeurs sont plus faibles que celles du $R^2$ des MCO. Il sert à comparer des modèles estimés sur les mêmes données.\newline
+
+\item Applications (Logit, $K = 7$, $\chi^2_{0{,}95}(7) = 14{,}07$) :
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    & $\ell_0$ & $\ell(\hat{\beta})$ & $LR$ & $R^2_{\text{McF}}$ \\
+    \midrule
+    Défaut de paiement (application 1) & $-15\,853$ & $-13\,822$ & $4\,062$ & $0{,}128$ \\
+    Revenu élevé (application 2) & $-25\,322$ & $-17\,358$ & $15\,929$ & $0{,}315$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
 \section{Aides à l'interprétation}
 %==============================================================================
 
@@ -658,9 +765,30 @@ préféré pour sa simplicité d'interprétation (odds ratio).
 \item L'effet marginal \textbf{varie avec $X$}. On peut :
   \begin{itemize}
   \item Évaluer au point moyen $\bar{X}$\newline
-  \item Évaluer à la médiane\newline
+  \item Calculer la moyenne des effets individuels (effet marginal moyen)\newline
   \item Tracer un graphique sur toutes les valeurs de $X$
   \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Interprétation -- Effet marginal moyen}
+
+\begin{itemize}
+
+\item Deux façons de résumer des effets qui varient d'un individu à l'autre :
+  \[
+  \underbrace{\beta_k \, f(\bar{X} \beta)}_{\text{au point moyen}}
+  \qquad \text{et} \qquad
+  \underbrace{\frac{1}{N} \sum_{i=1}^{N} \beta_k \, f(X_i \beta)}_{\text{effet marginal moyen}}
+  \]
+
+\item Elles diffèrent parce que $f$ n'est pas linéaire. De plus, l'individu moyen n'existe pas toujours : dans l'application 1, « Femme » vaut 0,604 au point moyen.\newline
+
+\item Pour une variable binaire $D$, on fait la moyenne des effets incrémentaux $F\bigl(X_i^{(D=1)} \beta\bigr) - F\bigl(X_i^{(D=0)} \beta\bigr)$, où $X_i^{(D=d)}$ est $X_i$ avec $D = d$.\newline
+
+\item L'effet moyen estime l'effet moyen dans la population ; c'est le choix par défaut de \texttt{get\_margeff()} (statsmodels).
 
 \end{itemize}
 
@@ -899,22 +1027,22 @@ plus le risque de défaut est faible.
 import numpy as np
 import statsmodels.api as sm
 
-# Estimation Logit
+# Estimation Logit et Probit
 logit = sm.Logit(y, X).fit()
-
-# Estimation Probit
 probit = sm.Probit(y, X).fit()
+
+# Test LR des pentes et pseudo-R2 de McFadden
+lr, lr_pval, r2 = logit.llr, logit.llr_pvalue, logit.prsquared
 
 # Effets marginaux (variables continues)
 mfx = logit.get_margeff(at="mean")
+ame = logit.get_margeff()        # moyenne des effets individuels
 
 # Effets incrémentaux (variables binaires)
 mfx_d = logit.get_margeff(at="mean", dummy=True)
 
-# Élasticités (variables continues)
+# Élasticités (variables continues) et odds ratios
 elas = logit.get_margeff(at="mean", method="eyex")
-
-# Odds ratios
 odds_ratios = np.exp(logit.params)
 \end{verbatim}
 
@@ -1099,6 +1227,30 @@ probabilité de défaut de \textbf{14\% à 48\%}.
   49 ans).
 
 \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application 1 -- Effets moyens (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Au point moyen} & \textbf{Moyenne des effets} \\
+        \midrule
+        Limite crédit (1000 NT\$) & $-0{,}0004$*** & $-0{,}0004$*** \\
+        Femme & $-0{,}025$*** & $-0{,}023$*** \\
+        Marié(e) & $+0{,}027$*** & $+0{,}025$*** \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}013$ & $+0{,}012$ \\
+        Diplôme universitaire & $+0{,}019$** & $+0{,}018$** \\
+        Âge (1 an) & $+0{,}0008$** & $+0{,}0007$** \\
+        Retard paiement sept. & $+0{,}341$*** & $+0{,}337$*** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Effets marginaux pour les variables continues, effets incrémentaux pour les variables binaires. Ici, les deux mesures sont très proches.
 
 \end{frame}
 
@@ -1480,6 +1632,30 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
 
 \end{frame}
 
+\begin{frame}{Application 2 -- Effets moyens (Logit)}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{Au point moyen} & \textbf{Moyenne des effets} \\
+        \midrule
+        Âge (1 an) & $+0{,}0039$*** & $+0{,}0039$*** \\
+        Femme & $-0{,}010$* & $-0{,}010$* \\
+        Marié(e) & $+0{,}307$*** & $+0{,}303$*** \\
+        Blanc & $+0{,}028$*** & $+0{,}030$*** \\
+        Diplôme $\geq$ Bachelor & $+0{,}541$*** & $+0{,}429$*** \\
+        High school / College & $+0{,}165$*** & $+0{,}154$*** \\
+        Heures / semaine (1h) & $+0{,}0039$*** & $+0{,}0039$*** \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Pour le diplôme, l'effet au point moyen (54 points) dépasse nettement l'effet moyen (43 points) : l'individu moyen est dans la zone où la courbe logistique est la plus pentue, alors que beaucoup d'individus ont une probabilité déjà élevée ou très faible.
+
+\end{frame}
+
 %==============================================================================
 \section{Récapitulatif}
 %==============================================================================
@@ -1544,7 +1720,9 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
 \item \textbf{Probit} : variance normalisée à 1, trois algorithmes.\newline
 
 \item Pour interpréter : \textbf{odds ratio}, \textbf{effet marginal},
-  \textbf{effet incrémental}.\newline
+  \textbf{effet incrémental}, de préférence en moyenne sur les individus.\newline
+
+\item Avant d'interpréter : vérifier l'absence de \textbf{séparation}, tester les pentes (\textbf{LR}).\newline
 
 \item En pratique, Logit et Probit donnent des résultats \textbf{très
   similaires}.
@@ -1567,7 +1745,14 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
   Cambridge.\newline
 
 \item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics: Methods
-  and Applications}, Cambridge University Press, ch.~14.
+  and Applications}, Cambridge University Press, ch.~14.\newline
+
+\item McFadden, D. (1974). Conditional logit analysis of qualitative choice
+  behavior. In P. Zarembka (dir.), \textit{Frontiers in Econometrics},
+  Academic Press.\newline
+
+\item Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+  \textit{Biometrika}, 80(1), 27--38.
 
 \end{itemize}
 

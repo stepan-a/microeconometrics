@@ -206,3 +206,26 @@ for var in quant_vars:
     delta = p_d9 - p_d1
     label = var_labels.get(var, var)
     print(f"% {label:35s}: D1={d1:.1f}, D9={d9:.1f}, P(D1)={p_d1:.4f}, P(D9)={p_d9:.4f}, Delta={delta:+.4f}")
+
+# ── 10. Test LR de nullité des pentes et pseudo-R² de McFadden ──────────
+
+print("\n\n% ── Test LR et pseudo-R² ──")
+ybar = y.mean()
+ll0 = len(y) * (ybar * np.log(ybar) + (1 - ybar) * np.log(1 - ybar))
+for name, res in [("Logit", logit), ("Probit", probit)]:
+    lr = 2 * (res.llf - ll0)
+    print(f"% {name:6s}: ll = {res.llf:.2f}, ll0 = {ll0:.2f} (statsmodels : {res.llnull:.2f}), "
+          f"LR = {lr:.1f} (ddl = {int(res.df_model)}, p = {res.llr_pvalue:.3g}), "
+          f"pseudo-R2 = {1 - res.llf / ll0:.4f} (statsmodels : {res.prsquared:.4f})")
+
+# ── 11. Effets marginaux moyens et effets au point moyen ────────────────
+
+print("\n\n% ── Effets marginaux : moyenne des effets individuels / au point moyen ──")
+ame_logit = logit.get_margeff(at="overall", dummy=True)
+ame_probit = probit.get_margeff(at="overall", dummy=True)
+mem_logit = logit.get_margeff(at="mean", dummy=True)
+mem_probit = probit.get_margeff(at="mean", dummy=True)
+for i, var in enumerate(X_vars):
+    print(f"% {var:15s}: Logit EMM = {ame_logit.margeff[i]:+.4f} (é.t. {ame_logit.margeff_se[i]:.4f}), "
+          f"au point moyen = {mem_logit.margeff[i]:+.4f} | Probit EMM = {ame_probit.margeff[i]:+.4f}, "
+          f"au point moyen = {mem_probit.margeff[i]:+.4f}")
