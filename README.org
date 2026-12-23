@@ -1,7 +1,7 @@
 #+html:<img src="https://img.shields.io/endpoint?url=https://stephane-adjemian.fr/ci-status/microeconometrics.git.json" alt="CI status">
 
 #+html:<div align="center">
-* Cours d'Économétrie des Variables Qualitatives
+* Cours d'économétrie des variables qualitatives
    (Le Mans, L3)
 #+html:</div>
 
