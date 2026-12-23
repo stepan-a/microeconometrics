@@ -646,6 +646,59 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \end{frame}
 
+\begin{frame}{Variance -- Modèle mal spécifié}
+
+\begin{itemize}
+
+\item Si la vraie loi n'appartient pas au modèle, (A1) est fausse. Sous des conditions analogues, $\hat{\theta}_N$ converge vers la valeur \textbf{pseudo-vraie} :
+  \[
+  \theta^* = \argmax_{\theta \in \Theta} \E\left[ \ln f(y_i | X_i; \theta) \right]
+  \]
+  qui donne la loi du modèle la plus proche de la vraie loi (au sens de Kullback-Leibler). On parle de \textbf{quasi} (ou pseudo) maximum de vraisemblance.\newline
+
+\item L'égalité de l'information ne tient plus : $J = \E\left[ -\dfrac{\partial^2 \ln f(y_i | X_i; \theta^*)}{\partial \theta \partial \theta'} \right]$ et $I = \Var\left[ s_i(\theta^*) \right]$ diffèrent. La preuve de la normalité asymptotique donne alors :
+  \[
+  \sqrt{N} \left( \hat{\theta}_N - \theta^* \right) \dlim \mathcal{N}\left( 0, J^{-1} I J^{-1} \right)
+  \]
+
+\item Variance \textbf{sandwich} (ou robuste) : $\widehat{\Var}[\hat{\theta}_N] = \frac{1}{N} \hat{J}^{-1} \hat{I} \hat{J}^{-1}$. Elle reste valable si le modèle est bien spécifié, car alors $J = I$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Variance -- Sandwich : l'exemple de Poisson}
+
+\begin{itemize}
+
+\item Les $y_i$ sont i.i.d. d'espérance $\mu$ et de variance $\sigma^2$, sans être forcément de Poisson. On estime pourtant un modèle de Poisson : $\hat{\lambda} = \bar{y}$.\newline
+
+\item $\E\left[ -\lambda + y_i \ln \lambda \right] = -\lambda + \mu \ln \lambda$ est maximal en $\lambda^* = \mu$ : l'estimateur converge vers la vraie espérance.\newline
+
+\item En $\lambda^* = \mu$ : $J = \E\left[ y_i / \mu^2 \right] = 1/\mu$ et $I = \E\left[ (y_i / \mu - 1)^2 \right] = \sigma^2 / \mu^2$, d'où $J^{-1} I J^{-1} = \sigma^2$.
+\end{itemize}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lccc}
+        \toprule
+        Variance asymptotique de $\sqrt{N}(\hat{\lambda} - \mu)$ & Hessien $J^{-1}$ & OPG $I^{-1}$ & Sandwich $J^{-1} I J^{-1}$ \\
+        \midrule
+        Formule & $\mu$ & $\mu^2 / \sigma^2$ & $\sigma^2$ \\
+        $\mu = 2$, $\sigma^2 = 6$ (surdispersion) & $2$ & $0{,}67$ & $6$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Seul le sandwich donne la vraie variance de $\bar{y}$, $\sigma^2 / N$. Avec surdispersion, le hessien et l'OPG sous-estiment la variance : les tests rejettent trop souvent.
+
+\end{itemize}
+
+\end{frame}
+
 %==============================================================================
 \section{Invariance fonctionnelle}
 %==============================================================================
