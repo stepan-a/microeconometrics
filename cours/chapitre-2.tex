@@ -151,7 +151,11 @@
   \boxed{\hat{\theta}_N = \argmax_{\theta \in \Theta} \ell(\theta)}
   \]
 
-\item On maximise la log-vraisemblance plutôt que la vraisemblance : la dérivée d'une somme est plus simple que celle d'un produit.
+\item On maximise la log-vraisemblance plutôt que la vraisemblance :
+  \begin{itemize}
+    \item la dérivée d'une somme est plus simple que celle d'un produit ;\newline
+    \item un produit de $N$ probabilités devient vite trop petit pour l'ordinateur : la vraisemblance de 1100 tirages d'une Bernoulli de paramètre $0{,}5$, $0{,}5^{1100} \approx 10^{-331}$, vaut $0$ en double précision (le plus petit nombre positif représentable est $\approx 4{,}9 \times 10^{-324}$), alors que $1100 \ln 0{,}5 \approx -762{,}5$ ne pose aucun problème.
+  \end{itemize}
 
 \end{itemize}
 
