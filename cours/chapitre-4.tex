@@ -65,16 +65,18 @@
 
 \begin{itemize}
 
-\item $\ell(\theta)$ est \textbf{concave} si $H(\theta) \prec 0$ (définie négative) pour tout $\theta \in \Theta$.\newline
+\item $\ell(\theta)$ est \textbf{strictement concave} si $H(\theta) \prec 0$ (définie négative) pour tout $\theta \in \Theta$.\newline
 
-\item Conséquences de la concavité :
+\item Conséquences de la stricte concavité :
   \begin{itemize}
-    \item Le maximum est unique\newline
+    \item Le maximum, \textbf{s'il existe}, est unique\newline
     \item La CPO $s(\hat{\theta}_N) = 0$ est suffisante\newline
-    \item Tout algorithme croissant converge vers ce maximum\newline
+    \item Un algorithme croissant dont chaque pas augmente assez $\ell$ (recherche linéaire) converge vers ce maximum
   \end{itemize}
 
-\item Modèles à log-vraisemblance concave : \textbf{Logit}, \textbf{Probit}, \textbf{Poisson}, modèle linéaire gaussien.
+\item Le maximum peut ne pas exister : $\ell$ peut croître sans fin dans une direction (séparation parfaite en Logit et Probit, chapitre 5).\newline
+
+\item Modèles à log-vraisemblance concave en $\beta$ : \textbf{Logit}, \textbf{Probit}, \textbf{Poisson}, modèle linéaire gaussien (à $\sigma^2$ donné).
 
 \end{itemize}
 
@@ -149,9 +151,9 @@
 
 \begin{itemize}
 
-\item \textbf{Cas d'une fonction concave :}
+\item \textbf{Cas d'une fonction strictement concave :}
   \begin{itemize}
-    \item Tout point de départ mène au maximum (avec un algorithme croissant)\newline
+    \item Tout point de départ mène au maximum, s'il existe (avec un algorithme croissant et une recherche linéaire)\newline
     \item On peut prendre $\theta_{(0)} = 0$ ou une valeur raisonnable\newline
   \end{itemize}
 
@@ -326,10 +328,10 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
 
 \item Idée de la preuve. Développement de Taylor :
   \[
-  \ell(\theta_{(p+1)}) \approx \ell(\theta_{(p)}) + \lambda \underbrace{s(\theta_{(p)})' W_{(p)} s(\theta_{(p)})}_{> 0 \text{ si } W_{(p)} \succ 0}
+  \ell(\theta_{(p+1)}) \approx \ell(\theta_{(p)}) + \lambda \underbrace{s(\theta_{(p)})' W_{(p)} s(\theta_{(p)})}_{> 0 \text{ si } W_{(p)} \succ 0 \text{ et } s(\theta_{(p)}) \neq 0}
   \]
 
-\item Pour une fonction concave, un algorithme croissant converge vers le maximum global.
+\item Croître ne suffit pas pour converger : les gains peuvent devenir trop petits. On choisit $\lambda$ par une \textbf{recherche linéaire} qui impose un gain suffisant à chaque itération. Pour une fonction strictement concave qui admet un maximum, l'algorithme converge alors vers lui.
 
 \end{itemize}
 
@@ -471,7 +473,7 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
 
 \vspace{0.3cm}
 
-Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèmes bien conditionnés.
+Près de l'optimum, la convergence est quadratique : Newton-Raphson converge souvent en \textbf{3 à 5 itérations} si le point de départ est assez proche.
 
 \end{frame}
 
@@ -578,9 +580,7 @@ Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèm
     \end{tikzpicture}
 \end{center}
 
-\vspace{0.3cm}
-
-BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'itérations mais plus stable.
+BHHH converge \textbf{linéairement}, et non quadratiquement : plus d'itérations, mais $W_{(p)}$ reste définie positive, ce qui le rend plus sûr loin de l'optimum.
 
 \end{frame}
 
@@ -592,7 +592,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \begin{itemize}
 
-\item \textbf{Idée :} raffinement de BHHH. Remplacer les produits croisés du score par leur espérance mathématique (information de Fisher).\newline
+\item \textbf{Idée :} comme BHHH, remplacer $-H$ par une matrice définie positive. BHHH prend les produits croisés du score ; l'algorithme du score prend leur espérance (information de Fisher).\newline
 
 \item Approximation :
   \[
@@ -657,7 +657,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item Si $H(\theta_{(p)})$ n'est pas définie négative au point $\theta_{(p)}$ :
   \begin{itemize}
-    \item Newton-Raphson n'est plus garanti croissant\newline
+    \item La direction de Newton-Raphson n'est plus une direction de montée\newline
     \item L'algorithme peut diverger\newline
     \item BHHH peut avoir une valeur propre nulle $\Rightarrow$ non inversible\newline
   \end{itemize}
@@ -1039,7 +1039,7 @@ En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs 
 
 \item \textbf{Séquences à faible discrépance} (\textit{quasi-Monte Carlo}) : suites \textbf{déterministes} qui remplissent l'hypercube $[0,1]^k$ de manière plus uniforme qu'un tirage aléatoire.\newline
 
-\item \textbf{Avantage :} pour un budget de $M$ évaluations, la couverture de l'espace est garantie. L'erreur d'approximation décroît en $O((\log M)^k / M)$ au lieu de $O(1/\sqrt{M})$.\newline
+\item \textbf{Avantage :} pour un budget de $M$ évaluations, les points couvrent l'espace plus régulièrement. En intégration numérique, l'erreur décroît en $O((\ln M)^k / M)$ au lieu de $O(1/\sqrt{M})$.\newline
 
 \item \textbf{Exemples classiques :} suite de Halton, suite de Sobol'. L'hypercube latin poursuit le même objectif avec un tirage aléatoire stratifié.
 
@@ -1261,7 +1261,7 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 \item Schémas classiques :
   \begin{itemize}
     \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0{,}9 \,;\, 0{,}99)$\newline
-    \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (convergence théorique garantie)\newline
+    \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (converge si $T_0$ est assez grand, mais très lentement)\newline
     \item \textbf{Linéaire :} $T_p = T_0\left(1 - \dfrac{p}{P}\right)$, \quad $P$ = nombre total d'itérations\newline
   \end{itemize}
 
@@ -1269,10 +1269,8 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 
 \end{itemize}
 
-\vspace{0.2cm}
-
 \begin{center}
-    \begin{tikzpicture}[scale=0.7]
+    \begin{tikzpicture}[scale=0.62]
         \draw[->] (0,0) -- (7,0) node[right] {$p$};
         \draw[->] (0,0) -- (0,3.5) node[above] {$T_p$};
         \draw[thick, darkblue, domain=0:6.5, samples=100] plot (\x, {3*0.7^\x});
@@ -1309,7 +1307,7 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 
 \vspace{0.2cm}
 
-L'acceptation occasionnelle de dégradations permet de \textbf{franchir les vallées} entre optima locaux et d'atteindre le maximum global.
+L'acceptation occasionnelle de dégradations permet de \textbf{franchir les vallées} entre optima locaux, ce qui augmente les chances d'atteindre le maximum global.
 
 \end{frame}
 
@@ -1620,7 +1618,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
 
 \begin{enumerate}
 
-\item \textbf{Concavité :} si $\ell$ est concave, tout algorithme croissant converge.\newline
+\item \textbf{Concavité :} si $\ell$ est strictement concave et admet un maximum, un algorithme croissant avec recherche linéaire converge vers lui.\newline
 
 \item \textbf{Newton-Raphson :} rapide mais nécessite $H$.\newline
 
