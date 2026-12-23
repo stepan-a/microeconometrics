@@ -8,7 +8,7 @@
 \usepackage{bm}
 \usepackage{pgfplots}
 \usepackage{xcolor}
-\pgfplotsset{compat=1.18}
+\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
 
 % Police serif pour les mathématiques
 \usefonttheme[onlymath]{serif}
@@ -35,7 +35,7 @@
 % Supprimer la barre de navigation
 \setbeamertemplate{navigation symbols}{}
 
-\title{Estimation par Maximum de Vraisemblance}
+\title{Estimation par maximum de vraisemblance}
 \subtitle{Exemples}
 \author{}
 \date{}
@@ -1096,7 +1096,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   \mathbb{E}\left[\frac{1}{X}\right] = \frac{p}{q}\sum_{k=1}^{\infty} \frac{q^k}{k} = -\frac{p \log p}{1-p}
   \]
 
-\item Exemple : pour $p = 0.5$, $\mathbb{E}[\hat{p}] = \log 2 \approx 0.693$, soit un biais de $+0.193$.
+\item Exemple : pour $p = 0{,}5$, $\mathbb{E}[\hat{p}] = \log 2 \approx 0{,}693$, soit un biais de $+0{,}193$.
 
 \end{itemize}
 
@@ -1434,7 +1434,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   \text{MSE}[\hat{p}] = \mathbb{V}[\hat{p}] + \text{Biais}[\hat{p}]^2
   \]
 
-\item Exemple pour $p = 0.5$ :
+\item Exemple pour $p = 0{,}5$ :
 
   \medskip
   
@@ -1444,10 +1444,10 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
       \hline
       $n$ & Biais$^2$ & Variance & CR & MSE & CR/Var \\
       \hline
-      1 & 0.037 & 0.102 & 0.125 & 0.139 & 123\% \\
-      5 & 0.002 & 0.028 & 0.025 & 0.031 & 89\% \\
-      10 & 0.001 & 0.014 & 0.0125 & 0.014 & 92\% \\
-      50 & 0.000 & 0.003 & 0.0025 & 0.003 & 98\% \\
+      1 & 0,037 & 0,102 & 0,125 & 0,139 & 123\% \\
+      5 & 0,002 & 0,028 & 0,025 & 0,031 & 89\% \\
+      10 & 0,001 & 0,014 & 0,0125 & 0,014 & 92\% \\
+      50 & 0,000 & 0,003 & 0,0025 & 0,003 & 98\% \\
       \hline
     \end{tabular}
   \end{center}
@@ -1474,18 +1474,18 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
       \hline
       $p$ & $\mathbb{E}[\hat{p}]$ & Biais & Variance & CR & MSE & CR/Var \\
       \hline
-      0.2 & 0.236 & +0.036 & 0.011 & 0.0064 & 0.012 & 59\% \\
-      0.5 & 0.549 & +0.049 & 0.028 & 0.025 & 0.031 & 89\% \\
-      0.8 & 0.828 & +0.028 & 0.021 & 0.0256 & 0.022 & 121\% \\
+      0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\% \\
+      0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\% \\
+      0,8 & 0,828 & +0,028 & 0,021 & 0,0256 & 0,022 & 121\% \\
       \hline
     \end{tabular}
   \end{center}
   
   \medskip
 
-\item Pour $p$ petit : Variance $>$ CR (estimateur à variance élevée)\newline
+\item Pour $p$ petit : variance $>$ CR (estimateur à variance élevée)\newline
 
-\item Pour $p$ grand : Variance $<$ CR (possible car l'estimateur est biaisé)\newline
+\item Pour $p$ grand : variance $<$ CR (possible car l'estimateur est biaisé)\newline
 
 \item Explication : pour $p$ petit, les $X_i$ sont grands et variables, amplifiant le biais de $\hat{p} = 1/\bar{X}$.
 
@@ -1562,16 +1562,16 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Comparaison pour $n = 2$, $p = 0.5$ :\newline
+\item Comparaison pour $n = 2$, $p = 0{,}5$ :\newline
   \begin{center}
   \begin{tabular}{lccc}
   \hline
   Estimateur & Variance & MSE & Biais \\
   \hline
-  $\tilde{p} = (n-1)/(S-1)$ (sans biais) & $0.097$ & $0.097$ & $0$ \\
-  $\hat{p} = n/S$ (EMV) & $0.067$ & $0.080$ & $0.114$ \\
+  $\tilde{p} = (n-1)/(S-1)$ (sans biais) & $0{,}097$ & $0{,}097$ & $0$ \\
+  $\hat{p} = n/S$ (EMV) & $0{,}067$ & $0{,}080$ & $0{,}114$ \\
   \hline
-  Borne de Cramér-Rao & $0.0625$ & -- & -- \\
+  Borne de Cramér-Rao & $0{,}0625$ & -- & -- \\
   \hline
   \end{tabular}
   \end{center}
@@ -2326,7 +2326,7 @@ La loi de Cauchy n'a ni espérance ni variance !
   \[
   \mathbb{V}[\tilde{\mu}] \approx \frac{1}{4n[f(\mu)]^2} = \frac{\pi^2 \sigma^2}{4n}
   \]
-  Pour $\sigma = 1$ : $\mathbb{V}[\tilde{\mu}] \approx \dfrac{2.47}{n}$\newline
+  Pour $\sigma = 1$ : $\mathbb{V}[\tilde{\mu}] \approx \dfrac{2{,}47}{n}$\newline
 
 \item Tableau comparatif (pour $\sigma = 1$) :\newline
 
@@ -2336,7 +2336,7 @@ La loi de Cauchy n'a ni espérance ni variance !
 Estimateur & Consistant ? & Var. asympt. & Efficacité \\
 \hline
 Moyenne $\bar{X}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
-Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4n) \approx 2.47/n$ & $81\%$ \\
+Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4n) \approx 2{,}47/n$ & $81\%$ \\
 EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
 \hline
 \end{tabular}
@@ -2352,10 +2352,10 @@ EMV $\hat{\mu}_{MV}$ & Oui & $2/n$ & $100\%$ \\
 
 \item Rapport des variances :
   \[
-  e(\tilde{\mu}, \hat{\mu}_{MV}) = \frac{\mathbb{V}[\hat{\mu}_{MV}]}{\mathbb{V}[\tilde{\mu}]} = \frac{2/n}{\pi^2/(4n)} = \frac{8}{\pi^2} \approx 0.81
+  e(\tilde{\mu}, \hat{\mu}_{MV}) = \frac{\mathbb{V}[\hat{\mu}_{MV}]}{\mathbb{V}[\tilde{\mu}]} = \frac{2/n}{\pi^2/(4n)} = \frac{8}{\pi^2} \approx 0{,}81
   \]
 
-\item Pour atteindre la même précision que l'EMV avec $n$ observations, la médiane nécessite environ $n/0.81 \approx 1.23n$ observations.\newline
+\item Pour atteindre la même précision que l'EMV avec $n$ observations, la médiane nécessite environ $n/0{,}81 \approx 1{,}23n$ observations.\newline
 
 \item Compromis pratique :\newline
   \begin{itemize}

@@ -18,7 +18,7 @@
 
 \usepackage{tikz}
 \usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
+\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
 
 % ============================================
 % THEME ET COULEURS
@@ -72,9 +72,9 @@
 % ============================================
 % INFORMATIONS DU DOCUMENT
 % ============================================
-\title[Économétrie des Variables Qualitatives]{Économétrie des Variables Qualitatives}
+\title{Économétrie des variables qualitatives}
 \subtitle{Introduction}
-\date{Janvier, 2026}
+\date{janvier 2026}
 
 \begin{document}
 
@@ -202,7 +202,7 @@
 
 % --------------------------------------------
 
-\begin{frame}{Modèle sans terme constant : Formalisation}
+\begin{frame}{Modèle sans terme constant : formalisation}
     \begin{definitionfr}[Variable qualitative polytomique]
         Soit une variable qualitative à $p$ modalités. Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
         \[
@@ -308,7 +308,7 @@
     \]
 \end{frame}
 
-\begin{frame}{Estimateur des MCO : Dérivation (1/2)}
+\begin{frame}{Estimateur des MCO : dérivation (1/2)}
     \begin{block}{Formule générale}
         L'estimateur des MCO est :
         \[
@@ -329,7 +329,7 @@
     \end{block}
 \end{frame}
 
-\begin{frame}{Estimateur des MCO : Dérivation (2/2)}
+\begin{frame}{Estimateur des MCO : dérivation (2/2)}
     \begin{block}{Somme sur les individus}
         \[
         \sum_{i=1}^{N} D_i' D_i = \begin{pmatrix}
@@ -525,7 +525,7 @@
 
 % --------------------------------------------
 
-\begin{frame}{Motivation : Évaluation d'une politique}
+\begin{frame}{Motivation : évaluation d'une politique}
     \begin{block}{Contexte}
         On étudie l'effet d'une mesure d'aide (affectée au hasard) sur une variable de performance $y_i$.
     \end{block}
@@ -612,7 +612,7 @@
     \end{alertblock}
 \end{frame}
 
-\begin{frame}{Rappel : Le produit de Kronecker}
+\begin{frame}{Rappel : le produit de Kronecker}
     \begin{definitionfr}[Produit de Kronecker]
         Soient $A = (a_{ij})$ une matrice de dimension $(m \times n)$ et $B$ une matrice de dimension $(p \times q)$. Le \alert{produit de Kronecker} $A \otimes B$ est la matrice de dimension $(mp \times nq)$ définie par blocs :
         \[
@@ -788,7 +788,7 @@
         \node[box] (dicho) at (-6,-1.5) {Dichotomiques};
         \node[box] (poly) at (-2,-1.5) {Polytomiques ordonnées};
         \node[box] (count) at (2,-1.5) {Comptage};
-        \node[box] (cens) at (6,-1.5) {Censurées/Tronquées};
+        \node[box] (cens) at (6,-1.5) {Censurées/tronquées};
 
         \draw[arrow] (qual) -- (dicho);
         \draw[arrow] (qual) -- (poly);
@@ -802,7 +802,7 @@
 
 \begin{frame}{Définition et codage}
     \begin{definitionfr}[Variable dichotomique]
-        Une variable dichotomique ne peut prendre que deux modalités exclusives l'une de l'autre (Oui/Non, Supérieur/Inférieur à un seuil, etc.).
+        Une variable dichotomique ne peut prendre que deux modalités exclusives l'une de l'autre (oui/non, supérieur/inférieur à un seuil, etc.).
         
         \vspace{0.2cm}
         
@@ -845,7 +845,7 @@
 
 \begin{frame}{Le cadre : variable dépendante binaire}
 
-\textbf{Objectif :} Modéliser la probabilité qu'un événement se réalise.
+\textbf{Objectif :} modéliser la probabilité qu'un événement se réalise.
 
 \medskip
 
@@ -857,7 +857,7 @@
 
 \bigskip
 
-\textbf{Modèle de Probabilité Linéaire (MPL) :}
+\textbf{Modèle de probabilité linéaire (MPL) :}
 \[
 Y_i = X_i'\beta + \varepsilon_i \quad \text{avec} \quad Y_i \in \{0, 1\}
 \]
@@ -905,7 +905,7 @@ $Y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i'\beta$.
 ]
 \addplot[domain=0:1, samples=100, blue, very thick] {x*(1-x)};
 \addplot[dashed, red] coordinates {(0.5,0) (0.5,0.25)};
-\node at (axis cs:0.5,0.27) {\small max = 0.25};
+\node at (axis cs:0.5,0.27) {\small max = 0,25};
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -918,7 +918,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
 \begin{frame}{Conséquences de l'hétéroscédasticité}
 
-\textbf{Rappel :} Sous hétéroscédasticité, l'estimateur MCO reste sans biais et convergent, mais :
+\textbf{Rappel :} sous hétéroscédasticité, l'estimateur MCO reste sans biais et convergent, mais :
 
 \bigskip
 
@@ -927,7 +927,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
     \bigskip
 
-    \item \textbf{Inférence invalide :} La matrice de variance usuelle
+    \item \textbf{Inférence invalide :} la matrice de variance usuelle
     \[
     \widehat{\text{Var}}(\hat{\beta}) = \hat{\sigma}^2 (X'X)^{-1}
     \]
@@ -935,7 +935,7 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
     \bigskip
 
-    \item \textbf{Solution partielle :} Utiliser les écarts-types robustes de White (HC)
+    \item \textbf{Solution partielle :} utiliser les écarts-types robustes de White (HC)
     \[
     \widehat{\text{Var}}_{HC}(\hat{\beta}) = (X'X)^{-1} \left( \sum_{i=1}^n \hat{\varepsilon}_i^2 x_i x_i' \right) (X'X)^{-1}
     \]
@@ -992,7 +992,7 @@ Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{Y}_i = X_i'\h
 \node[red] at (axis cs:-1.2,-0.15) {\small $\hat{P} < 0$ !};
 \node[red] at (axis cs:5.3,1.15) {\small $\hat{P} > 1$ !};
 
-\legend{Observations, MPL : $\hat{Y} = 0.1 + 0.2X$}
+\legend{Observations, MPL : $\hat{Y} = 0{,}1 + 0{,}2X$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -1035,7 +1035,7 @@ Les résidus ne peuvent prendre que \textbf{deux valeurs} :
     yticklabels={$1-p$, $p$},
     grid=major,
     thick,
-    title={Distribution des résidus (exemple : $p = X'\beta = 0.6$)}
+    title={Distribution des résidus (exemple : $p = X'\beta = 0{,}6$)}
 ]
 \addplot[fill=blue!50] coordinates {(-0.6, 0.4) (0.4, 0.6)};
 \end{axis}
@@ -1068,9 +1068,9 @@ Dans le MPL, l'effet marginal est \textbf{constant} :
 \textbf{Problème conceptuel :}
 
 \begin{itemize}
-    \item Passer de $P = 0.01$ à $P = 0.06$ : effet faible (événement rare reste rare)
-    \item Passer de $P = 0.47$ à $P = 0.52$ : effet fort (basculement de majorité)
-    \item Passer de $P = 0.94$ à $P = 0.99$ : effet faible (quasi-certitude confirmée)
+    \item Passer de $P = 0{,}01$ à $P = 0{,}06$ : effet faible (événement rare reste rare)
+    \item Passer de $P = 0{,}47$ à $P = 0{,}52$ : effet fort (basculement de majorité)
+    \item Passer de $P = 0{,}94$ à $P = 0{,}99$ : effet faible (quasi-certitude confirmée)
 \end{itemize}
 
 \bigskip
@@ -1113,7 +1113,7 @@ $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} 
 
 \medskip
 
-\textbf{Modèles non-linéaires :} L'effet marginal est maximal au centre ($P \approx 0.5$) et tend vers 0 aux extrêmes $\Rightarrow$ \textbf{effet de saturation} réaliste.
+\textbf{Modèles non-linéaires :} L'effet marginal est maximal au centre ($P \approx 0{,}5$) et tend vers 0 aux extrêmes $\Rightarrow$ \textbf{effet de saturation} réaliste.
 
 \end{frame}
 
@@ -1144,13 +1144,13 @@ Effets marginaux constants & Modèle mal spécifié & \textcolor{red}{Élevée} 
 
 \bigskip
 
-\textbf{Conclusion :} Le MPL peut être utilisé comme \textbf{approximation rapide} pour des probabilités proches de 0.5, mais il est \textbf{inadapté} pour une modélisation rigoureuse.
+\textbf{Conclusion :} le MPL peut être utilisé comme \textbf{approximation rapide} pour des probabilités proches de 0,5, mais il est \textbf{inadapté} pour une modélisation rigoureuse.
 
 \end{frame}
 
 \begin{frame}{Solution : les modèles à variable latente}
 
-\textbf{Idée :} Introduire une variable latente $Y_i^*$ continue :
+\textbf{Idée :} introduire une variable latente $Y_i^*$ continue :
 \[
 Y_i^* = X_i'\beta + \varepsilon_i, \qquad Y_i = \mathbf{1}(Y_i^* > 0)
 \]
@@ -1233,7 +1233,7 @@ $\Rightarrow$ Les modèles Probit et Logit garantissent $P \in [0,1]$ et capture
 
 \begin{frame}{Résumé}
 
-\textbf{Le Modèle de Probabilité Linéaire (MCO sur $Y$ binaire) :}
+\textbf{Le modèle de probabilité linéaire (MCO sur $Y$ binaire) :}
 
 \begin{itemize}
     \item[\textcolor{green!60!black}{\checkmark}] Simple à estimer et interpréter
@@ -1269,12 +1269,12 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
     
     \begin{exemplefr}
         \begin{itemize}
-            \item \textbf{Quantitative discrétisée} : Part des produits innovants dans le CA
+            \item \textbf{Quantitative discrétisée} : part des produits innovants dans le CA
             \begin{center}
                 \small $[0\%-10\%]$, $]10\%-30\%]$, $]30\%-70\%]$, $]70\%-100\%]$
             \end{center}
             
-            \item \textbf{Appréciation subjective} : Importance de la R\&D comme déterminant
+            \item \textbf{Appréciation subjective} : importance de la R\&D comme déterminant
             \begin{center}
                 \small "Pas du tout", "Un peu", "Moyennement", "Beaucoup"
             \end{center}
@@ -1451,8 +1451,8 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
         \vspace{1.5cm}
         
         \begin{tikzpicture}
-            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkblue] at (-3,0) {\textbf{Partie I : Explicatives}};
-            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkgreen] at (3,0) {\textbf{Partie II : Expliquées}};
+            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkblue] at (-3,0) {\textbf{Partie I : explicatives}};
+            \node[rectangle, fill=white, rounded corners, minimum width=3.5cm, minimum height=0.8cm, text=darkgreen] at (3,0) {\textbf{Partie II : expliquées}};
         \end{tikzpicture}
     \end{center}
     \vfill

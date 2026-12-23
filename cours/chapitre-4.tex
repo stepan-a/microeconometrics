@@ -11,7 +11,7 @@
 \usepackage{pgfplots}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\pgfplotsset{compat=1.18}
+\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
 
 % Police serif pour les mathématiques
 \usefonttheme[onlymath]{serif}
@@ -54,7 +54,7 @@
 % Supprimer la barre de navigation
 \setbeamertemplate{navigation symbols}{}
 
-\title{Économétrie des Variables Qualitatives}
+\title{Économétrie des variables qualitatives}
 \subtitle{Modèles dichotomiques}
 \author{}
 \date{}
@@ -97,7 +97,7 @@
 
 \item \textbf{Espérance} : $\E[y] = 0 \times (1-p) + 1 \times p = p$.\newline
 
-\item \textbf{Variance} : $\V[y] = p(1-p)$. Maximale pour $p = 0.5$,
+\item \textbf{Variance} : $\V[y] = p(1-p)$. Maximale pour $p = 0{,}5$,
   s'annule quand $p \to 0$ ou $p \to 1$.
 
 \end{itemize}
@@ -242,7 +242,7 @@ empirique ; les résultats sont généralement similaires.
   \begin{itemize}
   \item \textbf{Symétrie} : $F(-z) = 1 - F(z)$\newline
   \item \textbf{Densité} : $f(z) = F(z)(1 - F(z))$\newline
-  \item \textbf{Moments} : $\E[u] = 0$, $\V[u] = \dfrac{\pi^2}{3} \approx 3.29$
+  \item \textbf{Moments} : $\E[u] = 0$, $\V[u] = \dfrac{\pi^2}{3} \approx 3{,}29$
   \end{itemize}
 
 \item La propriété $f(z) = F(z)(1-F(z))$ simplifie considérablement les
@@ -263,7 +263,7 @@ empirique ; les résultats sont généralement similaires.
               plot (\x, {3/(1+exp(-1.5*\x))});
             \draw[dashed, gray] (-3,3) -- (3,3);
             \node[left, gray] at (-3,3) {$1$};
-            \node[left, gray] at (-3,1.5) {$0.5$};
+            \node[left, gray] at (-3,1.5) {$0{,}5$};
             \draw[dashed, gray] (-3,1.5) -- (0,1.5);
             \node[below] at (0,-0.7) {\textbf{Répartition}};
         \end{scope}
@@ -553,10 +553,10 @@ Les paramètres $b$ et $\sigma$ ne sont \textbf{pas identifiables séparément}.
 
 \item \textbf{Relation entre les coefficients} :
   \[
-  \boxed{\beta_{\text{Probit}} \approx \frac{\sqrt{3}}{\pi} \beta_{\text{Logit}} \approx 0.55 \times \beta_{\text{Logit}}}
+  \boxed{\beta_{\text{Probit}} \approx \frac{\sqrt{3}}{\pi} \beta_{\text{Logit}} \approx 0{,}55 \times \beta_{\text{Logit}}}
   \]
   \[
-  \boxed{\beta_{\text{Logit}} \approx 1.81 \times \beta_{\text{Probit}}}
+  \boxed{\beta_{\text{Logit}} \approx 1{,}81 \times \beta_{\text{Probit}}}
   \]
 
 \item Ces conversions sont \textbf{approximatives} car la loi logistique
@@ -604,7 +604,7 @@ Les deux courbes sont très proches. La logistique a des \textbf{queues plus
         & \textbf{Logit} & \textbf{Probit} \\
         \midrule
         Distribution & Logistique & Normale \\
-        Variance de $u$ & $\pi^2/3 \approx 3.29$ & $1$ \\
+        Variance de $u$ & $\pi^2/3 \approx 3{,}29$ & $1$ \\
         Score = N-R ? & \textbf{Oui} & Non \\
         Forme fermée de $F$ & Oui & Non (intégrale) \\
         Odds ratio simple & \textbf{Oui} & Non \\
@@ -994,14 +994,14 @@ odds_ratios = np.exp(logit.params)
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
         \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
         \midrule
-        Constante & $-1.668$*** & $(0.081)$ & $-0.999$*** & $(0.046)$ \\
-        Limite crédit (milliers NT\$) & $-0.0025$*** & $(0.0001)$ & $-0.0014$*** & $(0.0001)$ \\
-        Femme & $-0.158$*** & $(0.031)$ & $-0.088$*** & $(0.018)$ \\
-        Marié(e) & $+0.172$*** & $(0.034)$ & $+0.096$*** & $(0.020)$ \\
-        Diplôme 3\textsuperscript{e} cycle & $+0.080$ & $(0.047)$ & $+0.044$ & $(0.027)$ \\
-        Diplôme universitaire & $+0.120$** & $(0.042)$ & $+0.065$** & $(0.024)$ \\
-        Âge & $+0.005$** & $(0.002)$ & $+0.003$** & $(0.001)$ \\
-        Retard paiement sept. & $+1.751$*** & $(0.031)$ & $+1.042$*** & $(0.019)$ \\
+        Constante & $-1{,}668$*** & $(0{,}081)$ & $-0{,}999$*** & $(0{,}046)$ \\
+        Limite crédit (milliers NT\$) & $-0{,}0025$*** & $(0{,}0001)$ & $-0{,}0014$*** & $(0{,}0001)$ \\
+        Femme & $-0{,}158$*** & $(0{,}031)$ & $-0{,}088$*** & $(0{,}018)$ \\
+        Marié(e) & $+0{,}172$*** & $(0{,}034)$ & $+0{,}096$*** & $(0{,}020)$ \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $(0{,}047)$ & $+0{,}044$ & $(0{,}027)$ \\
+        Diplôme universitaire & $+0{,}120$** & $(0{,}042)$ & $+0{,}065$** & $(0{,}024)$ \\
+        Âge & $+0{,}005$** & $(0{,}002)$ & $+0{,}003$** & $(0{,}001)$ \\
+        Retard paiement sept. & $+1{,}751$*** & $(0{,}031)$ & $+1{,}042$*** & $(0{,}019)$ \\
         \midrule
         Log-vraisemblance & \multicolumn{2}{c}{$-13\,822$} & \multicolumn{2}{c}{$-13\,826$} \\
         $N$ & \multicolumn{2}{c}{$30\,000$} & \multicolumn{2}{c}{$30\,000$} \\
@@ -1021,19 +1021,19 @@ paiement}. Une limite de crédit élevée \textbf{réduit} le risque.}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{lrrr}
         \toprule
-        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0.55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
         \midrule
-        Limite crédit & $-0.0025$ & $-0.0014$ & $-0.0014$ \\
-        Femme & $-0.158$ & $-0.087$ & $-0.088$ \\
-        Marié(e) & $+0.172$ & $+0.095$ & $+0.096$ \\
-        Diplôme univ. & $+0.120$ & $+0.066$ & $+0.065$ \\
-        Âge & $+0.005$ & $+0.003$ & $+0.003$ \\
-        Retard sept. & $+1.751$ & $+0.965$ & $+1.042$ \\
+        Limite crédit & $-0{,}0025$ & $-0{,}0014$ & $-0{,}0014$ \\
+        Femme & $-0{,}158$ & $-0{,}087$ & $-0{,}088$ \\
+        Marié(e) & $+0{,}172$ & $+0{,}095$ & $+0{,}096$ \\
+        Diplôme univ. & $+0{,}120$ & $+0{,}066$ & $+0{,}065$ \\
+        Âge & $+0{,}005$ & $+0{,}003$ & $+0{,}003$ \\
+        Retard sept. & $+1{,}751$ & $+0{,}965$ & $+1{,}042$ \\
         \bottomrule
     \end{tabular}
 \end{center}
 
-La conversion $\hat\beta_{\text{Probit}} \approx 0.55 \times
+La conversion $\hat\beta_{\text{Probit}} \approx 0{,}55 \times
 \hat\beta_{\text{Logit}}$ fonctionne très bien, \textbf{sauf} pour le
 retard de paiement (coefficient élevé, queues de distribution).
 
@@ -1048,13 +1048,13 @@ retard de paiement (coefficient élevé, queues de distribution).
         \toprule
         \textbf{Variable} & $\hat{\beta}$ & $\exp(\hat{\beta})$ & \textbf{Variation odds} \\
         \midrule
-        Limite crédit (1000 NT\$) & $-0.0025$ & $0.998$ & $-0.3$\% \\
-        Femme & $-0.158$ & $0.854$ & $-14.6$\% \\
-        Marié(e) & $+0.172$ & $1.187$ & $+18.7$\% \\
-        Diplôme 3\textsuperscript{e} cycle & $+0.080$ & $1.084$ & $+8.4$\% \\
-        Diplôme universitaire & $+0.120$ & $1.128$ & $+12.8$\% \\
-        Âge (1 an) & $+0.005$ & $1.005$ & $+0.5$\% \\
-        Retard paiement sept. & $+1.751$ & $5.760$ & $+476$\% \\
+        Limite crédit (1000 NT\$) & $-0{,}0025$ & $0{,}998$ & $-0{,}3$\% \\
+        Femme & $-0{,}158$ & $0{,}854$ & $-14{,}6$\% \\
+        Marié(e) & $+0{,}172$ & $1{,}187$ & $+18{,}7$\% \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $1{,}084$ & $+8{,}4$\% \\
+        Diplôme universitaire & $+0{,}120$ & $1{,}128$ & $+12{,}8$\% \\
+        Âge (1 an) & $+0{,}005$ & $1{,}005$ & $+0{,}5$\% \\
+        Retard paiement sept. & $+1{,}751$ & $5{,}760$ & $+476$\% \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1073,8 +1073,8 @@ défaut. Être femme les \textbf{réduit de 15\%}.
         \toprule
         \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
         \midrule
-        Limite crédit (1000 NT\$) & $-0.0004$*** & $-0.0004$*** \\
-        Âge (1 an) & $+0.001$** & $+0.001$** \\
+        Limite crédit (1000 NT\$) & $-0{,}0004$*** & $-0{,}0004$*** \\
+        Âge (1 an) & $+0{,}001$** & $+0{,}001$** \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1094,8 +1094,8 @@ incrémental}.
         \toprule
         \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
         \midrule
-        Limite crédit & $-0.341$*** & $-0.325$*** \\
-        Âge & $+0.146$** & $+0.145$** \\
+        Limite crédit & $-0{,}341$*** & $-0{,}325$*** \\
+        Âge & $+0{,}146$** & $+0{,}145$** \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1105,7 +1105,7 @@ incrémental}.
 \item Une hausse de 1\% de la limite de crédit réduit la probabilité de
   défaut de \textbf{0,34\%}.\newline
 
-\item L'âge a une influence beaucoup plus faible : $+0.15$\% pour une
+\item L'âge a une influence beaucoup plus faible : $+0{,}15$\% pour une
   hausse de 1\%.
 
 \end{itemize}
@@ -1121,11 +1121,11 @@ incrémental}.
         \toprule
         \textbf{Variable} & $\PP(Y=1 \mid X=1)$ & $\PP(Y=1 \mid X=0)$ & $\Delta$ \\
         \midrule
-        Femme & $0.182$ & $0.206$ & $-0.025$ \\
-        Marié(e) & $0.206$ & $0.179$ & $+0.027$ \\
-        Diplôme 3\textsuperscript{e} cycle & $0.199$ & $0.187$ & $+0.013$ \\
-        Diplôme universitaire & $0.201$ & $0.183$ & $+0.019$ \\
-        Retard paiement sept. & $0.477$ & $0.137$ & $+0.341$ \\
+        Femme & $0{,}182$ & $0{,}206$ & $-0{,}025$ \\
+        Marié(e) & $0{,}206$ & $0{,}179$ & $+0{,}027$ \\
+        Diplôme 3\textsuperscript{e} cycle & $0{,}199$ & $0{,}187$ & $+0{,}013$ \\
+        Diplôme universitaire & $0{,}201$ & $0{,}183$ & $+0{,}019$ \\
+        Retard paiement sept. & $0{,}477$ & $0{,}137$ & $+0{,}341$ \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1144,8 +1144,8 @@ probabilité de défaut de \textbf{14\% à 48\%}.
         \toprule
         \textbf{Variable} & $D_1$ & $D_9$ & $\PP(D_1)$ & $\Delta_{D_1 \to D_9}$ \\
         \midrule
-        Limite de crédit & 30 & 360 & $0.250$ & $-0.123$ \\
-        Âge & 25 & 49 & $0.183$ & $+0.019$ \\
+        Limite de crédit & 30 & 360 & $0{,}250$ & $-0{,}123$ \\
+        Âge & 25 & 49 & $0{,}183$ & $+0{,}019$ \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1156,7 +1156,7 @@ probabilité de défaut de \textbf{14\% à 48\%}.
   passer du 1\textsuperscript{er} au 9\textsuperscript{e} décile réduit la
   probabilité de défaut de \textbf{12,3 points}.\newline
 
-\item L'âge a un effet \textbf{très faible} ($+1.9$ points entre 25 et
+\item L'âge a un effet \textbf{très faible} ($+1{,}9$ points entre 25 et
   49 ans).
 
 \end{itemize}
@@ -1369,14 +1369,14 @@ non-monotonie.
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
         \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
         \midrule
-        Constante & $-7.260$*** & $(0.111)$ & $-4.119$*** & $(0.060)$ \\
-        Âge & $+0.032$*** & $(0.001)$ & $+0.019$*** & $(0.001)$ \\
-        Femme & $-0.085$* & $(0.038)$ & $-0.074$*** & $(0.021)$ \\
-        Marié(e) & $+2.288$*** & $(0.035)$ & $+1.283$*** & $(0.019)$ \\
-        Blanc & $+0.246$*** & $(0.044)$ & $+0.133$*** & $(0.025)$ \\
-        Diplôme $\geq$ Bachelor & $+3.016$*** & $(0.065)$ & $+1.694$*** & $(0.034)$ \\
-        High school / College & $+1.497$*** & $(0.062)$ & $+0.819$*** & $(0.033)$ \\
-        Heures / semaine & $+0.032$*** & $(0.001)$ & $+0.018$*** & $(0.001)$ \\
+        Constante & $-7{,}260$*** & $(0{,}111)$ & $-4{,}119$*** & $(0{,}060)$ \\
+        Âge & $+0{,}032$*** & $(0{,}001)$ & $+0{,}019$*** & $(0{,}001)$ \\
+        Femme & $-0{,}085$* & $(0{,}038)$ & $-0{,}074$*** & $(0{,}021)$ \\
+        Marié(e) & $+2{,}288$*** & $(0{,}035)$ & $+1{,}283$*** & $(0{,}019)$ \\
+        Blanc & $+0{,}246$*** & $(0{,}044)$ & $+0{,}133$*** & $(0{,}025)$ \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$*** & $(0{,}065)$ & $+1{,}694$*** & $(0{,}034)$ \\
+        High school / College & $+1{,}497$*** & $(0{,}062)$ & $+0{,}819$*** & $(0{,}033)$ \\
+        Heures / semaine & $+0{,}032$*** & $(0{,}001)$ & $+0{,}018$*** & $(0{,}001)$ \\
         \midrule
         Log-vraisemblance & \multicolumn{2}{c}{$-17\,358$} & \multicolumn{2}{c}{$-17\,314$} \\
         $N$ & \multicolumn{2}{c}{$45\,222$} & \multicolumn{2}{c}{$45\,222$} \\
@@ -1397,20 +1397,20 @@ déterminants du revenu élevé sont le \textbf{diplôme} et le
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{lrrr}
         \toprule
-        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0.55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
         \midrule
-        Âge & $+0.032$ & $+0.018$ & $+0.019$ \\
-        Femme & $-0.085$ & $-0.047$ & $-0.074$ \\
-        Marié(e) & $+2.288$ & $+1.262$ & $+1.283$ \\
-        Blanc & $+0.246$ & $+0.136$ & $+0.133$ \\
-        Diplôme $\geq$ Bachelor & $+3.016$ & $+1.663$ & $+1.694$ \\
-        High school / College & $+1.497$ & $+0.826$ & $+0.819$ \\
-        Heures / semaine & $+0.032$ & $+0.017$ & $+0.018$ \\
+        Âge & $+0{,}032$ & $+0{,}018$ & $+0{,}019$ \\
+        Femme & $-0{,}085$ & $-0{,}047$ & $-0{,}074$ \\
+        Marié(e) & $+2{,}288$ & $+1{,}262$ & $+1{,}283$ \\
+        Blanc & $+0{,}246$ & $+0{,}136$ & $+0{,}133$ \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$ & $+1{,}663$ & $+1{,}694$ \\
+        High school / College & $+1{,}497$ & $+0{,}826$ & $+0{,}819$ \\
+        Heures / semaine & $+0{,}032$ & $+0{,}017$ & $+0{,}018$ \\
         \bottomrule
     \end{tabular}
 \end{center}
 
-La conversion $\times 0.55$ fonctionne bien pour la plupart des
+La conversion $\times 0{,}55$ fonctionne bien pour la plupart des
 variables. L'écart pour \texttt{FEMALE} (coefficient faible, peu
 significatif en Logit) est plus marqué.
 
@@ -1425,13 +1425,13 @@ significatif en Logit) est plus marqué.
         \toprule
         \textbf{Variable} & $\hat{\beta}$ & $\exp(\hat{\beta})$ & \textbf{Variation odds} \\
         \midrule
-        Âge (1 an) & $+0.032$ & $1.033$ & $+3.3$\% \\
-        Femme & $-0.085$ & $0.919$ & $-8.1$\% \\
-        Marié(e) & $+2.288$ & $9.857$ & $+886$\% \\
-        Blanc & $+0.246$ & $1.279$ & $+27.9$\% \\
-        Diplôme $\geq$ Bachelor & $+3.016$ & $20.407$ & $+1\,941$\% \\
-        High school / College & $+1.497$ & $4.470$ & $+347$\% \\
-        Heures / semaine (1h) & $+0.032$ & $1.032$ & $+3.2$\% \\
+        Âge (1 an) & $+0{,}032$ & $1{,}033$ & $+3{,}3$\% \\
+        Femme & $-0{,}085$ & $0{,}919$ & $-8{,}1$\% \\
+        Marié(e) & $+2{,}288$ & $9{,}857$ & $+886$\% \\
+        Blanc & $+0{,}246$ & $1{,}279$ & $+27{,}9$\% \\
+        Diplôme $\geq$ Bachelor & $+3{,}016$ & $20{,}407$ & $+1\,941$\% \\
+        High school / College & $+1{,}497$ & $4{,}470$ & $+347$\% \\
+        Heures / semaine (1h) & $+0{,}032$ & $1{,}032$ & $+3{,}2$\% \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1450,8 +1450,8 @@ Le mariage les \textbf{multiplie par 10} (effet de sélection probable).
         \toprule
         \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
         \midrule
-        Âge (1 an) & $+0.004$*** & $+0.004$*** \\
-        Heures / semaine (1h) & $+0.004$*** & $+0.004$*** \\
+        Âge (1 an) & $+0{,}004$*** & $+0{,}004$*** \\
+        Heures / semaine (1h) & $+0{,}004$*** & $+0{,}004$*** \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1471,8 +1471,8 @@ incrémental}.
         \toprule
         \textbf{Variable} & \textbf{Logit} & \textbf{Probit} \\
         \midrule
-        Âge & $+1.082$*** & $+1.134$*** \\
-        Heures / semaine & $+1.106$*** & $+1.156$*** \\
+        Âge & $+1{,}082$*** & $+1{,}134$*** \\
+        Heures / semaine & $+1{,}106$*** & $+1{,}156$*** \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1500,11 +1500,11 @@ incrémental}.
         \toprule
         \textbf{Variable} & $\PP(Y=1 \mid X=1)$ & $\PP(Y=1 \mid X=0)$ & $\Delta$ \\
         \midrule
-        Femme & $0.136$ & $0.146$ & $-0.010$ \\
-        Marié(e) & $0.361$ & $0.054$ & $+0.307$ \\
-        Blanc & $0.147$ & $0.119$ & $+0.028$ \\
-        Diplôme $\geq$ Bachelor & $0.614$ & $0.072$ & $+0.541$ \\
-        High school / College & $0.227$ & $0.062$ & $+0.165$ \\
+        Femme & $0{,}136$ & $0{,}146$ & $-0{,}010$ \\
+        Marié(e) & $0{,}361$ & $0{,}054$ & $+0{,}307$ \\
+        Blanc & $0{,}147$ & $0{,}119$ & $+0{,}028$ \\
+        Diplôme $\geq$ Bachelor & $0{,}614$ & $0{,}072$ & $+0{,}541$ \\
+        High school / College & $0{,}227$ & $0{,}062$ & $+0{,}165$ \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1523,18 +1523,18 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
         \toprule
         \textbf{Variable} & $D_1$ & $D_9$ & $\PP(D_1)$ & $\Delta_{D_1 \to D_9}$ \\
         \midrule
-        Âge & 22 & 57 & $0.089$ & $+0.142$ \\
-        Heures / semaine & 25 & 55 & $0.092$ & $+0.114$ \\
+        Âge & 22 & 57 & $0{,}089$ & $+0{,}142$ \\
+        Heures / semaine & 25 & 55 & $0{,}092$ & $+0{,}114$ \\
         \bottomrule
     \end{tabular}
 \end{center}
 
 \begin{itemize}
 
-\item L'âge a un \textbf{potentiel d'influence notable} : $+14.2$ points
+\item L'âge a un \textbf{potentiel d'influence notable} : $+14{,}2$ points
   entre 22 et 57 ans.\newline
 
-\item Les heures travaillées ont un effet comparable : $+11.4$ points
+\item Les heures travaillées ont un effet comparable : $+11{,}4$ points
   entre 25 et 55 heures/semaine.
 
 \end{itemize}
@@ -1583,7 +1583,7 @@ probabilité de revenu élevé de \textbf{7\% à 61\%}.
       s &= \sum_i X_i' \frac{\varphi_i(y_i - \Phi_i)}{\Phi_i(1-\Phi_i)}, \quad I = \sum_i X_i'X_i \frac{\varphi_i^2}{\Phi_i(1-\Phi_i)}
   \end{align*}
 
-\item \textbf{Conversion} : $\beta_{\text{Probit}} \approx 0.55 \times
+\item \textbf{Conversion} : $\beta_{\text{Probit}} \approx 0{,}55 \times
   \beta_{\text{Logit}}$.
 
 \end{itemize}

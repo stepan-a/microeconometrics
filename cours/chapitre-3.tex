@@ -11,7 +11,7 @@
 \usepackage{pgfplots}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\pgfplotsset{compat=1.18}
+\pgfplotsset{compat=1.18, /pgf/number format/.cd, use comma, 1000 sep={\,}}
 
 % Police serif pour les mathématiques
 \usefonttheme[onlymath]{serif}
@@ -420,7 +420,7 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
 
 \begin{itemize}
 
-\item \textbf{Idée :} Approximer $\ell(\theta)$ par une fonction quadratique au voisinage de $\theta_{(p)}$, puis maximiser cette approximation.\newline
+\item \textbf{Idée :} approximer $\ell(\theta)$ par une fonction quadratique au voisinage de $\theta_{(p)}$, puis maximiser cette approximation.\newline
 
 \item Développement de Taylor (ordre 2) :
   \[
@@ -539,7 +539,7 @@ Newton-Raphson converge souvent en \textbf{3 à 5 itérations} pour des problèm
 
 \item Le calcul du hessien $H(\theta)$ peut être complexe analytiquement ou coûteux numériquement.\newline
 
-\item \textbf{Idée :} Utiliser l'égalité de la matrice d'information :
+\item \textbf{Idée :} utiliser l'égalité de la matrice d'information :
   \[
   \mathbb{E}\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = \mathbb{E}\left[\frac{\partial \ln f}{\partial \theta}\frac{\partial \ln f}{\partial \theta'}\right]
   \]
@@ -646,7 +646,7 @@ BHHH fait des \textbf{pas plus petits} que Newton-Raphson $\Rightarrow$ plus d'i
 
 \begin{itemize}
 
-\item \textbf{Idée :} Raffinement de BHHH. Remplacer les produits croisés du score par leur espérance mathématique (information de Fisher).\newline
+\item \textbf{Idée :} raffinement de BHHH. Remplacer les produits croisés du score par leur espérance mathématique (information de Fisher).\newline
 
 \item Approximation :
   \[
@@ -737,7 +737,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \begin{itemize}
 
-\item \textbf{Solution :} Modifier le hessien pour le rendre défini négatif, tout en restant aussi proche que possible de l'original.\newline
+\item \textbf{Solution :} modifier le hessien pour le rendre défini négatif, tout en restant aussi proche que possible de l'original.\newline
 
 \item On remplace $H(\theta_{(p)})$ par :
   \[
@@ -800,7 +800,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \begin{itemize}
 
-\item Commencer avec une petite valeur : $\alpha = 0.01$ ou $0.1$.\newline
+\item Commencer avec une petite valeur : $\alpha = 0{,}01$ ou $0{,}1$.\newline
 
 \item Observer l'évolution de $\mu_H$ au fil des itérations :
   \begin{itemize}
@@ -809,7 +809,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
     \item Valeur correcte : comportement intermédiaire\newline
   \end{itemize}
 
-\item L'algorithme peut être sensible à de petites variations de $\alpha$ (ex. : $\alpha = 0.1$ fonctionne, $\alpha = 0.2$ diverge).\newline
+\item L'algorithme peut être sensible à de petites variations de $\alpha$ (ex. : $\alpha = 0{,}1$ fonctionne, $\alpha = 0{,}2$ diverge).\newline
 
 \item Une fois $\alpha$ trouvé pour un échantillon, on le garde généralement constant.
 
@@ -1314,12 +1314,12 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 
 \item Schémas classiques :
   \begin{itemize}
-    \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0.9, \, 0.99)$\newline
+    \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0{,}9 \,;\, 0{,}99)$\newline
     \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (convergence théorique garantie)\newline
     \item \textbf{Linéaire :} $T_p = T_0\left(1 - \dfrac{p}{P}\right)$, \quad $P$ = nombre total d'itérations\newline
   \end{itemize}
 
-\item En pratique, le schéma géométrique avec $\alpha \approx 0.95$ est le plus utilisé.
+\item En pratique, le schéma géométrique avec $\alpha \approx 0{,}95$ est le plus utilisé.
 
 \end{itemize}
 
@@ -1423,7 +1423,7 @@ L'acceptation occasionnelle de dégradations permet de \textbf{franchir les vall
     \item $r_1, r_2 \sim \mathcal{U}(0,1)$ : aléa à chaque itération\newline
   \end{itemize}
 
-\item Valeurs classiques : $\omega = 0.7$, $c_1 = c_2 = 1.5$, $N_p = 20$--$50$.\newline
+\item Valeurs classiques : $\omega = 0{,}7$, $c_1 = c_2 = 1{,}5$, $N_p = 20$--$50$.\newline
 
 \item \textbf{Avantages :}
   \begin{itemize}
@@ -1573,7 +1573,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
 
 \begin{itemize}
 
-\item \textbf{Objectif :} Éviter toute intervention manuelle après vérification $\Rightarrow$ source d'erreurs.\newline
+\item \textbf{Objectif :} éviter toute intervention manuelle après vérification $\Rightarrow$ source d'erreurs.\newline
 
 \item \textbf{Bonnes pratiques :}
   \begin{itemize}
