@@ -546,13 +546,42 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \end{frame}
 
+\begin{frame}{Normalité asymptotique -- Borne de Cramér-Rao}
+
+\begin{alertblock}{Théorème (Cramér-Rao)}
+Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \succeq I_N(\theta)^{-1}$ (différence semi-définie positive).
+\end{alertblock}
+
+\begin{itemize}
+
+\item \textbf{Preuve} (cas scalaire), avec $L(y; \theta)$ la densité de l'échantillon et $s(\theta) = \partial \ln L / \partial \theta$ :
+  \begin{itemize}
+    \item $T$ est sans biais : $\int T(y) \, L(y; \theta) \, \dd y = \theta$ pour tout $\theta$. En dérivant :
+      \(
+      \int T(y) \, \dfrac{\partial L(y; \theta)}{\partial \theta} \, \dd y = \E_\theta\left[ T \, s(\theta) \right] = 1
+      \)\newline
+    \item comme $\E_\theta[s(\theta)] = 0$, on a $\Cov_\theta\left( T, s(\theta) \right) = 1$ ;\newline
+    \item par Cauchy-Schwarz :
+      \(
+      1 = \Cov_\theta\left( T, s(\theta) \right)^2 \leq \Var_\theta[T] \, \Var_\theta[s(\theta)] = \Var_\theta[T] \, I_N(\theta)
+      \)
+  \end{itemize}
+
+\item La borne est atteinte si et seulement si $T - \theta$ est proportionnel au score : c'est le cas de $\bar{y}$ pour les lois de Bernoulli et de Poisson (chapitre 3).\newline
+
+\item Pour un estimateur de biais $b(\theta)$, la borne devient $\left( 1 + b'(\theta) \right)^2 / I_N(\theta)$.
+
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Normalité asymptotique -- Efficacité}
 
 \begin{itemize}
 
 \item La variance asymptotique de $\hat{\theta}_N$ est $I_N(\theta_0)^{-1}$ : c'est la \textbf{borne de Cramér-Rao}.\newline
 
-\item Pour un estimateur \textbf{sans biais}, la borne de Cramér-Rao est la plus petite variance possible. L'EMV est en général biaisé à distance finie, mais :
+\item La borne ne s'applique qu'aux estimateurs \textbf{sans biais}. L'EMV est en général biaisé à distance finie, mais :
   \begin{itemize}
     \item la loi limite de $\sqrt{N}(\hat{\theta}_N - \theta_0)$ est centrée ;\newline
     \item sa variance asymptotique atteint la borne.
