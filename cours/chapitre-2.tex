@@ -546,6 +546,56 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \end{frame}
 
+\begin{frame}{Normalité asymptotique -- Simulation}
+
+Loi exponentielle, $\lambda_0 = 1$ : $\hat{\lambda} = 1/\bar{y}$ et $I_1(\lambda) = 1/\lambda^2$, donc $\sqrt{N}(\hat{\lambda} - \lambda_0) \dlim \mathcal{N}(0, 1)$. Histogrammes de $\sqrt{N}(\hat{\lambda} - \lambda_0)$ sur 20~000 échantillons simulés, et densité limite en rouge :
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=5.4cm, height=3.7cm,
+  xmin=-4, xmax=6, ymin=0, ymax=0.5,
+  axis lines=left,
+  xtick={-2,0,2,4}, ytick={0,0.2,0.4},
+  tick label style={font=\scriptsize},
+  title={$N = 10$}, title style={font=\small},
+]
+\addplot[ybar interval, fill=lightblue, draw=darkblue!60] table[x=x, y=n10] {chapitre-2-simulation.dat};
+\addplot[darkred, thick, domain=-4:6, samples=120] {exp(-x^2/2)/sqrt(2*pi)};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[
+  width=5.4cm, height=3.7cm,
+  xmin=-4, xmax=6, ymin=0, ymax=0.5,
+  axis lines=left,
+  xtick={-2,0,2,4}, ytick={0,0.2,0.4},
+  tick label style={font=\scriptsize},
+  title={$N = 50$}, title style={font=\small},
+]
+\addplot[ybar interval, fill=lightblue, draw=darkblue!60] table[x=x, y=n50] {chapitre-2-simulation.dat};
+\addplot[darkred, thick, domain=-4:6, samples=120] {exp(-x^2/2)/sqrt(2*pi)};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[
+  width=5.4cm, height=3.7cm,
+  xmin=-4, xmax=6, ymin=0, ymax=0.5,
+  axis lines=left,
+  xtick={-2,0,2,4}, ytick={0,0.2,0.4},
+  tick label style={font=\scriptsize},
+  title={$N = 500$}, title style={font=\small},
+]
+\addplot[ybar interval, fill=lightblue, draw=darkblue!60] table[x=x, y=n500] {chapitre-2-simulation.dat};
+\addplot[darkred, thick, domain=-4:6, samples=120] {exp(-x^2/2)/sqrt(2*pi)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Pour $N = 10$, la loi est asymétrique et décalée : espérance $\sqrt{N}/(N-1) \approx 0{,}35$, variance $N^3/\bigl((N-1)^2(N-2)\bigr) \approx 1{,}54$. Pour $N = 500$, la loi limite est une très bonne approximation. {\scriptsize (Code : \texttt{codes/simulation\_emv\_exponentielle.py}.)}
+
+\end{frame}
+
 \begin{frame}{Normalité asymptotique -- Borne de Cramér-Rao}
 
 \begin{alertblock}{Théorème (Cramér-Rao)}
