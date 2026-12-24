@@ -16,38 +16,35 @@
 \tableofcontents
 \end{frame}
 
-\begin{frame}{Vue d'ensemble}
+\begin{frame}{Introduction -- Vue d'ensemble}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            \begin{block}{\textbf{PARTIE I} — Variables explicatives}
-                \small
-                Variables qualitatives \textbf{à droite} de l'équation
-                \vspace{0.2cm}
-                \begin{itemize}
-                    \item Modèle sans terme constant
-                    \item Modèle avec terme constant
-                    \item Modèle avec variables explicatives
-                    \item Modèle avec produits croisés
-                \end{itemize}
-            \end{block}
+            \small
+            \textbf{PARTIE I -- Variables explicatives}\newline
+            Variables qualitatives \textbf{à droite} de l'équation
+            \begin{itemize}
+                \item Modèle sans terme constant\newline
+                \item Modèle avec terme constant\newline
+                \item Modèle avec variables explicatives\newline
+                \item Modèle avec produits croisés
+            \end{itemize}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{block}{\textbf{PARTIE II} — Variables expliquées}
-                \small
-                Variables qualitatives \textbf{à gauche} de l'équation
-                \vspace{0.2cm}
-                \begin{itemize}
-                    \item Variables dichotomiques
-                    \item Variables polytomiques ordonnées
-                    \item Variables de comptage
-                    \item Variables censurées/tronquées
-                \end{itemize}
-            \end{block}
+            \small
+            \textbf{PARTIE II -- Variables expliquées}\newline
+            Variables qualitatives \textbf{à gauche} de l'équation
+            \begin{itemize}
+                \item Variables dichotomiques\newline
+                \item Variables polytomiques ordonnées\newline
+                \item Variables polytomiques non ordonnées\newline
+                \item Variables de comptage\newline
+                \item Variables censurées (non traitées)
+            \end{itemize}
         \end{column}
     \end{columns}
-    
-    \vspace{0.5cm}
-    
+
+    \vspace{0.1cm}
+
     \begin{center}
         \begin{tikzpicture}
             \node[rectangle, draw=darkblue, fill=lightblue, rounded corners, minimum width=4cm, minimum height=0.8cm] (exp) at (0,0) {$y_i = f(\textcolor{darkblue}{D_i}, X_i) + u_i$};
@@ -65,37 +62,31 @@
 
 \section{Les variables qualitatives explicatives}
 
-\begin{frame}{Introduction}
-    \begin{block}{Contexte}
-        Les variables qualitatives explicatives sont omniprésentes en économie appliquée :
+\begin{frame}{Explicatives -- Contexte}
+    \begin{itemize}
+        \item Les variables qualitatives explicatives sont omniprésentes en économie appliquée :
         \begin{itemize}
-            \item Économie du travail : genre, niveau de diplôme, catégorie socio-professionnelle
-            \item Économie de l'innovation : secteur d'activité, région, taille d'entreprise
-            \item Économie industrielle : appartenance à un groupe, type de marché
+            \item économie du travail : genre, niveau de diplôme, catégorie socio-professionnelle ;\newline
+            \item économie de l'innovation : secteur d'activité, région, taille d'entreprise ;\newline
+            \item économie industrielle : appartenance à un groupe, type de marché.
         \end{itemize}
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Objectif}
-        Comprendre l'interprétation des coefficients des variables qualitatives dans le modèle linéaire et ses extensions.
-    \end{block}
+
+        \item \textbf{Objectif} : comprendre l'interprétation des coefficients des variables qualitatives dans le modèle linéaire et ses extensions.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Deux utilisations principales}
+\begin{frame}{Explicatives -- Deux utilisations principales}
     \begin{enumerate}
-        \item \textbf{Effets fixes catégoriels} : indicatrices d'appartenance à un groupe
+        \item \textbf{Effets fixes catégoriels} : indicatrices d'appartenance à un groupe.
         \begin{itemize}
-            \item Les coefficients s'interprètent comme des \alert{écarts moyens} par rapport à une modalité de référence
-            \item Ils ne représentent plus des dérivées (qui n'existent pas)
+            \item Les coefficients s'interprètent comme des \textbf{écarts moyens} par rapport à une modalité de référence.\newline
+            \item Ils ne représentent plus des dérivées (qui n'existent pas).
         \end{itemize}
-        
-        \vspace{0.4cm}
-        
-        \item \textbf{Approximation de fonctions non linéaires} : 
+
+        \item \textbf{Approximation de fonctions non linéaires} : on découpe une variable continue en intervalles, et on remplace la variable par les indicatrices des intervalles.
         \begin{itemize}
-            \item Découpage d'une variable continue en intervalles
-            \item Estimation d'une relation non paramétrique par morceaux
+            \item Exemple : l'âge en classes $]a_{j-1}, a_j]$, avec $D_{ji} = 1$ si l'âge de l'individu $i$ est dans la classe $j$.\newline
+            \item La relation entre $y$ et l'âge est alors approchée par une \textbf{fonction en escalier}, sans forme fonctionnelle imposée : chaque marche est la moyenne de $y$ dans la classe (voir l'estimateur des MCO ci-dessous).
         \end{itemize}
     \end{enumerate}
 \end{frame}
@@ -104,114 +95,97 @@
 
 \subsection{Modèle sans terme constant}
 
-\begin{frame}{Modèle sans terme constant : formalisation}
-    \begin{definition}[Variable qualitative polytomique]
-        Soit une variable qualitative à $p$ modalités. Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
+\begin{frame}{Sans constante -- Formalisation}
+    \begin{itemize}
+        \item \textbf{Variable qualitative} à $p$ modalités (groupes). Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
         \[
         G_j = \{i : \text{individu } i \text{ appartient au groupe } j\}, \quad j = 1, \ldots, p
         \]
-        où les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$.
-    \end{definition}
-    
-    \vspace{0.3cm}
-    
-    \begin{definition}[Indicatrices]
-        Les variables dichotomiques associées sont définies par :
+
+        \item Les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$.\newline
+
+        \item \textbf{Indicatrices} associées :
         \[
         D_{ji} = \begin{cases}
             1 & \text{si } i \in G_j \\
             0 & \text{si } i \notin G_j
         \end{cases}, \quad i = 1, \ldots, N
         \]
-    \end{definition}
+
+        \item Dans toute la partie I, $j$ et $k$ désignent des groupes, $i$ et $i'$ des individus.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Propriétés fondamentales des indicatrices}
-    \begin{propriete}
-        Les variables indicatrices vérifient les propriétés suivantes :
-        \begin{enumerate}
-            \item \textbf{Idempotence} : $D_{ji}^2 = D_{ji}$ \quad (car $0^2 = 0$ et $1^2 = 1$)
-            
-            
-            \item \textbf{Exclusivité mutuelle} : $D_{ji} \cdot D_{ki} = 0$ pour tout $j \neq k$
-            
-            
-            \item \textbf{Effectif du groupe} : $\displaystyle\sum_{i=1}^{N} D_{ji} = N_j$
-            
-            
-            \item \textbf{Fréquence du groupe} : $\displaystyle\frac{1}{N} \sum_{i=1}^{N} D_{ji} = \frac{N_j}{N}$
-        \end{enumerate}
-    \end{propriete}
-    
-    \begin{remarque}
-        La propriété 4 montre que pour les indicatrices, la moyenne arithmétique calcule des pourcentages.
-    \end{remarque}
+\begin{frame}{Sans constante -- Propriétés des indicatrices}
+    \begin{itemize}
+        \item \textbf{Idempotence} : $D_{ji}^2 = D_{ji}$ \quad (car $0^2 = 0$ et $1^2 = 1$).\newline
+
+        \item \textbf{Exclusivité mutuelle} : $D_{ji} \cdot D_{ki} = 0$ pour tout $j \neq k$.\newline
+
+        \item \textbf{Effectif du groupe} : $\displaystyle\sum_{i=1}^{N} D_{ji} = N_j$.\newline
+
+        \item \textbf{Fréquence du groupe} : $\displaystyle\frac{1}{N} \sum_{i=1}^{N} D_{ji} = \frac{N_j}{N}$.\newline
+
+        \item La moyenne arithmétique d'une indicatrice est donc une \textbf{proportion}.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Le modèle linéaire avec indicatrices}
-    \begin{block}{Spécification}
-        Le modèle linéaire s'écrit :
+\begin{frame}{Sans constante -- Modèle linéaire avec indicatrices}
+    \begin{itemize}
+        \item Le modèle linéaire s'écrit :
         \[
-        y_i = \sum_{j=1}^{p} b_j D_{ji} + u_i, \quad i = 1, \ldots, N
+        y_i = \sum_{j=1}^{p} \beta_j D_{ji} + u_i, \quad i = 1, \ldots, N
         \]
-        avec les hypothèses classiques sur les perturbations :
+
+        \item Hypothèses classiques sur les perturbations :
         \[
-        \E[u_i \mid D_{1i}, \ldots, D_{pi}] = 0, \quad \E[u_i^2] = \sigma_u^2, \quad \E[u_i u_j] = 0 \text{ pour } i \neq j
+        \E[u_i \mid D_{1i}, \ldots, D_{pi}] = 0, \quad \E[u_i^2] = \sigma_u^2, \quad \E[u_i u_{i'}] = 0 \text{ pour } i \neq i'
         \]
-    \end{block}
-    
-    
-    \begin{proposition}[Interprétation des coefficients]
-        L'espérance conditionnelle dans le groupe $j$ est $\E[y_i \mid D_{1i}, \ldots, D_{pi}] = b_j$ pour $i \in G_j$ : les coefficients représentent donc les \alert{moyennes conditionnelles par groupe}.
-    \end{proposition}
+
+        \item \textbf{Interprétation} : l'espérance conditionnelle dans le groupe $j$ est $\E[y_i \mid D_{1i}, \ldots, D_{pi}] = \beta_j$ pour $i \in G_j$. Les coefficients sont donc les \textbf{moyennes conditionnelles par groupe}.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Différence entre groupes}
-    \begin{corollary}
-        La différence entre deux coefficients s'interprète comme la différence des espérances conditionnelles :
+\begin{frame}{Sans constante -- Différence entre groupes}
+    \begin{itemize}
+        \item La différence entre deux coefficients s'interprète comme la différence des espérances conditionnelles :
         \[
-        b_j - b_k = \E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]
+        \beta_j - \beta_k = \E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]
         \]
-    \end{corollary}
-    
-    \vspace{0.5cm}
-    
-    \begin{alertblock}{Distinction avec les variables quantitatives}
+
+        \item \textbf{Distinction avec les variables quantitatives} :
         \begin{itemize}
-            \item Variables \textbf{quantitatives} : $b_j = \frac{\partial \E[y]}{\partial x_j}$ (dérivée)
-            \item Variables \textbf{qualitatives} : $b_j = \E[y \mid \text{groupe } j]$ (moyenne conditionnelle)
+            \item variable \textbf{quantitative} $x_i$ de coefficient $\beta$ : $\beta = \partial \E[y_i \mid x_i] / \partial x_i$ (dérivée) ;\newline
+            \item variable \textbf{qualitative} : $\beta_j = \E[y_i \mid i \in G_j]$ (moyenne conditionnelle).
         \end{itemize}
-    \end{alertblock}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Écriture matricielle}
-    \begin{block}{Notation}
-        Pour chaque individu $i$, on définit le vecteur ligne :
+\begin{frame}{Sans constante -- Écriture matricielle}
+    \begin{itemize}
+        \item Pour chaque individu $i$, on définit le vecteur ligne des indicatrices et le vecteur des paramètres :
         \[
-        D_i = (D_{1i}, D_{2i}, \ldots, D_{pi})_{1 \times p}
+        D_i = (D_{1i}, D_{2i}, \ldots, D_{pi})_{1 \times p}, \qquad
+        \beta = \begin{pmatrix} \beta_1 \\ \beta_2 \\ \vdots \\ \beta_p \end{pmatrix}_{p \times 1}
         \]
-        et le vecteur des paramètres :
+
+        \item Le modèle individuel s'écrit :
         \[
-        b = \begin{pmatrix} b_1 \\ b_2 \\ \vdots \\ b_p \end{pmatrix}_{p \times 1}
+        y_i = D_i \beta + u_i, \quad i = 1, \ldots, N
         \]
-    \end{block}
-    
-    Le modèle individuel s'écrit :
-    \[
-    y_i = D_i b + u_i, \quad i = 1, \ldots, N
-    \]
+
+        \item Pour un groupe $j$, on note $\bm{D}_j = (D_{j1}, \ldots, D_{jN})'$ le vecteur \textbf{colonne} $(N \times 1)$ de l'indicatrice sur tout l'échantillon, à ne pas confondre avec la ligne $D_i$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Estimateur des MCO : dérivation (1/2)}
-    \begin{block}{Formule générale}
-        L'estimateur des MCO est :
+\begin{frame}{Sans constante -- Estimateur des MCO (1/2)}
+    \begin{itemize}
+        \item L'estimateur des MCO est :
         \[
-        \hat{b} = \left( \sum_{i=1}^{N} D_i' D_i \right)^{-1} \sum_{i=1}^{N} D_i' y_i
+        \hat{\beta} = \left( \sum_{i=1}^{N} D_i' D_i \right)^{-1} \sum_{i=1}^{N} D_i' y_i
         \]
-    \end{block}
-    
-    \begin{block}{Calcul de $D_i' D_i$}
-        En utilisant l'idempotence et l'exclusivité mutuelle :
+
+        \item \textbf{Calcul de $D_i' D_i$}, avec l'idempotence et l'exclusivité mutuelle :
         \[
         D_i' D_i = \begin{pmatrix} D_{1i} \\ \vdots \\ D_{pi} \end{pmatrix} (D_{1i}, \ldots, D_{pi}) = \begin{pmatrix}
             D_{1i} & 0 & \cdots & 0 \\
@@ -220,11 +194,12 @@
             0 & 0 & \cdots & D_{pi}
         \end{pmatrix}
         \]
-    \end{block}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Estimateur des MCO : dérivation (2/2)}
-    \begin{block}{Somme sur les individus}
+\begin{frame}{Sans constante -- Estimateur des MCO (2/2)}
+    \begin{itemize}
+        \item \textbf{Somme sur les individus} :
         \[
         \sum_{i=1}^{N} D_i' D_i = \begin{pmatrix}
             N_1 & 0 & \cdots & 0 \\
@@ -234,20 +209,19 @@
         \end{pmatrix}
         \]
         où $N_j = \sum_{i=1}^{N} D_{ji}$ est l'effectif du groupe $j$.
-    \end{block}
-    
-    \begin{theorem}[Estimateur MCO]
-        L'estimateur des MCO des coefficients est :
+    \end{itemize}
+
+    \begin{alertblock}{Estimateur des MCO}
         \[
-        \hat{b}_j = \frac{1}{N_j} \sum_{i \in G_j} y_i = \bar{y}_j
+        \hat{\beta}_j = \frac{1}{N_j} \sum_{i \in G_j} y_i = \bar{y}_j, \qquad j = 1, \ldots, p
         \]
-        C'est-à-dire la \alert{moyenne arithmétique de $y$ dans chaque groupe}.
-    \end{theorem}
+        L'estimateur est la moyenne arithmétique de $y$ dans chaque groupe.
+    \end{alertblock}
 \end{frame}
 
-\begin{frame}{Démonstration détaillée}
-    \begin{proof}
-        Pour le second membre de l'estimateur :
+\begin{frame}{Sans constante -- Démonstration}
+    \begin{itemize}
+        \item Second membre de l'estimateur :
         \[
         \sum_{i=1}^{N} D_i' y_i = \begin{pmatrix}
             \sum_{i=1}^{N} D_{1i} y_i \\
@@ -259,12 +233,10 @@
             \sum_{i \in G_p} y_i
         \end{pmatrix}
         \]
-        
-        \vspace{0.2cm}
-        
-        En combinant avec l'inverse de la matrice diagonale :
+
+        \item En combinant avec l'inverse de la matrice diagonale :
         \[
-        \hat{b} = \begin{pmatrix}
+        \hat{\beta} = \begin{pmatrix}
             1/N_1 & & 0 \\
             & \ddots & \\
             0 & & 1/N_p
@@ -278,343 +250,285 @@
             \bar{y}_p
         \end{pmatrix}
         \]
-    \end{proof}
+    \end{itemize}
 \end{frame}
 
 % --------------------------------------------
 
 \subsection{Modèle avec terme constant}
 
-\begin{frame}{Le problème de la multicolinéarité parfaite}
-    \begin{alertblock}{Observation clé}
-        Le terme constant $e = (1, \ldots, 1)'$ (vecteur de uns, de dimension $N \times 1$) est égal à la somme des indicatrices :
+\begin{frame}{Avec constante -- Multicolinéarité parfaite}
+    \begin{itemize}
+        \item Le terme constant $e = (1, \ldots, 1)'$ (vecteur de uns, de dimension $N \times 1$) est égal à la somme des vecteurs colonnes d'indicatrices :
         \[
-        e = \sum_{j=1}^{p} D_j
+        e = \sum_{j=1}^{p} \bm{D}_j
         \]
-        car tout individu appartient exactement à un groupe.
-    \end{alertblock}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Conséquence}
-        Dans un modèle avec terme constant, il faut \alert{retirer une indicatrice} pour éviter la multicolinéarité parfaite. Cette modalité devient la \textbf{modalité de référence}.
-    \end{block}
+        car tout individu appartient à exactement un groupe.\newline
+
+        \item \textbf{Conséquence} : dans un modèle avec terme constant, il faut \textbf{retirer une indicatrice} pour éviter la multicolinéarité parfaite. Cette modalité devient la \textbf{modalité de référence}.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Modèle avec modalité de référence}
-    \begin{block}{Spécification}
-        Si l'on retire la modalité $k$, le modèle devient :
+\begin{frame}{Avec constante -- Modalité de référence}
+    \begin{itemize}
+        \item Si l'on retire la modalité $k$, le modèle devient :
         \[
         y_i = c_0 + \sum_{j \neq k} c_j D_{ji} + u_i
         \]
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{proposition}[Relation avec le modèle complet]
-        Les coefficients $c$ sont reliés aux coefficients $b$ du modèle sans constante par :
+
+        \item \textbf{Relation avec le modèle sans constante} : les coefficients $c$ sont reliés aux coefficients $\beta$ par
         \begin{align*}
-            c_0 &= b_k \quad \text{(coefficient de la modalité de référence)} \\
-            c_j &= b_j - b_k \quad \text{pour } j \neq k \quad \text{(écart à la référence)}
+            c_0 &= \beta_k \quad \text{(coefficient de la modalité de référence)} \\
+            c_j &= \beta_j - \beta_k \quad \text{pour } j \neq k \quad \text{(écart à la référence)}
         \end{align*}
-    \end{proposition}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Démonstration}
+\begin{frame}{Avec constante -- Démonstration}
     \small
-    \begin{proof}
-        La prévision du modèle avec constante s'écrit $\hat{y} = c_0 e + \sum_{j \neq k} c_j D_j$. En remplaçant $e = \sum_{j=1}^{p} D_j$ :
+    \begin{itemize}
+        \item La prévision du modèle avec constante s'écrit $\hat{y} = c_0 e + \sum_{j \neq k} c_j \bm{D}_j$. En remplaçant $e = \sum_{j=1}^{p} \bm{D}_j$ :
         \begin{align*}
-            \hat{y} &= c_0 \sum_{j=1}^{p} D_j + \sum_{j \neq k} c_j D_j \\
-            &= (c_0 + c_1) D_1 + \cdots + c_0 D_k + \cdots + (c_0 + c_p) D_p
+            \hat{y} &= c_0 \sum_{j=1}^{p} \bm{D}_j + \sum_{j \neq k} c_j \bm{D}_j \\
+            &= (c_0 + c_1) \bm{D}_1 + \cdots + c_0 \bm{D}_k + \cdots + (c_0 + c_p) \bm{D}_p
         \end{align*}
-        
-        La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{p} b_j D_j$. Les deux modèles engendrent le même espace (celui des $D_j$, puisque $e = \sum_j D_j$) : leurs prévisions MCO coïncident. Les $D_j$ étant linéairement indépendants, la décomposition est unique et on identifie :
+
+        \item La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{p} \beta_j \bm{D}_j$. Les deux modèles engendrent le même espace (celui des $\bm{D}_j$, puisque $e = \sum_j \bm{D}_j$) : leurs prévisions MCO coïncident.\newline
+
+        \item Les $\bm{D}_j$ étant linéairement indépendants, la décomposition est unique et on identifie :
         \[
-        c_0 + c_j = b_j \text{ pour } j \neq k \quad \text{et} \quad c_0 = b_k
+        c_0 + c_j = \beta_j \text{ pour } j \neq k \quad \text{et} \quad c_0 = \beta_k
         \]
-    \end{proof}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Interprétation des coefficients}
-    \begin{block}{Résumé}
-        \begin{center}
-            \begin{tabular}{ll}
-                \toprule
-                \textbf{Coefficient} & \textbf{Interprétation} \\
-                \midrule
-                $c_0$ & Moyenne du groupe de référence $k$ : $\E[y_i \mid i \in G_k]$ \\
-                $c_j$ & Écart par rapport à la référence : $\E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]$ \\
-                \bottomrule
-            \end{tabular}
-        \end{center}
-    \end{block}
-    
+\begin{frame}{Avec constante -- Interprétation des coefficients}
+    \begin{center}
+        \begin{tabular}{ll}
+            \toprule
+            \textbf{Coefficient} & \textbf{Interprétation} \\
+            \midrule
+            $c_0$ & Moyenne du groupe de référence $k$ : $\E[y_i \mid i \in G_k]$ \\
+            $c_j$ & Écart par rapport à la référence : $\E[y_i \mid i \in G_j] - \E[y_i \mid i \in G_k]$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
     \vspace{0.4cm}
-    
-    \begin{alertblock}{Importance pratique}
-        Il est \alert{indispensable} d'indiquer explicitement la modalité de référence retirée dans les tableaux de régression pour permettre une interprétation correcte des résultats.
-    \end{alertblock}
+
+    Il est \textbf{indispensable} d'indiquer explicitement la modalité de référence retirée dans les tableaux de régression pour permettre une interprétation correcte des résultats.
 \end{frame}
 
-\begin{frame}{Tests statistiques}
-    \begin{remarque}[Test de Fisher]
-        Le test de Fisher sur le modèle avec terme constant teste l'hypothèse :
+\begin{frame}{Avec constante -- Tests statistiques}
+    \begin{itemize}
+        \item \textbf{Test de Fisher} : sur le modèle avec terme constant, il teste l'hypothèse
         \[
         H_0 : c_1 = c_2 = \cdots = c_{k-1} = c_{k+1} = \cdots = c_p = 0
         \]
-        Ce qui équivaut à :
+        ce qui équivaut à
         \[
         H_0 : \E[y_i \mid i \in G_j] = \E[y_i \mid i \in G_k] \quad \forall j \neq k
         \]
-        C'est un \alert{test d'égalité des moyennes entre tous les groupes}.
-    \end{remarque}
-    
-    \vspace{0.3cm}
-    
-    \begin{remarque}[Test de Student]
-        Un test de Student sur $c_j$ teste l'égalité des moyennes entre le groupe $j$ et le groupe de référence $k$.
-    \end{remarque}
+        C'est un \textbf{test d'égalité des moyennes entre tous les groupes}.\newline
+
+        \item \textbf{Test de Student} : un test sur $c_j$ teste l'égalité des moyennes entre le groupe $j$ et le groupe de référence $k$.
+    \end{itemize}
 \end{frame}
 
 % --------------------------------------------
 
 \subsection{Modèle avec variables explicatives}
 
-\begin{frame}{Extension avec variables quantitatives}
-    \begin{block}{Spécification}
-        On introduit un vecteur ligne de variables explicatives $X_i$ :
+\begin{frame}{Avec $X$ -- Spécification}
+    \begin{itemize}
+        \item On introduit un vecteur ligne de variables explicatives $X_i$ :
         \[
-        y_i = X_i a + D_i b + u_i, \qquad \E[u_i \mid X_i, D_i] = 0
+        y_i = X_i \gamma + D_i \beta + u_i, \qquad \E[u_i \mid X_i, D_i] = 0
         \]
-        où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times p)$.
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{proposition}[Espérance conditionnelle]
-        L'espérance conditionnelle dans le groupe $j$ est :
+        où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times p)$.\newline
+
+        \item \textbf{Espérance conditionnelle} dans le groupe $j$ :
         \[
-        \E[y_i \mid X_i, D_{ji} = 1] = X_i a + b_j
+        \E[y_i \mid X_i, D_{ji} = 1] = X_i \gamma + \beta_j
         \]
-    \end{proposition}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Interprétation}
-    \begin{corollary}
-        La différence entre les groupes $j$ et $k$, \alert{à $X$ fixé}, est :
+\begin{frame}{Avec $X$ -- Interprétation}
+    \begin{itemize}
+        \item La différence entre les groupes $j$ et $k$, \textbf{à $X$ fixé}, est :
         \begin{align*}
             &\E[y_i \mid X_i, D_{ji} = 1] - \E[y_i \mid X_i, D_{ki} = 1] \\
-            &\quad = (X_i a + b_j) - (X_i a + b_k) = b_j - b_k
+            &\quad = (X_i \gamma + \beta_j) - (X_i \gamma + \beta_k) = \beta_j - \beta_k
         \end{align*}
-    \end{corollary}
-    
-    \vspace{0.4cm}
-    
-    \begin{block}{Conclusion}
-        Les résultats précédents restent valables :
+
+        \item Les résultats précédents restent valables :
         \begin{itemize}
-            \item Avec une constante et $p-1$ indicatrices, le terme constant représente le coefficient de l'indicatrice retirée
-            \item Les autres coefficients mesurent l'écart à cette référence
-            \item Ces écarts sont \alert{contrôlés pour les autres variables} $X$
+            \item avec une constante et $p-1$ indicatrices, le terme constant représente le coefficient de l'indicatrice retirée ;\newline
+            \item les autres coefficients mesurent l'écart à cette référence ;\newline
+            \item ces écarts sont \textbf{contrôlés pour les autres variables} $X$.
         \end{itemize}
-    \end{block}
+    \end{itemize}
 \end{frame}
 
 % --------------------------------------------
 
 \subsection{Modèle avec produits croisés}
 
-\begin{frame}{Motivation : évaluation d'une politique}
-    \begin{block}{Contexte}
-        On étudie l'effet d'une mesure d'aide (affectée au hasard) sur une variable de performance $y_i$.
-    \end{block}
-    
-    \begin{definition}[Indicatrice de traitement]
+\begin{frame}{Interactions -- Évaluation d'une politique}
+    \begin{itemize}
+        \item On étudie l'effet d'une mesure d'aide (affectée au hasard) sur une variable de performance $y_i$.\newline
+
+        \item \textbf{Indicatrice de traitement} (deux groupes : dans cette section, $D_i$ est un \textbf{scalaire}) :
         \[
         D_i = \begin{cases}
             1 & \text{si l'individu } i \text{ est aidé} \\
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{definition}
-    
-    \begin{block}{Résultats potentiels}
-        Pour chaque individu, deux résultats potentiels :
+
+        \item \textbf{Résultats potentiels} : pour chaque individu, deux résultats possibles
         \begin{itemize}
-            \item $y_{0i}$ : performance si l'individu $i$ n'est pas aidé
-            \item $y_{1i}$ : performance si l'individu $i$ est aidé
+            \item $y_{0i}$ : performance si l'individu $i$ n'est pas aidé ;\newline
+            \item $y_{1i}$ : performance si l'individu $i$ est aidé.
         \end{itemize}
-    \end{block}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Effet causal du traitement}
-    \begin{definition}[Effet moyen du traitement]
-        L'effet causal recherché est :
+\begin{frame}{Interactions -- Effet causal du traitement}
+    \begin{itemize}
+        \item \textbf{Effet moyen du traitement} :
         \[
         \delta = \E[y_{1i} - y_{0i}]
         \]
-        C'est la moyenne des variations de performance associées à la mesure.
-    \end{definition}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Modélisation des résultats potentiels}
-        On suppose :
+        c'est la moyenne des variations de performance associées à la mesure.\newline
+
+        \item \textbf{Modélisation des résultats potentiels} :
         \begin{align*}
             y_{0i} &= a_0 + X_i c_0 + u_{0i} \\
             y_{1i} &= a_1 + X_i c_1 + u_{1i}
         \end{align*}
         où $X_i$ représente les déterminants de la performance, avec $\E[u_{0i} \mid X_i] = \E[u_{1i} \mid X_i] = 0$.
-    \end{block}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Variable observable}
-    \begin{block}{Problème fondamental de l'inférence causale}
-        On n'observe que l'un des deux résultats potentiels :
+\begin{frame}{Interactions -- Variable observable}
+    \begin{itemize}
+        \item \textbf{Problème fondamental de l'inférence causale} : on n'observe que l'un des deux résultats potentiels,
         \[
         y_i = D_i \cdot y_{1i} + (1 - D_i) \cdot y_{0i} = \begin{cases}
             y_{1i} & \text{si } D_i = 1 \\
             y_{0i} & \text{si } D_i = 0
         \end{cases}
         \]
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Modèle économétrique}
-        En substituant :
+
+        \item \textbf{Modèle économétrique}, en substituant :
         \begin{align*}
             y_i &= D_i(a_1 + X_i c_1 + u_{1i}) + (1-D_i)(a_0 + X_i c_0 + u_{0i}) \\
             &= a_0 + X_i c_0 + D_i \underbrace{(a_1 - a_0)}_{a} + D_i X_i \underbrace{(c_1 - c_0)}_{c} + u_i
         \end{align*}
-    \end{block}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Modèle avec interactions}
-    \begin{theorem}[Modèle avec produits croisés]
-        Le modèle économétrique s'écrit :
+\begin{frame}{Interactions -- Modèle avec produits croisés}
+    \begin{itemize}
+        \item Le modèle économétrique s'écrit :
         \[
         y_i = a_0 + X_i c_0 + D_i \cdot a + (D_i \otimes X_i) \cdot c + u_i
         \]
         où :
         \begin{itemize}
-            \item $a = a_1 - a_0$ : effet du traitement à $X = 0$
-            \item $c = c_1 - c_0$ : modification des pentes par le traitement
-            \item $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ : perturbation composite
+            \item $a = a_1 - a_0$ : effet du traitement à $X = 0$ ;\newline
+            \item $c = c_1 - c_0$ : modification des pentes par le traitement ;\newline
+            \item $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ : perturbation composite.
         \end{itemize}
-    \end{theorem}
-    
-    \vspace{0.3cm}
-    
-    \begin{alertblock}{Hétérogénéité des effets}
-        Ce modèle autorise une hétérogénéité de l'effet du traitement selon les caractéristiques $X_i$.
-    \end{alertblock}
+
+        \item \textbf{Hétérogénéité des effets} : ce modèle autorise un effet du traitement qui varie selon les caractéristiques $X_i$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Rappel : le produit de Kronecker}
-    \begin{definition}[Produit de Kronecker]
-        Soient $A = (a_{ij})$ une matrice de dimension $(m \times n)$ et $B$ une matrice de dimension $(p \times q)$. Le \alert{produit de Kronecker} $A \otimes B$ est la matrice de dimension $(mp \times nq)$ définie par blocs :
+\begin{frame}{Interactions -- Rappel : le produit de Kronecker}
+    \begin{itemize}
+        \item Soient $A = (a_{rs})$ une matrice de dimension $(m_1 \times n_1)$ et $B$ une matrice de dimension $(m_2 \times n_2)$. Le \textbf{produit de Kronecker} $A \otimes B$ est la matrice de dimension $(m_1 m_2 \times n_1 n_2)$ définie par blocs :
         \[
         A \otimes B = \begin{pmatrix}
-            a_{11} B & a_{12} B & \cdots & a_{1n} B \\
+            a_{11} B & a_{12} B & \cdots & a_{1n_1} B \\
             \vdots & \vdots & \ddots & \vdots \\
-            a_{m1} B & a_{m2} B & \cdots & a_{mn} B
+            a_{m_1 1} B & a_{m_1 2} B & \cdots & a_{m_1 n_1} B
         \end{pmatrix}
         \]
-    \end{definition}
 
-
-    \begin{example}[Application aux indicatrices]
-        Avec $D_i = (D_{1i}, \ldots, D_{pi})$ vecteur $(1 \times p)$ et $X_i$ vecteur $(1 \times m)$ :
+        \item \textbf{Application aux indicatrices} : avec $D_i = (D_{1i}, \ldots, D_{pi})$ vecteur $(1 \times p)$ et $X_i$ vecteur $(1 \times m)$,
         \[
         D_i \otimes X_i = (D_{1i} X_i, D_{2i} X_i, \ldots, D_{pi} X_i)_{1 \times pm}
         \]
-        Chaque bloc $D_{ji} X_i$ correspond aux variables $X$ \alert{multipliées par l'indicatrice} du groupe $j$.
-    \end{example}
+        Chaque bloc $D_{ji} X_i$ correspond aux variables $X$ \textbf{multipliées par l'indicatrice} du groupe $j$. Avec $D_i$ scalaire, $D_i \otimes X_i = D_i X_i$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Calcul de l'effet moyen}
-    \begin{proposition}
-        L'effet du traitement est :
+\begin{frame}{Interactions -- Calcul de l'effet moyen}
+    \begin{itemize}
+        \item L'effet du traitement est :
         \[
-        \delta = \E[y_{1i} - y_{0i}] = (a_1 - a_0) + \E[X](c_1 - c_0) = a + \E[X] c
+        \delta = \E[y_{1i} - y_{0i}] = (a_1 - a_0) + \E[X_i](c_1 - c_0) = a + \E[X_i] c
         \]
-    \end{proposition}
-    
-    \begin{block}{Estimation}
-        L'affectation étant aléatoire ($D_i$ indépendant de $(X_i, u_{0i}, u_{1i})$), un estimateur convergent est :
+
+        \item \textbf{Estimation} : l'affectation étant aléatoire ($D_i$ indépendant de $(X_i, u_{0i}, u_{1i})$), un estimateur convergent est
         \[
         \hat{\delta} = \hat{a} + \bar{X} \hat{c}
         \]
-    \end{block}
-    
-    \begin{alertblock}{Astuce pratique}
-        Si les variables $X$ sont \alert{centrées} avant de calculer les produits croisés (i.e., $\bar{X} = 0$), alors :
-        \[
-        \hat{\delta} = \hat{a}
-        \]
-        L'effet moyen est directement donné par le coefficient de l'indicatrice.
-    \end{alertblock}
+
+        \item \textbf{Astuce pratique} : si les variables $X$ sont \textbf{centrées} avant de calculer les produits croisés ($\bar{X} = 0$), alors $\hat{\delta} = \hat{a}$. L'effet moyen est directement donné par le coefficient de l'indicatrice.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Hétéroscédasticité induite}
-    \begin{remarque}[Structure de la variance]
-        La perturbation composite $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ implique :
+\begin{frame}{Interactions -- Hétéroscédasticité induite}
+    \begin{itemize}
+        \item La perturbation composite $u_i = D_i u_{1i} + (1-D_i) u_{0i}$ implique :
         \[
-        \Var [u_i \mid D_i] = \begin{cases}
+        \Var[u_i \mid D_i] = \begin{cases}
             \Var[u_{0i}] & \text{si } D_i = 0 \\
             \Var[u_{1i}] & \text{si } D_i = 1
         \end{cases}
         \]
-    \end{remarque}
-    
-    \vspace{0.3cm}
-    
-    \begin{alertblock}{Conséquence}
-        Si $\Var[u_{0i}] \neq \Var[u_{1i}]$, le modèle présente une \alert{hétéroscédasticité par bloc}. Dans ce cas :
+
+        \item Si $\Var[u_{0i}] \neq \Var[u_{1i}]$, le modèle présente une \textbf{hétéroscédasticité par bloc}. Dans ce cas :
         \begin{itemize}
-            \item Les MCO restent convergents mais inefficaces
-            \item Il faut utiliser les \textbf{moindres carrés pondérés} ou les \textbf{écarts-types robustes}
+            \item les MCO restent convergents mais inefficaces ;\newline
+            \item il faut utiliser les \textbf{moindres carrés pondérés} ou les \textbf{écarts-types robustes}.
         \end{itemize}
-    \end{alertblock}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Cas polytomique}
-    \begin{block}{Extension}
-        Avec $p$ groupes et des produits croisés :
+\begin{frame}{Interactions -- Cas polytomique}
+    \begin{itemize}
+        \item Avec $p$ groupes ($D_i$ redevient le vecteur ligne $(1 \times p)$) et des produits croisés :
         \[
-        y_i = D_i b + (D_i \otimes X_i) c + u_i, \qquad c = (c_1', \ldots, c_p')'
+        y_i = D_i \beta + (D_i \otimes X_i) c + u_i, \qquad c = (c_1', \ldots, c_p')'
         \]
-        où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.
-    \end{block}
-    
-    \begin{proposition}
-        L'espérance conditionnelle dans le groupe $j$ et la différence entre les groupes $j$ et $k$ sont :
+        où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.\newline
+
+        \item L'espérance conditionnelle dans le groupe $j$ et l'écart $\Delta_i$ entre les groupes $j$ et $k$ pour un individu de caractéristiques $X_i$ sont :
         \[
-        \E[y_i \mid X_i, D_{ji} = 1] = X_i c_j + b_j, \qquad \gamma_i = X_i(c_j - c_k) + (b_j - b_k)
+        \E[y_i \mid X_i, D_{ji} = 1] = X_i c_j + \beta_j, \qquad \Delta_i = X_i(c_j - c_k) + (\beta_j - \beta_k)
         \]
-        L'effet varie selon les caractéristiques individuelles $X_i$.
-    \end{proposition}
+        L'écart varie selon les caractéristiques individuelles $X_i$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Effet moyen et centrage}
-    \begin{theorem}
-        L'effet moyen est :
+\begin{frame}{Interactions -- Effet moyen et centrage}
+    \begin{itemize}
+        \item L'écart moyen est :
         \[
-        \bar{\gamma} = \frac{1}{N} \sum_{i=1}^{N} \gamma_i = \bar{X}(c_j - c_k) + (b_j - b_k)
+        \bar{\Delta} = \frac{1}{N} \sum_{i=1}^{N} \Delta_i = \bar{X}(c_j - c_k) + (\beta_j - \beta_k)
         \]
-    \end{theorem}
-    
-    \vspace{0.3cm}
-    
-    \begin{corollary}[Méthode du centrage]
-        Si l'on centre $X$ avant de calculer les produits croisés ($\bar{X} = 0$), alors :
+
+        \item \textbf{Méthode du centrage} : si l'on centre $X$ avant de calculer les produits croisés ($\bar{X} = 0$), alors
         \[
-        \bar{\gamma} = b_j - b_k
+        \bar{\Delta} = \beta_j - \beta_k
         \]
-        La différence de coefficients mesure directement l'écart moyen entre groupes, \alert{une fois éliminé l'effet des variables de $X$}.
-    \end{corollary}
+        La différence de coefficients mesure directement l'écart moyen entre groupes, \textbf{une fois éliminé l'effet des variables de $X$}.
+    \end{itemize}
 \end{frame}
 
 % ============================================
@@ -624,94 +538,102 @@
 
 \section{Les variables qualitatives expliquées}
 
-\begin{frame}{Introduction}
-    \begin{block}{Contexte}
-        Les bases de données microéconomiques contiennent fréquemment :
+\begin{frame}{Expliquées -- Contexte}
+    \begin{itemize}
+        \item Les bases de données microéconomiques contiennent fréquemment :
         \begin{itemize}
-            \item Des données tronquées ou censurées
-            \item Des informations connues seulement par intervalle
-            \item Des variables purement qualitatives
+            \item des variables purement qualitatives ;\newline
+            \item des informations connues seulement par intervalle ;\newline
+            \item des nombres d'événements (comptages) ;\newline
+            \item des données tronquées ou censurées.
         \end{itemize}
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{example}
+
+        \item \textbf{Exemples} :
         \begin{itemize}
-            \item Enquête Innovation (SESSI) : fait d'avoir innové, importance d'un déterminant
-            \item Enquête Emploi (INSEE) : statut d'emploi, heures travaillées (observées seulement si emploi)
+            \item Enquête Innovation (SESSI) : fait d'avoir innové, importance d'un déterminant, nombre de brevets ;\newline
+            \item Enquête Emploi (INSEE) : statut d'emploi, heures travaillées (observées seulement si emploi : problème de sélection, non traité dans ce cours).
         \end{itemize}
-    \end{example}
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Classification des variables qualitatives expliquées}
+\begin{frame}{Expliquées -- Classification}
     \begin{center}
         \begin{tikzpicture}[scale=0.7, every node/.style={transform shape},
-            box/.style={rectangle, draw=darkblue, fill=lightblue, text width=2.8cm, align=center, minimum height=0.8cm, rounded corners, font=\small},
+            box/.style={rectangle, draw=darkblue, fill=lightblue, text width=2.6cm, align=center, minimum height=0.8cm, rounded corners, font=\small},
             arrow/.style={->, >=stealth, thick, darkblue}
         ]
         \node[box] (qual) at (0,0) {Variables qualitatives expliquées};
-        \node[box] (dicho) at (-6,-1.5) {Dichotomiques};
-        \node[box] (poly) at (-2,-1.5) {Polytomiques ordonnées};
-        \node[box] (count) at (2,-1.5) {Comptage};
-        \node[box] (cens) at (6,-1.5) {Censurées ou tronquées};
+        \node[box] (dicho) at (-7.6,-1.8) {Dichotomiques};
+        \node[box] (poly) at (-3.8,-1.8) {Polytomiques ordonnées};
+        \node[box] (multi) at (0,-1.8) {Polytomiques non ordonnées};
+        \node[box] (count) at (3.8,-1.8) {Comptage};
+        \node[box, draw=gray, fill=gray!10] (cens) at (7.6,-1.8) {Censurées ou tronquées};
+
+        \node[font=\small] at (-7.6,-2.9) {Logit, Probit};
+        \node[font=\small] at (-7.6,-3.4) {(chapitre 5)};
+        \node[font=\small] at (-3.8,-2.9) {Probit, Logit ordonnés};
+        \node[font=\small] at (-3.8,-3.4) {(chapitre 6)};
+        \node[font=\small] at (0,-2.9) {Logit multinomial};
+        \node[font=\small] at (0,-3.4) {(chapitre 6)};
+        \node[font=\small] at (3.8,-2.9) {Poisson, binomiale négative};
+        \node[font=\small] at (3.8,-3.4) {(chapitre 7)};
+        \node[font=\small, gray] at (7.6,-2.9) {Tobit, Heckman};
+        \node[font=\small, gray] at (7.6,-3.4) {(non traités)};
 
         \draw[arrow] (qual) -- (dicho);
         \draw[arrow] (qual) -- (poly);
+        \draw[arrow] (qual) -- (multi);
         \draw[arrow] (qual) -- (count);
         \draw[arrow] (qual) -- (cens);
         \end{tikzpicture}
     \end{center}
+
+    \vspace{0.3cm}
+
+    Les modèles de censure et de sélection (Tobit, Heckman) sont présentés brièvement dans ce chapitre mais ne sont pas traités dans ce cours ; voir Wooldridge (2010), ch.~17 et 19.
 \end{frame}
 
 % --------------------------------------------
 
 \subsection{Variables dichotomiques}
 
-\begin{frame}{Définition et codage}
-    \begin{definition}[Variable dichotomique]
-        Une variable dichotomique ne peut prendre que deux modalités exclusives l'une de l'autre (oui/non, supérieur/inférieur à un seuil, etc.).
-        
-        \vspace{0.2cm}
-        
-        Par convention, on code :
+\begin{frame}{Dichotomiques -- Définition et codage}
+    \begin{itemize}
+        \item Une variable \textbf{dichotomique} ne peut prendre que deux modalités exclusives l'une de l'autre (oui/non, supérieur/inférieur à un seuil, etc.).\newline
+
+        \item Par convention, on code :
         \[
         y_i = \begin{cases}
             1 & \text{si l'événement se produit} \\
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{definition}
-    
-    \begin{example}[Innovation]
+
+        \item \textbf{Exemple} (innovation) :
         \[
         y_i = \begin{cases}
             1 & \text{si l'entreprise } i \text{ a innové} \\
             0 & \text{sinon}
         \end{cases}
         \]
-    \end{example}
+    \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Objectif économétrique}
-    \begin{block}{Ce que l'on cherche à expliquer}
-        Les déterminants de la \alert{probabilité} que l'événement se produise :
+\begin{frame}{Dichotomiques -- Objectif économétrique}
+    \begin{itemize}
+        \item On cherche les déterminants de la \textbf{probabilité} que l'événement se produise :
         \[
         \Prob(y_i = 1 \mid X_i) = ?
         \]
-        On cherche les variables qui augmentent ou réduisent cette probabilité.
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Idée}
-        On va construire un \textbf{modèle latent} (inobservable) qui représente le critère de décision sous-jacent.
-    \end{block}
+        c'est-à-dire les variables qui augmentent ou réduisent cette probabilité.\newline
+
+        \item \textbf{Idée} : construire un \textbf{modèle latent} (inobservable) qui représente le critère de décision sous-jacent.
+    \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Le cadre : variable dépendante binaire}
+\begin{frame}{Dichotomiques -- Modèle de probabilité linéaire}
 
 \textbf{Objectif :} modéliser la probabilité qu'un événement se réalise.
 
@@ -719,42 +641,40 @@
 
 \textbf{Exemples :}
 \begin{itemize}
-    \item Participer au marché du travail ($y_i = 1$) ou non ($y_i = 0$)
+    \item Participer au marché du travail ($y_i = 1$) ou non ($y_i = 0$).\newline
     \item Acheter un produit, faire défaut sur un crédit, voter pour un candidat...
 \end{itemize}
 
-\bigskip
+\medskip
 
 \textbf{Modèle de probabilité linéaire (MPL) :}
 \[
 y_i = X_i\beta + u_i \quad \text{avec} \quad y_i \in \{0, 1\}
 \]
 
-\medskip
-
 On a :
 \[
-\E[y_i | X_i] = X_i\beta = \Prob(y_i = 1 | X_i) \quad \text{(loi de Bernoulli)}
+\E[y_i \mid X_i] = X_i\beta = \Prob(y_i = 1 \mid X_i) \quad \text{(loi de Bernoulli)}
 \]
 
-\bigskip
+\medskip
 
-\textcolor{red}{\textbf{Question :}} Peut-on estimer $\beta$ par MCO comme dans le modèle linéaire standard ?
+\textbf{Question :} peut-on estimer $\beta$ par MCO comme dans le modèle linéaire standard ?
 
 \end{frame}
 
 %==============================================================================
-\subsection{Problème 1 : hétéroscédasticité structurelle}
+% Problème 1 : hétéroscédasticité structurelle
 %==============================================================================
 
-\begin{frame}{Problème 1 : Hétéroscédasticité structurelle}
+\begin{frame}{Dichotomiques -- Problème 1 : hétéroscédasticité structurelle}
 
-$y_i | X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i\beta$.
+$y_i \mid X_i$ suit une loi de \textbf{Bernoulli} de paramètre $p_i = X_i\beta$.
 
 
 \textbf{Variance conditionnelle :}
 \[
-\Var[y_i | X_i] = p_i(1-p_i) = X_i\beta \cdot (1 - X_i\beta)
+\Var[y_i \mid X_i] = p_i(1-p_i) = X_i\beta \cdot (1 - X_i\beta)
 \]
 
 
@@ -781,24 +701,20 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
 
 \end{frame}
 
-\begin{frame}{Conséquences de l'hétéroscédasticité}
+\begin{frame}{Dichotomiques -- Conséquences de l'hétéroscédasticité}
 
 \textbf{Rappel :} sous hétéroscédasticité, l'estimateur MCO reste sans biais et convergent, mais :
 
-\bigskip
+\medskip
 
 \begin{enumerate}
-    \item \textbf{Inefficacité :} $\hat{\beta}_{MCO}$ n'est plus BLUE (Best Linear Unbiased Estimator)
-
-    \bigskip
+    \item \textbf{Inefficacité :} $\hat{\beta}_{MCO}$ n'est plus BLUE (Best Linear Unbiased Estimator).\newline
 
     \item \textbf{Inférence invalide :} la matrice de variance usuelle
     \[
     \widehat{\Var}[\hat{\beta}] = \hat{\sigma}^2 (X'X)^{-1}
     \]
-    est \textbf{incorrecte}. Les tests $t$ et $F$ ne sont plus valides.
-
-    \bigskip
+    est \textbf{incorrecte}. Les tests $t$ et $F$ ne sont plus valides.\newline
 
     \item \textbf{Solution partielle :} utiliser les écarts-types robustes de White (HC)
     \[
@@ -806,17 +722,17 @@ $\Rightarrow$ La variance \textbf{dépend de $X_i$} : hétéroscédasticité \te
     \]
 \end{enumerate}
 
-\bigskip
+\medskip
 
-\textcolor{orange}{\textbf{Mais cela ne résout pas les autres problèmes...}}
+\textbf{Mais cela ne résout pas les autres problèmes...}
 
 \end{frame}
 
 %==============================================================================
-\subsection{Problème 2 : prédictions hors de $[0,1]$}
+% Problème 2 : prédictions hors de $[0,1]$
 %==============================================================================
 
-\begin{frame}{Problème 2 : Prédictions hors de $[0,1]$}
+\begin{frame}{Dichotomiques -- Problème 2 : prédictions hors de $[0,1]$}
 
 Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{y}_i = X_i\hat{\beta}$.
 
@@ -869,10 +785,10 @@ $\Rightarrow$ Des \textbf{probabilités négatives} ou \textbf{supérieures à 1
 \end{frame}
 
 %==============================================================================
-\subsection{Problème 3 : non-normalité des résidus}
+% Problème 3 : non-normalité des résidus
 %==============================================================================
 
-\begin{frame}{Problème 3 : Non-normalité des résidus}
+\begin{frame}{Dichotomiques -- Problème 3 : non-normalité des résidus}
 
 Les résidus ne peuvent prendre que \textbf{deux valeurs} :
 
@@ -908,46 +824,46 @@ u_i = y_i - X_i\beta =
 \end{center}
 
 
-$\Rightarrow$ Distribution \textbf{bimodale}, clairement \textbf{non-gaussienne}.
+$\Rightarrow$ Distribution \textbf{à deux points}, clairement \textbf{non gaussienne}.
 
 \smallskip
 
-$\Rightarrow$ Les tests $t$ et $F$ (basés sur la normalité) sont invalides en \textbf{échantillon fini}.
+$\Rightarrow$ Les tests $t$ et $F$ (fondés sur la normalité) sont invalides en \textbf{échantillon fini}.
 
 \end{frame}
 
 %==============================================================================
-\subsection{Problème 4 : effets marginaux constants}
+% Problème 4 : effets marginaux constants
 %==============================================================================
 
-\begin{frame}{Problème 4 : Effets marginaux constants (irréalistes)}
+\begin{frame}{Dichotomiques -- Problème 4 : effets marginaux constants}
 
 Dans le MPL, l'effet marginal est \textbf{constant} :
 \[
-\frac{\partial \Prob(y=1|X)}{\partial X_k} = \beta_k \quad \forall X
+\frac{\partial \Prob(y_i = 1 \mid X_i)}{\partial X_{ik}} = \beta_k \quad \forall X_i
 \]
 
-\bigskip
+\medskip
 
 \textbf{Problème conceptuel :}
 
 \begin{itemize}
-    \item Passer de $P = 0{,}01$ à $P = 0{,}06$ : effet faible (événement rare reste rare)
-    \item Passer de $P = 0{,}47$ à $P = 0{,}52$ : effet fort (basculement de majorité)
-    \item Passer de $P = 0{,}94$ à $P = 0{,}99$ : effet faible (quasi-certitude confirmée)
+    \item Passer de $P = 0{,}01$ à $P = 0{,}06$ : effet faible (événement rare reste rare).\newline
+    \item Passer de $P = 0{,}47$ à $P = 0{,}52$ : effet fort (basculement de majorité).\newline
+    \item Passer de $P = 0{,}94$ à $P = 0{,}99$ : effet faible (quasi-certitude confirmée).
 \end{itemize}
 
-\bigskip
+\medskip
 
 $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} (saturation).
 
-\bigskip
+\medskip
 
-\textcolor{blue}{\textbf{Intuition :}} Augmenter le revenu de quelqu'un qui a déjà 99\% de chances d'acheter une maison n'aura presque aucun effet sur sa probabilité d'achat.
+\textbf{Intuition :} augmenter le revenu de quelqu'un qui a déjà 99\,\% de chances d'acheter une maison n'aura presque aucun effet sur sa probabilité d'achat.
 
 \end{frame}
 
-\begin{frame}{Comparaison des effets marginaux}
+\begin{frame}{Dichotomiques -- Comparaison des effets marginaux}
 
 \begin{center}
 \begin{tikzpicture}[scale=0.85]
@@ -977,32 +893,28 @@ $\Rightarrow$ L'effet d'une variable devrait \textbf{s'atténuer aux extrêmes} 
 
 \medskip
 
-\textbf{Modèles non-linéaires :} L'effet marginal est maximal au centre ($P \approx 0{,}5$) et tend vers 0 aux extrêmes $\Rightarrow$ \textbf{effet de saturation} réaliste.
+\textbf{Modèles non linéaires :} l'effet marginal est maximal au centre ($P \approx 0{,}5$) et tend vers 0 aux extrêmes $\Rightarrow$ \textbf{effet de saturation} réaliste.
 
 \end{frame}
 
 %==============================================================================
-\subsection{Récapitulatif et solution}
+% Récapitulatif et solution
 %==============================================================================
 
-\begin{frame}{Récapitulatif : limites du MPL}
+\begin{frame}{Dichotomiques -- Limites du MPL}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.4}
-\begin{tabular}{|l|c|c|}
-\hline
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lll}
+\toprule
 \textbf{Problème} & \textbf{Conséquence} & \textbf{Gravité} \\
-\hline
-Hétéroscédasticité structurelle & Inférence invalide & Moyenne \\
-& (corrigeable par HC) & \\
-\hline
-Prédictions hors $[0,1]$ & Probabilités absurdes & \textcolor{red}{Élevée} \\
-\hline
-Résidus non-normaux & Tests invalides & Moyenne \\
-& (asymptotiquement OK) & \\
-\hline
-Effets marginaux constants & Modèle mal spécifié & \textcolor{red}{Élevée} \\
-\hline
+\midrule
+Hétéroscédasticité structurelle & Inférence invalide (corrigeable par HC) & Moyenne \\
+Prédictions hors $[0,1]$ & Probabilités absurdes & \textbf{Élevée} \\
+Résidus non normaux & Tests invalides à distance finie & Moyenne \\
+Effets marginaux constants & Modèle mal spécifié & \textbf{Élevée} \\
+\bottomrule
 \end{tabular}
 \end{center}
 
@@ -1012,41 +924,53 @@ Effets marginaux constants & Modèle mal spécifié & \textcolor{red}{Élevée} 
 
 \end{frame}
 
-\begin{frame}{Solution : les modèles à variable latente}
+\begin{frame}{Dichotomiques -- Modèle à variable latente}
 
-\textbf{Idée :} introduire une variable latente $y_i^*$ continue :
-\[
-y_i^* = X_i\beta + u_i, \qquad y_i = \mathbf{1}(y_i^* > 0)
-\]
-
-\bigskip
-
-Si $u_i \sim F$ (fonction de répartition), alors :
-\[
-\Prob(y_i = 1 | X_i) = \Prob(y_i^* > 0 | X_i) = \Prob(u_i > -X_i\beta) = 1 - F(-X_i\beta) = F(X_i\beta)
-\]
-la dernière égalité supposant $F$ symétrique (c'est le cas de $\Phi$ et de $\Lambda$).
-
-\bigskip
-
-\textbf{Choix classiques :}
 \begin{itemize}
-    \item $F = \Phi$ (normale standard) $\Rightarrow$ \textbf{Modèle Probit}
-    \item $F = \Lambda$ (logistique) $\Rightarrow$ \textbf{Modèle Logit}
+    \item \textbf{Idée :} introduire une variable latente $y_i^*$ continue :
+    \[
+    y_i^* = X_i\beta + u_i, \qquad y_i = \mathbf{1}(y_i^* > 0)
+    \]
+
+    \item Si $u_i$ a pour fonction de répartition $F$ symétrique, alors :
+    \[
+    \Prob(y_i = 1 \mid X_i) = \Prob(y_i^* > 0 \mid X_i) = \Prob(u_i > -X_i\beta) = 1 - F(-X_i\beta) = F(X_i\beta)
+    \]
+
+    \item \textbf{Choix classiques :} $F = \Phi$ (normale centrée réduite) $\Rightarrow$ \textbf{Probit} ; $F = \Lambda$ (logistique) $\Rightarrow$ \textbf{Logit}.\newline
+
+    \item \textbf{Propriétés :}
+    \begin{itemize}
+        \item $F(X_i\beta) \in [0,1]$ par construction ;\newline
+        \item effets marginaux décroissants aux extrêmes : $\partial \Prob(y_i = 1 \mid X_i) / \partial X_{ik} = f(X_i\beta) \, \beta_k$ ;\newline
+        \item estimation par \textbf{maximum de vraisemblance}.
+    \end{itemize}
 \end{itemize}
-
-\bigskip
-
-\textbf{Propriétés :}
-\begin{enumerate}
-    \item $F(X\beta) \in [0,1]$ par construction
-    \item Effets marginaux décroissants aux extrêmes : $\frac{\partial \Prob(y = 1 | X)}{\partial X_k} = f(X\beta) \cdot \beta_k$
-    \item Estimation par \textbf{maximum de vraisemblance}
-\end{enumerate}
 
 \end{frame}
 
-\begin{frame}{Comparaison graphique : MPL vs Probit/Logit}
+\begin{frame}{Dichotomiques -- Pourquoi un seuil nul et une variance fixée ?}
+
+\begin{itemize}
+    \item Écrivons un modèle plus général, avec un seuil $s$ et une échelle $\sigma$ : $y_i = \mathbf{1}(X_i\beta + u_i > s)$, $u_i = \sigma\varepsilon_i$, où $\varepsilon_i$ a pour fonction de répartition $F$ :
+    \[
+    \Prob(y_i = 1 \mid X_i) = F\left(\frac{X_i\beta - s}{\sigma}\right)
+    \]
+
+    \item On n'observe que le signe de $y_i^* - s$ : multiplier $(\beta, s, \sigma)$ par une constante positive, ou augmenter d'autant le seuil $s$ et la constante $\beta_1$ de $X_i\beta$, ne change aucune probabilité.\newline
+
+    \item Seuls $\beta/\sigma$ et $(\beta_1 - s)/\sigma$ (constante moins seuil) sont \textbf{identifiés}. On \textbf{normalise} donc :
+    \begin{itemize}
+        \item le seuil à $s = 0$ (la constante l'absorbe) ;\newline
+        \item l'échelle : $\sigma = 1$ pour le Probit, loi logistique standard (variance $\pi^2/3$) pour le Logit.
+    \end{itemize}
+
+    \item Le modèle ordonné (plus loin) repose sur les mêmes normalisations : $\sigma = 1$, et c'est alors la constante que l'on retire, les seuils restant libres.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Dichotomiques -- Comparaison graphique : MPL, Probit et Logit}
 
 \begin{center}
 \begin{tikzpicture}[scale=0.85]
@@ -1095,30 +1019,24 @@ $\Rightarrow$ Les modèles Probit et Logit garantissent $P \in [0,1]$ et capture
 \end{frame}
 
 
-\begin{frame}{Résumé}
-
-\textbf{Le modèle de probabilité linéaire (MCO sur $y$ binaire) :}
+\begin{frame}{Dichotomiques -- Résumé}
 
 \begin{itemize}
-    \item[\textcolor{green!60!black}{\checkmark}] Simple à estimer et interpréter
-    \item[\textcolor{green!60!black}{\checkmark}] Peut servir d'approximation locale
-    \item[\textcolor{red}{$\times$}] Hétéroscédasticité structurelle
-    \item[\textcolor{red}{$\times$}] Prédictions hors de $[0,1]$
-    \item[\textcolor{red}{$\times$}] Effets marginaux constants (irréalistes)
-\end{itemize}
-
-\bigskip
-
-\textbf{Solutions préférées :}
-\begin{itemize}
-    \item \textbf{Probit} : $\Prob(y=1|X) = \Phi(X\beta)$
-    \item \textbf{Logit} : $\Prob(y=1|X) = \Lambda(X\beta) = \frac{e^{X\beta}}{1+e^{X\beta}}$
-    \item Nous pourrions, en principe, considérer d'autre distributions
+    \item \textbf{Le modèle de probabilité linéaire} (MCO sur $y$ binaire) :
+    \begin{itemize}
+        \item avantages : simple à estimer et à interpréter, peut servir d'approximation locale ;\newline
+        \item inconvénients : hétéroscédasticité structurelle, prédictions hors de $[0,1]$, effets marginaux constants (irréalistes).
     \end{itemize}
 
-\bigskip
+    \item \textbf{Solutions préférées :}
+    \begin{itemize}
+        \item \textbf{Probit} : $\Prob(y_i = 1 \mid X_i) = \Phi(X_i\beta)$ ;\newline
+        \item \textbf{Logit} : $\Prob(y_i = 1 \mid X_i) = \Lambda(X_i\beta) = \dfrac{e^{X_i\beta}}{1+e^{X_i\beta}}$ ;\newline
+        \item on pourrait, en principe, considérer d'autres distributions.
+    \end{itemize}
 
-$\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asymptotiques bien établies.
+    \item Estimation par \textbf{maximum de vraisemblance}, aux propriétés asymptotiques bien établies (chapitres 2 à 5).
+\end{itemize}
 
 \end{frame}
 
@@ -1128,58 +1046,50 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 
 \subsection{Variables polytomiques ordonnées}
 
-\begin{frame}{Le cas d'une variable polytomique ordonnée}
-    \begin{definition}
-        Variable qualitative à plus de deux modalités, ordonnées entre elles.
-    \end{definition}
-    
-    \begin{example}
-        \begin{itemize}
-            \item \textbf{Quantitative discrétisée} : part des produits innovants dans le CA
-            \begin{center}
-                \small $[0\%-10\%]$, $]10\%-30\%]$, $]30\%-70\%]$, $]70\%-100\%]$
-            \end{center}
-            
-            \item \textbf{Appréciation subjective} : importance de la R\&D comme déterminant
-            \begin{center}
-                \small "Pas du tout", "Un peu", "Moyennement", "Beaucoup"
-            \end{center}
-        \end{itemize}
-    \end{example}
-    
-    \begin{remarque}
-        Dans les deux cas, les modalités traduisent un \alert{ordre} qui indique l'intensité de la variable.
-    \end{remarque}
+\begin{frame}{Ordonnées -- Définition et exemples}
+    \begin{itemize}
+        \item Variable qualitative à plus de deux modalités, \textbf{ordonnées} entre elles.\newline
+
+        \item \textbf{Quantitative discrétisée} : part des produits innovants dans le CA,
+        \begin{center}
+            \small $[0\,\%-10\,\%]$, $]10\,\%-30\,\%]$, $]30\,\%-70\,\%]$, $]70\,\%-100\,\%]$
+        \end{center}
+
+        \item \textbf{Appréciation subjective} : importance de la R\&D comme déterminant,
+        \begin{center}
+            \small « Pas du tout », « Un peu », « Moyennement », « Beaucoup »
+        \end{center}
+
+        \item Dans les deux cas, les modalités traduisent un \textbf{ordre} qui indique l'intensité de la variable.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Modèle latent}
-    \begin{block}{Variable latente continue}
-        Le modèle latent représente la "vraie valeur" de la variable :
+\begin{frame}{Ordonnées -- Modèle latent}
+    \begin{itemize}
+        \item \textbf{Variable latente continue} : le modèle latent représente la « vraie valeur » de la variable,
         \[
-        y_i^* = X_i b + u_i, \quad i = 1, \ldots, N
+        y_i^* = X_i \beta + u_i, \quad i = 1, \ldots, N
         \]
-    \end{block}
-    
-    \begin{block}{Observation par intervalle}
-        La variable observable prend $r$ modalités :
+
+        \item \textbf{Observation par intervalle} : la variable observable prend $J$ modalités,
         \[
         y_i = \begin{cases}
             1 & \text{si } \alpha_0 < y_i^* \leq \alpha_1 \\
             2 & \text{si } \alpha_1 < y_i^* \leq \alpha_2 \\
             \vdots \\
-            r & \text{si } \alpha_{r-1} < y_i^* \leq \alpha_r
+            J & \text{si } \alpha_{J-1} < y_i^* \leq \alpha_J
         \end{cases}
         \]
-        avec par convention $\alpha_0 = -\infty$ et $\alpha_r = +\infty$.
-    \end{block}
+        avec par convention $\alpha_0 = -\infty$ et $\alpha_J = +\infty$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Représentation graphique}
+\begin{frame}{Ordonnées -- Représentation graphique}
     \begin{center}
         \begin{tikzpicture}[scale=0.65, every node/.style={transform shape}]
             % Axe
             \draw[thick, ->] (-0.5,0) -- (10.5,0) node[right] {$y^*$};
-            
+
             % Seuils
             \foreach \x in {0, 2, 5, 8, 10} {
                 \draw[thick] (\x,0.1) -- (\x,-0.1);
@@ -1187,114 +1097,139 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
             \node at (0,-0.5) {\footnotesize $-\infty$};
             \node at (2,-0.5) {\footnotesize $\alpha_1$};
             \node at (5,-0.5) {\footnotesize $\alpha_2$};
-            \node at (8,-0.5) {\footnotesize $\alpha_{r-1}$};
+            \node at (8,-0.5) {\footnotesize $\alpha_{J-1}$};
             \node at (10,-0.5) {\footnotesize $+\infty$};
-            
+
             % Modalités
             \draw[darkblue, very thick] (0,0.5) -- (2,0.5);
             \node[darkblue] at (1,1) {\small $y=1$};
-            
+
             \draw[darkgreen, very thick] (2,0.5) -- (5,0.5);
             \node[darkgreen] at (3.5,1) {\small $y=2$};
-            
+
             \draw[orange, very thick, dashed] (5,0.5) -- (8,0.5);
             \node[orange] at (6.5,1) {\small $\cdots$};
-            
+
             \draw[darkred, very thick] (8,0.5) -- (10,0.5);
-            \node[darkred] at (9,1) {\small $y=r$};
+            \node[darkred] at (9,1) {\small $y=J$};
         \end{tikzpicture}
     \end{center}
-    
+
     \vspace{0.3cm}
-    
-    \begin{block}{Seuils}
-        \begin{itemize}
-            \item \textbf{Seuils connus} : cas des variables quantitatives discrétisées
-            \item \textbf{Seuils inconnus} : cas des appréciations subjectives (à estimer)
-        \end{itemize}
-    \end{block}
+
+    \begin{itemize}
+        \item \textbf{Seuils connus} : cas des variables quantitatives discrétisées.\newline
+        \item \textbf{Seuils inconnus} : cas des appréciations subjectives (à estimer).
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Probabilités des modalités}
-    \begin{proposition}
-        La probabilité d'observer la modalité $j$ ($j = 1, \ldots, r$) est :
+\begin{frame}{Ordonnées -- Probabilités des modalités}
+    \begin{itemize}
+        \item La probabilité d'observer la modalité $j$ ($j = 1, \ldots, J$) est :
         \[
             \Prob(y_i = j \mid X_i) = \Prob(\alpha_{j-1} < y_i^* \leq \alpha_j \mid X_i) = \Prob(y_i^* \leq \alpha_j \mid X_i) - \Prob(y_i^* \leq \alpha_{j-1} \mid X_i)
         \]
-    \end{proposition}
-    
-    \begin{block}{Modèle Probit ordonné}
-        Si $u_i \sim \mathcal{N}(0, \sigma^2)$ :
+
+        \item \textbf{Probit ordonné} : si $u_i \sim \mathcal{N}(0, \sigma^2)$,
         \[
-        \Prob(y_i = j \mid X_i) = \Phi\left(\frac{\alpha_j - X_i b}{\sigma}\right) - \Phi\left(\frac{\alpha_{j-1} - X_i b}{\sigma}\right)
+        \Prob(y_i = j \mid X_i) = \Phi\left(\frac{\alpha_j - X_i \beta}{\sigma}\right) - \Phi\left(\frac{\alpha_{j-1} - X_i \beta}{\sigma}\right)
         \]
-        où $\Phi$ est la fonction de répartition de la loi normale centrée réduite. Si les seuils sont inconnus, seuls les rapports $\alpha_j/\sigma$ et $b/\sigma$ sont identifiés : on normalise $\sigma = 1$, et $X_i$ ne contient pas de constante (elle se confond avec les seuils).
-    \end{block}
+        où $\Phi$ est la fonction de répartition de la loi normale centrée réduite.\newline
+
+        \item Si les seuils sont inconnus, seuls les rapports $\alpha_j/\sigma$ et $\beta/\sigma$ sont identifiés : on normalise $\sigma = 1$, et $X_i$ ne contient pas de constante (elle se confond avec les seuils). Logit ordonné et estimation : chapitre 6.
+    \end{itemize}
+\end{frame}
+
+% --------------------------------------------
+
+\subsection{Variables polytomiques non ordonnées}
+
+\begin{frame}{Non ordonnées -- Modalités sans ordre naturel}
+    \begin{itemize}
+        \item Variable à $J > 2$ modalités \textbf{sans ordre} : mode de transport (voiture, bus, train, vélo), secteur d'emploi, marque achetée.\newline
+
+        \item Le code $y_i \in \{1, \ldots, J\}$ n'est qu'une étiquette : ni MCO sur le code, ni modèle ordonné (un indice unique $X_i\beta$ découpé par des seuils).\newline
+
+        \item On associe une \textbf{utilité latente} à chaque modalité, et l'individu choisit la plus élevée :
+        \[
+        U_{ij} = X_i \beta_j + \varepsilon_{ij}, \qquad y_i = j \quad \Longleftrightarrow \quad U_{ij} > U_{il} \quad \forall\, l \neq j
+        \]
+
+        \item Avec des $\varepsilon_{ij}$ indépendants de loi de Gumbel, on obtient le \textbf{logit multinomial} (chapitre 6) :
+        \[
+        \Prob(y_i = j \mid X_i) = \frac{e^{X_i\beta_j}}{\sum_{l=1}^{J} e^{X_i\beta_l}}, \qquad \beta_1 = 0 \text{ (normalisation)}
+        \]
+    \end{itemize}
 \end{frame}
 
 % --------------------------------------------
 
 \subsection{Variables de comptage}
 
-\begin{frame}{Le cas d'une variable de comptage}
-    \begin{definition}
-        Variable prenant ses valeurs dans $\N = \{0, 1, 2, \ldots\}$, représentant le nombre d'occurrences d'un événement.
-    \end{definition}
-    
-    \begin{example}[Brevets]
-        Le nombre de brevets déposés par une entreprise sur une année :
+\begin{frame}{Comptage -- Définition}
+    \begin{itemize}
+        \item Variable prenant ses valeurs dans $\N = \{0, 1, 2, \ldots\}$, représentant le \textbf{nombre d'occurrences} d'un événement.\newline
+
+        \item \textbf{Exemple} : le nombre de brevets déposés par une entreprise sur une année.
         \begin{itemize}
-            \item Valeurs entières positives ou nulles
-            \item Événements relativement rares
-            \item Beaucoup d'entreprises à 0 brevet
+            \item Valeurs entières positives ou nulles ;\newline
+            \item événements relativement rares ;\newline
+            \item beaucoup d'entreprises à 0 brevet.
         \end{itemize}
-    \end{example}
-    
-    \begin{remarque}
-        Ce n'est pas une variable quantitative classique : elle ne peut pas prendre de valeurs négatives et a une nature discrète.
-    \end{remarque}
+
+        \item Ce n'est pas une variable quantitative classique : elle ne peut pas prendre de valeurs négatives et elle est discrète.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Modélisation}
-    \begin{block}{Espérance conditionnelle}
-        L'espérance étant toujours strictement positive, on utilise une forme exponentielle :
+\begin{frame}{Comptage -- Modélisation}
+    \begin{itemize}
+        \item \textbf{Espérance conditionnelle} : elle est strictement positive, on utilise donc une forme exponentielle,
         \[
-        \E[y_i \mid X_i, u_i] = \exp(X_i b + u_i) > 0, \qquad \E[e^{u_i} \mid X_i] = 1
+        \E[y_i \mid X_i, u_i] = \exp(X_i \beta + u_i) > 0, \qquad \E[e^{u_i} \mid X_i] = 1
         \]
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Loi de Poisson}
-        Conditionnellement à $(X_i, u_i)$, $y_i$ suit une \alert{loi de Poisson} de paramètre $\lambda_i = \exp(X_i b + u_i)$ :
+
+        \item \textbf{Loi de Poisson} : conditionnellement à $(X_i, u_i)$, $y_i$ suit une loi de Poisson de paramètre $\lambda_i = \exp(X_i \beta + u_i)$,
         \[
         \Prob(y_i = k \mid X_i, u_i) = \frac{\exp(-\lambda_i) \lambda_i^k}{k!}, \quad k = 0, 1, 2, \ldots
         \]
-        Sans hétérogénéité inobservée ($u_i = 0$) : $\lambda_i = \exp(X_i b)$.
-    \end{block}
+
+        \item Sans hétérogénéité inobservée ($u_i = 0$) : $\lambda_i = \exp(X_i \beta)$. Si $e^{u_i}$ suit une loi gamma, $y_i \mid X_i$ suit une loi \textbf{binomiale négative} (chapitre 7).
+    \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Sources d'aléa}
-    \begin{alertblock}{Double source d'aléa}
-        \begin{enumerate}
-            \item \textbf{Erreur sur la moyenne} : $\exp(u_i)$ (incertitude sur l'espérance)
-            \item \textbf{Tirage de Poisson} : aléa intrinsèque du processus de comptage
-        \end{enumerate}
-    \end{alertblock}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Distinction}
+\begin{frame}{Comptage -- Sources d'aléa}
+    \begin{itemize}
+        \item \textbf{Double source d'aléa} :
         \begin{itemize}
-            \item \textbf{Modèle de Poisson homogène} : $\Var[\exp(u_i)] = 0$ (pas d'hétérogénéité inobservée)
-            \item \textbf{Modèle de Poisson hétérogène} : $\Var[\exp(u_i)] > 0$ (hétérogénéité présente)
+            \item erreur sur la moyenne : $\exp(u_i)$ (incertitude sur l'espérance) ;\newline
+            \item tirage de Poisson : aléa intrinsèque du processus de comptage.
         \end{itemize}
-    \end{block}
-    
-    \begin{remarque}
-        Le modèle de Poisson homogène correspond à une loi de durée exponentielle pour le temps entre événements.
-    \end{remarque}
+
+        \item \textbf{Modèle de Poisson homogène} : $\Var[\exp(u_i)] = 0$ (pas d'hétérogénéité inobservée entre individus).\newline
+
+        \item \textbf{Modèle de Poisson hétérogène} : $\Var[\exp(u_i)] > 0$ (hétérogénéité présente). Estimation par MV (binomiale négative) ou par quasi-MV (chapitre 7).\newline
+
+        \item \textbf{Lien avec les durées} : si les événements surviennent avec une intensité $\lambda_i$ constante au cours du temps, les durées entre deux événements suivent une loi exponentielle de paramètre $\lambda_i$. C'est vrai conditionnellement à $u_i$, que le modèle soit homogène ou non : « homogène » porte ici sur l'absence d'hétérogénéité entre individus, pas sur la constance de l'intensité dans le temps.
+    \end{itemize}
+\end{frame}
+
+% --------------------------------------------
+
+\subsection{Variables censurées ou tronquées}
+
+\begin{frame}{Censurées -- Non traitées dans ce cours}
+    \begin{itemize}
+        \item \textbf{Censure} : une variable continue est ramenée à une borne sur une partie de son support (dépenses nulles, heures travaillées nulles, revenus plafonnés dans l'enquête) : \textbf{modèle Tobit}.\newline
+
+        \item \textbf{Troncature} : les individus ne sont observés que si $y_i$ franchit un seuil (échantillon tronqué).\newline
+
+        \item \textbf{Sélection} : $y_i$ n'est observée que si une autre variable latente est positive (salaire observé seulement en cas d'emploi) : \textbf{modèle de Heckman}.\newline
+
+        \item Même principe que les modèles précédents : une variable latente et une règle d'observation, estimation par maximum de vraisemblance.\newline
+
+        \item Ces modèles ne sont \textbf{pas traités dans ce cours} ; voir Wooldridge (2010), ch.~17 et 19.
+    \end{itemize}
 \end{frame}
 
 % ============================================
@@ -1304,76 +1239,80 @@ $\Rightarrow$ Estimation par \textbf{maximum de vraisemblance}, propriétés asy
 
 \section{Récapitulatif}
 
-\begin{frame}{Synthèse — Partie I : variables explicatives}
+\begin{frame}{Récapitulatif -- Partie I : variables explicatives}
     \begin{center}
         \small
         \begin{tabular}{lll}
             \toprule
-            \textbf{Modèle} & \textbf{Interprétation de $b_j$} & \textbf{Remarque} \\
+            \textbf{Modèle} & \textbf{Interprétation du coefficient du groupe $j$} & \textbf{Remarque} \\
             \midrule
-            Sans constante & $\E[y \mid \text{groupe } j]$ & Moyenne du groupe \\
-            Avec constante & $\E[y \mid j] - \E[y \mid k]$ & Écart à la référence $k$ \\
+            Sans constante & $\beta_j = \E[y \mid j]$ & Moyenne du groupe \\
+            Avec constante & $c_j = \E[y \mid j] - \E[y \mid k]$ & Écart à la référence $k$ \\
             Avec $X$ & Idem, à $X$ fixé & Effet contrôlé \\
             Avec interactions & Effet hétérogène & Centrer $X$ simplifie \\
             \bottomrule
         \end{tabular}
     \end{center}
-    
+
     \vspace{0.3cm}
-    
-    \begin{alertblock}{Points clés — Variables qualitatives \textbf{à droite}}
-        \begin{itemize}
-            \item Toujours indiquer la modalité de référence
-            \item Le test de Fisher teste l'égalité des moyennes entre groupes
-            \item Centrer les variables avant les produits croisés facilite l'interprétation
-        \end{itemize}
-    \end{alertblock}
+
+    \textbf{Points clés -- Variables qualitatives à droite}
+    \begin{itemize}
+        \item Toujours indiquer la modalité de référence.\newline
+        \item Le test de Fisher teste l'égalité des moyennes entre groupes.\newline
+        \item Centrer les variables avant les produits croisés facilite l'interprétation.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthèse — Partie II : variables expliquées}
+\begin{frame}{Récapitulatif -- Partie II : variables expliquées}
     \begin{center}
         \small
-        \begin{tabular}{llll}
+        \begin{tabular}{lllll}
             \toprule
-            \textbf{Type} & \textbf{Valeurs} & \textbf{Modèle} & \textbf{Estimation} \\
+            \textbf{Type} & \textbf{Valeurs} & \textbf{Modèle} & \textbf{Estimation} & \textbf{Chapitre} \\
             \midrule
-            Dichotomique & $\{0, 1\}$ & Logit/Probit & MV \\
-            Polytomique ordonnée & $\{1, \ldots, r\}$ & Probit ordonné & MV \\
-            Comptage & $\N$ & Poisson & MV/PMV \\
-            Censurée & Continue + sélection & Tobit/Heckman & MV \\
+            Dichotomique & $\{0, 1\}$ & Logit/Probit & MV & 5 \\
+            Ordonnée & $\{1, \ldots, J\}$ & Probit/Logit ordonné & MV & 6 \\
+            Non ordonnée & $\{1, \ldots, J\}$ & Logit multinomial & MV & 6 \\
+            Comptage & $\N$ & Poisson, binomiale négative & MV/QMV & 7 \\
+            Censurée, tronquée & Continue & Tobit/Heckman & MV & non traité \\
             \bottomrule
         \end{tabular}
     \end{center}
-    
+
     \vspace{0.3cm}
-    
-    \begin{exampleblock}{Principe commun — Variables qualitatives \textbf{à gauche}}
-        \begin{enumerate}
-            \item Spécifier un \textbf{modèle latent} pour le phénomène sous-jacent
-            \item Définir le \textbf{lien} entre variable latente et variable observée
-            \item \textbf{Estimer} par maximum de vraisemblance
-        \end{enumerate}
-    \end{exampleblock}
+
+    MV : maximum de vraisemblance ; QMV : quasi-maximum de vraisemblance.
 \end{frame}
 
-\begin{frame}{Pour aller plus loin}
-    \begin{block}{Chapitres suivants}
-        \begin{itemize}
-            \item \textbf{Chapitre 2} : Maximum de vraisemblance (propriétés)
-            \item \textbf{Chapitre 3} : Maximum de vraisemblance (exemples)
-            \item \textbf{Chapitre 4} : Algorithmes d'optimisation numérique
-            \item \textbf{Chapitre 5} : Modèles dichotomiques (Logit et Probit)
-        \end{itemize}
-    \end{block}
-    
-    \vspace{0.3cm}
-    
-    \begin{block}{Références}
-      \begin{itemize}
-            \item Gouriéroux, C. (1989). \textit{Économétrie des variables qualitatives}
-            \item Maddala, G.S. (1983). \textit{Limited-Dependent and Qualitative Variables in Econometrics}
-        \end{itemize}
-    \end{block}
+\begin{frame}{Récapitulatif -- Principe commun}
+    \begin{itemize}
+        \item Dichotomique, ordonnée, censurée : une \textbf{variable latente} continue et une \textbf{règle d'observation} (seuils, censure).\newline
+        \item Non ordonnée : une \textbf{utilité latente} par modalité, on observe la plus élevée.\newline
+        \item Comptage : pas de seuil ; on spécifie \textbf{directement la loi} de $y_i$ (Poisson, binomiale négative), l'hétérogénéité $u_i$ entrant dans l'espérance.\newline
+        \item Estimation par \textbf{maximum de vraisemblance} (ou quasi-MV pour le comptage).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Chapitres suivants}
+    \begin{itemize}
+        \item \textbf{Chapitre 2} : Maximum de vraisemblance : propriétés\newline
+        \item \textbf{Chapitre 3} : Maximum de vraisemblance : exemples\newline
+        \item \textbf{Chapitre 4} : Algorithmes d'optimisation numérique\newline
+        \item \textbf{Chapitre 5} : Modèles dichotomiques (Logit et Probit)\newline
+        \item \textbf{Chapitre 6} : Modèles à réponses multiples (ordonnés, logit multinomial)\newline
+        \item \textbf{Chapitre 7} : Modèles de comptage (Poisson, binomiale négative)\newline
+        \item \textbf{Non traités} : modèles de censure et de sélection (Tobit, Heckman)
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Références}
+    \begin{itemize}
+        \item Gouriéroux, C. (1989). \textit{Économétrie des variables qualitatives}, Economica.\newline
+        \item Maddala, G.S. (1983). \textit{Limited-Dependent and Qualitative Variables in Econometrics}, Cambridge University Press.\newline
+        \item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section and Panel Data}, 2nd ed., MIT Press, ch.~17 et 19 (censure, sélection).
+    \end{itemize}
 \end{frame}
 
 \end{document}
