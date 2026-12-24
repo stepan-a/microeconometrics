@@ -82,7 +82,7 @@ def tableau_mse(valeurs_n: list, valeurs_p: list) -> None:
 
     print("=" * 90)
     print(f"{'n':>4} | {'p':>5} | {'E[p̂]':>8} | {'Biais':>9} | "
-          f"{'Variance':>11} | {'MSE':>11} | {'CR':>11} | {'CR/MSE':>7}")
+          f"{'Variance':>11} | {'MSE':>11} | {'CR':>11} | {'CR/Var':>7}")
     print("=" * 90)
 
     for n in valeurs_n:
@@ -96,21 +96,25 @@ def tableau_mse(valeurs_n: list, valeurs_p: list) -> None:
 
 
 def tableau_latex(valeurs_n: list, p: float) -> str:
-    """Génère un tableau LaTeX pour une valeur de p donnée."""
+    """Génère le tableau LaTeX du chapitre 3 (booktabs, virgule décimale)."""
+
+    def fr(x: float, d: int) -> str:
+        return f"{x:.{d}f}".replace(".", "{,}")
 
     lignes = []
-    lignes.append(r"\begin{tabular}{ccccc}")
-    lignes.append(r"\hline")
-    lignes.append(r"$n$ & Biais$^2$ & Variance & MSE & CR/Variance \\")
-    lignes.append(r"\hline")
+    lignes.append(r"\begin{tabular}{cccccc}")
+    lignes.append(r"\toprule")
+    lignes.append(r"$N$ & Biais$^2$ & Variance & CR & EQM & CR/Var \\")
+    lignes.append(r"\midrule")
 
     for n in valeurs_n:
         s = statistiques_emv(n, p)
-        biais2 = s['biais']**2
-        lignes.append(f"{n} & {biais2:.3f} & {s['variance']:.3f} & "
-                      f"{s['mse']:.3f} & {s['ratio_cr_variance']:.0%} \\\\")
+        d = 5 if n >= 50 else 4      # plus de décimales pour les grands N
+        lignes.append(f"{n} & {fr(s['biais']**2, d)} & {fr(s['variance'], d)} & "
+                      f"{fr(s['cramer_rao'], d)} & {fr(s['mse'], d)} & "
+                      f"{s['ratio_cr_variance'] * 100:.0f}\\,\\% \\\\")
 
-    lignes.append(r"\hline")
+    lignes.append(r"\bottomrule")
     lignes.append(r"\end{tabular}")
 
     return "\n".join(lignes)
