@@ -355,6 +355,8 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
     \draw[arrow] (grad) -- (score);
     \node[box, below=2cm of bhhh, fill=lightorange, draw=orange] (lm) {\textbf{Levenberg-Marquardt}\\$W$ modifié (robuste)};
     \draw[arrow, orange] (nr) -- (lm);
+    \node[box, below=2cm of nr, fill=lightgreen, draw=darkgreen] (bfgs) {\textbf{BFGS}\\$W$ mis à jour (quasi-Newton)};
+    \draw[arrow, darkgreen] (nr) -- (bfgs);
     \end{tikzpicture}
 \end{center}
 
@@ -791,6 +793,105 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \end{frame}
 
 %==============================================================================
+\section{Méthodes de quasi-Newton (BFGS)}
+%==============================================================================
+
+\begin{frame}{Quasi-Newton -- Idée}
+
+\begin{itemize}
+
+\item Newton-Raphson converge vite mais demande $H$ ; BHHH n'utilise que le score mais converge lentement. \textbf{Idée :} construire $W_{(p)} \approx -H^{-1}$ au fil des itérations, avec les seuls scores déjà calculés.\newline
+
+\item Entre deux itérations, on note
+  \[
+  \delta_p = \theta_{(p+1)} - \theta_{(p)}, \qquad y_p = s(\theta_{(p)}) - s(\theta_{(p+1)})
+  \]
+  Par Taylor, $s(\theta_{(p+1)}) \approx s(\theta_{(p)}) + H \delta_p$, donc $y_p \approx -H \delta_p$.\newline
+
+\item \textbf{Condition de la sécante :} on impose à la nouvelle matrice
+  \[
+  W_{(p+1)} \, y_p = \delta_p
+  \]
+  $W_{(p+1)}$ se comporte comme $-H^{-1}$ dans la direction que l'on vient de parcourir.\newline
+
+\item En dimension 1 : $W_{(p+1)} = \delta_p / y_p$, l'inverse de la pente du score entre les deux points (méthode de la sécante).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Quasi-Newton -- Mise à jour BFGS}
+
+\begin{itemize}
+
+\item En dimension $d$, la condition de la sécante ($d$ équations) ne suffit pas à fixer $W_{(p+1)}$ ($d(d+1)/2$ inconnues). BFGS (Broyden, Fletcher, Goldfarb et Shanno, 1970) choisit la matrice la plus proche de $W_{(p)}$ :
+  \[
+  \boxed{W_{(p+1)} = \left( I_d - \rho_p \delta_p y_p' \right) W_{(p)} \left( I_d - \rho_p y_p \delta_p' \right) + \rho_p \delta_p \delta_p', \qquad \rho_p = \frac{1}{y_p' \delta_p}}
+  \]
+
+\item Correction de rang 2 : ni dérivée seconde ni inversion de matrice.\newline
+
+\item $W_{(p+1)}$ est définie positive si $W_{(p)}$ l'est et si $y_p' \delta_p > 0$ (\textbf{condition de courbure}). Elle est vérifiée si $\ell$ est strictement concave ; sinon, la recherche linéaire du pas $\lambda$ la garantit.\newline
+
+\item Départ : $W_{(0)} = I_d$ (le premier pas est un pas de gradient), ou une matrice mise à l'échelle.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Quasi-Newton -- Vitesses de convergence}
+
+Avec $e_p = \lVert \theta_{(p)} - \hat{\theta} \rVert$, la convergence est \textbf{linéaire} si $e_{p+1} \leq c \, e_p$ ($c < 1$), \textbf{superlinéaire} si $e_{p+1}/e_p \to 0$, \textbf{quadratique} si $e_{p+1} \leq C e_p^2$.
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{lccccccc}
+        \toprule
+        $p$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+        \midrule
+        Gradient (linéaire) & 0,83 & 0,49 & 0,27 & 0,14 & 0,075 & 0,038 & 0,019 \\
+        BFGS (superlinéaire) & 0,83 & 0,52 & 0,11 & 0,014 & $4 \cdot 10^{-4}$ & $1 \cdot 10^{-6}$ & $1 \cdot 10^{-10}$ \\
+        N-R (quadratique) & 1,6 & 0,61 & 0,093 & 0,002 & $1 \cdot 10^{-6}$ & $3 \cdot 10^{-13}$ & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Erreur $e_p$ pour $\ell(\theta) = 4 \ln \theta - \theta + 1{,}5$, la fonction des figures de Newton-Raphson ($\hat{\theta} = 4$, départ $\theta_{(0)} = 1{,}5$, soit $e_0 = 2{,}5$).\newline
+
+\item Le gradient divise l'erreur par 2 à chaque itération ; Newton-Raphson double le nombre de décimales exactes ; BFGS fait presque aussi bien avec les seuls scores. {\scriptsize (Code : \texttt{codes/convergence\_quasi\_newton.py}.)}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Quasi-Newton -- En pratique}
+
+\begin{itemize}
+
+\item \textbf{Avantages :}
+  \begin{itemize}
+    \item Ne nécessite que les dérivées premières\newline
+    \item Convergence superlinéaire, bien plus rapide que BHHH ou le gradient\newline
+    \item $W_{(p)}$ reste définie positive : chaque pas est une direction de montée\newline
+    \item Itération peu coûteuse : $O(d^2)$ opérations, sans hessien à calculer ni à inverser
+  \end{itemize}
+
+\item \textbf{Inconvénients :}
+  \begin{itemize}
+    \item Plus d'itérations que Newton-Raphson\newline
+    \item $W_{(p)}$ n'est qu'une approximation de $-H^{-1}$ : pour les écarts types, on recalcule $H(\hat{\theta}_N)$ à la fin (statsmodels le fait automatiquement)
+  \end{itemize}
+
+\item \textbf{Logiciels :} \texttt{scipy.optimize.minimize(method="BFGS")}, \texttt{fit(method="bfgs")} dans statsmodels (méthode par défaut pour la binomiale négative, chapitre 7 ; modèle ordonné, chapitre 6). En grande dimension, L-BFGS ne garde que les derniers couples $(\delta_p, y_p)$.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
 \section{Comparaison et recommandations}
 %==============================================================================
 
@@ -806,6 +907,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
         Newton-Raphson & $-H^{-1}$ & 2nd ordre & $\star\star\star$ & $\star$ \\
         BHHH & $(S'S)^{-1}$ & 1er ordre & $\star$ & $\star\star$ \\
         Score & $I^{-1}$ & $\E[ss']$ & $\star\star$ & $\star\star$ \\
+        BFGS & mise à jour & 1er ordre & $\star\star$ & $\star\star$ \\
         Levenberg-Marquardt & $-\tilde{H}^{-1}$ & 2nd ordre & $\star\star$ & $\star\star\star$ \\
         \bottomrule
     \end{tabular}
@@ -826,6 +928,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
     \item Newton-Raphson si dérivées analytiques disponibles\newline
     \item BHHH pour le prototypage ou si dérivées 2nd ordre complexes\newline
     \item Score si $H$ ne dépend pas de $y$ (équivalent à N-R)\newline
+    \item BFGS si seul le score est disponible (plus rapide que BHHH)\newline
   \end{enumerate}
 
 \item \textbf{Fonction objectif non concave :}
@@ -1583,6 +1686,8 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
     \draw[<->, thick, gray] (bhhh) -- (score);
     \draw[arrow, orange] (nr) -- (lm);
     \draw[arrow, orange] (bhhh) -- (lm);
+    \node[box, fill=lightgreen, draw=darkgreen] (bfgs) at (0,-3) {\textbf{BFGS}\\[0.2cm]$W \approx -H^{-1}$\\[0.1cm]Scores seuls\\Superlinéaire};
+    \draw[arrow, darkgreen] (nr) -- (bfgs);
     \node[above, font=\scriptsize, gray] at (2.25,0.9) {compromis vitesse/simplicité};
     \end{tikzpicture}
 \end{center}
@@ -1611,6 +1716,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
         Newton-Raphson & $-H(\theta_{(p)})^{-1}$ \\
         BHHH & $\left(\sum_i s_i s_i'\right)^{-1}$ \\
         Score & $\left(\sum_i \E[s_i s_i']\right)^{-1}$ \\
+        BFGS & mise à jour de rang 2, avec $W_{(p+1)} y_p = \delta_p$ \\
         Levenberg-Marquardt & $-\left(H - (1+\alpha)\mu_H I\right)^{-1}$ \\
         \bottomrule
     \end{tabular}
@@ -1627,6 +1733,8 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
 \item \textbf{Newton-Raphson :} rapide mais nécessite $H$.\newline
 
 \item \textbf{BHHH :} simple, utilise seulement le gradient.\newline
+
+\item \textbf{BFGS :} approche $-H^{-1}$ avec les seuls scores, convergence superlinéaire.\newline
 
 \item \textbf{Levenberg-Marquardt :} robuste pour les cas non concaves.\newline
 
@@ -1647,6 +1755,8 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
 \item Davidson, R. et MacKinnon, J. (2004). \textit{Econometric Theory and Methods}, Oxford\newline
 
 \item Greene, W. (2018). \textit{Econometric Analysis}, 8th ed., Pearson\newline
+
+\item Nocedal, J. et Wright, S. (2006). \textit{Numerical Optimization}, 2nd ed., Springer, ch. 6\newline
 
 \item Berndt, E., Hall, B., Hall, R. et Hausman, J. (1974). ``Estimation and Inference in Nonlinear Structural Models'', \textit{Annals of Economic and Social Measurement}, 3(4), 653-665.
 
