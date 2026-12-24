@@ -51,13 +51,13 @@
 \item \textbf{MCO sur $y_i$} : rien n'empêche $X_i\hat\beta < 0$ ; la variance
   augmente avec l'espérance (hétéroscédasticité) ; les effets sont additifs,
   alors qu'ils sont souvent proportionnels (une hausse du prix réduit les
-  consultations de 10 \%, pas d'une consultation).\newline
+  consultations de 10\,\%, pas d'une consultation).\newline
 
 \item \textbf{MCO sur $\ln y_i$} : c'est la réponse habituelle quand les
   effets sont proportionnels, car dans $\ln y_i = X_i\beta + u_i$,
   $\beta_k$ est une semi-élasticité. Mais avec des comptages :
   \begin{itemize}
-  \item $\ln 0$ n'existe pas, alors que les zéros sont fréquents (31 \% dans
+  \item $\ln 0$ n'existe pas, alors que les zéros sont fréquents (31\,\% dans
     l'application). Utiliser $\ln(1 + y_i)$ est arbitraire : le choix de la
     constante 1 modifie les estimations.\newline
 
@@ -444,7 +444,8 @@ $\Var[y] = \E\bigl[\Var[y \mid v]\bigr] + \Var\bigl[\E[y \mid v]\bigr]$.
   C'est la forme NB2, avec un mécanisme tout autre.\newline
 
 \item Le choix du modèle demande d'autres outils ; les écarts types robustes
-  restent valides quelle que soit la cause.
+  restent valides si l'espérance $e^{X_i\beta}$ est juste (pas si $\pi$
+  dépend de $X_i$).
 
 \end{itemize}
 
@@ -1022,9 +1023,10 @@ quelle que soit la vraie loi.
   Poisson, la variance $\mu_i + \frac{\pi_i}{1 - \pi_i}\mu_i^2$ dépasse
   l'espérance (section Surdispersion).\newline
 
-\item Les deux modèles ne sont emboîtés ni l'un dans l'autre, ni dans la
-  binomiale négative : on les compare par l'AIC ou le BIC, et par les
-  fréquences prédites.
+\item Les deux modèles ne sont pas emboîtés l'un dans l'autre, et la
+  binomiale négative n'est pas un cas particulier régulier du modèle à zéros
+  en excès ($\pi_i = 0$ correspond à $\gamma \to -\infty$) : on les compare par
+  l'AIC ou le BIC, et par les fréquences prédites.
 
 \end{itemize}
 
@@ -1371,8 +1373,9 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \item \textbf{ZIP} reproduit les zéros (29,5\,\% de zéros structurels), pas
   le reste : la surdispersion des valeurs positives demeure.\newline
 
-\item \textbf{ZINB} est proche de NB2 (7\,\% de zéros structurels) : la
-  binomiale négative expliquait déjà les zéros.\newline
+\item \textbf{ZINB} est proche de NB2 (7\,\% de zéros structurels) et prédit
+  un peu plus de zéros : son meilleur BIC ne vient pas des zéros, que la
+  binomiale négative expliquait déjà.\newline
 
 \item Le modèle à \textbf{deux parties} a le meilleur BIC ; sa part de zéros
   est exacte par construction (logit avec constante).
