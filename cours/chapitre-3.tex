@@ -322,12 +322,12 @@ Pour un échantillon i.i.d. de loi normale, $\bar{y}$ et $\sum_{i=1}^N(y_i - \ba
 \item Comparaison pour l'estimation de $\sigma^2$ :
   \begin{center}
   \begin{tabular}{lccc}
-  \hline
+  \toprule
   Estimateur & Biais & Variance & EQM \\
-  \hline
+  \midrule
   $\hat{\sigma}^2$ & $-\sigma^2/N$ & $\frac{2(N-1)\sigma^4}{N^2}$ & $\frac{(2N-1)\sigma^4}{N^2}$ \\[0.5em]
   $s^2$ & $0$ & $\frac{2\sigma^4}{N-1}$ & $\frac{2\sigma^4}{N-1}$ \\[0.3em]
-  \hline
+  \bottomrule
   \end{tabular}
   \end{center}
 
@@ -349,14 +349,14 @@ Pour un échantillon i.i.d. de loi normale, $\bar{y}$ et $\sum_{i=1}^N(y_i - \ba
 \item Propriétés :
   \begin{center}
   \begin{tabular}{lcc}
-  \hline
+  \toprule
   & $\hat{\mu}$ & $\hat{\sigma}^2$ \\
-  \hline
+  \midrule
   Biais & 0 & $-\sigma^2/N$ \\
   Variance & $\sigma^2/N$ & $2(N-1)\sigma^4/N^2$ \\
   Efficace & Oui (exact) & Asymptotiquement \\
   Distribution & $\mathcal{N}(\mu, \sigma^2/N)$ & $\frac{\sigma^2}{N}\chi^2_{N-1}$ \\
-  \hline
+  \bottomrule
   \end{tabular}
   \end{center}
 
@@ -1215,92 +1215,35 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \end{frame}
 
-\begin{frame}{Loi géométrique -- Convergence : concentration de $v^{N-1}$}
-
-  \begin{itemize}
-
-  \item Pour $N$ grand, $v^{N-1}$ se concentre près de la borne supérieure $v = q/p$.\newline
-
-  \item Considérons $v \in [0, q/p]$ avec $q/p > 0$~:\newline
-    \begin{itemize}
-    \item Si $v < q/p$, alors $\frac{v}{q/p} < 1$, donc $\left(\frac{v}{q/p}\right)^{N-1} \to 0$ quand $N \to \infty$\newline
-    \item Plus $v$ est petit par rapport à $q/p$, plus $v^{N-1}$ décroît vite\newline
-  \end{itemize}
-
-  \item  Découpons l'intégrale~:
-    \[
-      \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v = \underbrace{\int_0^{q/p - \varepsilon} \frac{v^{N-1}}{1+v} \, \dd v}_{I_1} + \underbrace{\int_{q/p - \varepsilon}^{q/p} \frac{v^{N-1}}{1+v} \, \dd v}_{I_2}
-    \]
-    avec $\varepsilon > 0$ petit.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}{Loi géométrique -- Convergence : la première intégrale $I_1$}
-
-  \begin{itemize}
-
-  \item Sur $[0, q/p - \varepsilon]$, on a $v \leq q/p - \varepsilon$ et $\frac{1}{1+v} \leq 1$, donc :
-    \[
-      I_1 = \int_0^{q/p - \varepsilon} \frac{v^{N-1}}{1+v} \, \dd v \leq \int_0^{q/p - \varepsilon} v^{N-1} \, \dd v = \frac{(q/p - \varepsilon)^N}{N}
-    \]
-
-  \item En comparant avec l'intégrale totale~:
-    \[
-      \frac{I_1}{\int_0^{q/p} v^{N-1} \, \dd v} \leq \frac{(q/p - \varepsilon)^N / N}{(q/p)^N / N} = \left(1 - \frac{\varepsilon p}{q}\right)^N \xrightarrow[N \to \infty]{} 0
-    \]
-
-  \item La contribution de $I_1$ décroît \textbf{exponentiellement} vers 0.
-    
-  \end{itemize}
-
-\end{frame}
-
-\begin{frame}{Loi géométrique -- Convergence : la seconde intégrale $I_2$}
+\begin{frame}{Loi géométrique -- Convergence du biais}
 
 \begin{itemize}
 
-\item En $v = q/p$, on a $\frac{1}{1+v} = \frac{1}{1 + q/p} = \frac{p}{p+q} = p$.\newline
+\item Inutile de passer par l'intégrale : $\bar{y} \to 1/p$ presque sûrement (loi des grands nombres), donc $\hat{p} = 1/\bar{y} \to p$ par continuité : $\hat{p}$ est convergent (chapitre 2).\newline
 
-\item Pour $v$ proche de $q/p$, on peut approximer $\frac{1}{1+v}$ par sa valeur en $q/p$.\newline
+\item $\hat{p} = N/S$ est borné ($0 < \hat{p} \leq 1$ car $S \geq N$) : par convergence dominée, $\E[\hat{p}] \to p$. L'estimateur est \textbf{asymptotiquement sans biais}.\newline
 
-\item Ainsi, avec cette approximation :
+\item Ordre du biais : Taylor à l'ordre 2 de $g(x) = 1/x$ en $\mu = 1/p$, avec $g''(\mu) = 2p^3$ et $\Var[\bar{y}] = (1-p)/(Np^2)$ :
   \[
-    \begin{split}
-      I_2 &= \int_{q/p - \varepsilon}^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx p \int_{q/p - \varepsilon}^{q/p} v^{N-1} \, \dd v\\
-          &\approx p \cdot \frac{1}{N}\left[(q/p)^N - (q/p - \varepsilon)^N\right]\\
-          &\approx \frac{p}{N}(q/p)^N \left[1 - \left(1 - \frac{\varepsilon p}{q}\right)^N\right]
-    \end{split}
-\]
+  \E[\hat{p}] \approx g(\mu) + \tfrac{1}{2} g''(\mu) \Var[\bar{y}] = p + \frac{p(1-p)}{N}
+  \qquad \Longrightarrow \qquad
+  \boxed{\text{Biais}(\hat{p}) \approx \frac{p(1-p)}{N}}
+  \]
 
-\item Pour $N$ grand : $\left(1 - \frac{\varepsilon p}{q}\right)^N \to 0$, donc : $I_2 \approx \frac{p}{N}\left(\frac{q}{p}\right)^N$
+\item Vérification pour $p = 0{,}5$ (biais exact, par la formule de $\E[1/S]$) :
+  \begin{center}
+  \small
+  \begin{tabular}{lccccc}
+  \toprule
+  $N$ & 1 & 2 & 5 & 10 & 50 \\
+  \midrule
+  Biais exact & $0{,}193$ & $0{,}114$ & $0{,}049$ & $0{,}0249$ & $0{,}0050$ \\
+  $p(1-p)/N$ & $0{,}250$ & $0{,}125$ & $0{,}050$ & $0{,}0250$ & $0{,}0050$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
 
 \end{itemize}
-
-
-\end{frame}
-
-\begin{frame}{Loi géométrique -- Convergence : conclusion}
-
-  \begin{itemize}
-
-  \item Puisque $I_1/I \to 0$ et $I_2 \approx \frac{p}{N}(q/p)^N$ :
-    \[
-      \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx \frac{p}{N}\left(\frac{q}{p}\right)^N \quad \text{pour } N \text{ grand}
-    \]
-
-
-  \item On a donc~:
-    \[
-      \E[\hat{p}] = N \left(\frac{p}{q}\right)^N \int_0^{q/p} \frac{v^{N-1}}{1+v} \, \dd v \approx N \left(\frac{p}{q}\right)^N \cdot \frac{p}{N}\left(\frac{q}{p}\right)^N = p
-    \]
-    et
-    \[
-      \boxed{\text{Biais}(\hat{p}) = \E[\hat{p}] - p \xrightarrow[N \to \infty]{} 0}
-    \]
-
-    L'estimateur est \textbf{asymptotiquement sans biais}.
-  \end{itemize}
 
 \end{frame}
 
@@ -1334,38 +1277,11 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 \end{frame}
 
 
-\begin{frame}{Loi géométrique -- La méthode delta}
-
-\begin{itemize}
-
-\item Problème : on connaît $\E[\bar{y}]$ et $\Var[\bar{y}]$, mais on veut $\Var[g(\bar{y})]$ pour $g(x) = 1/x$.\newline
-
-\item Méthode delta (chapitre 2) : si $\sqrt{N}(\bar{y} - \mu) \dlim \mathcal{N}(0, \sigma^2)$, alors pour $g$ dérivable en $\mu$ :
-  \[
-  \sqrt{N}(g(\bar{y}) - g(\mu)) \dlim \mathcal{N}(0, [g'(\mu)]^2 \sigma^2)
-  \]
-
-\item Conséquence pratique pour $N$ grand :
-  \[
-  \boxed{\Var[g(\bar{y})] \approx [g'(\mu)]^2 \cdot \Var[\bar{y}]}
-  \]
-
-\item Justification par développement de Taylor de $g$ autour de $\mu = \E[\bar{y}]$ :
-  \[
-  g(\bar{y}) \approx g(\mu) + g'(\mu)(\bar{y} - \mu)
-  \]
-  d'où $\Var[g(\bar{y})] \approx [g'(\mu)]^2 \Var[\bar{y}]$.
-
-\end{itemize}
-
-\end{frame}
-
-
 \begin{frame}{Loi géométrique -- Variance : approximation par méthode delta}
 
 \begin{itemize}
 
-\item On a $\hat{p} = N/S = 1/\bar{y} = g(\bar{y})$ avec $g(x) = 1/x$.\newline
+\item On a $\hat{p} = N/S = 1/\bar{y} = g(\bar{y})$ avec $g(x) = 1/x$. La méthode delta (chapitre 2) donne, pour $N$ grand, $\Var[g(\bar{y})] \approx g'(\mu)^2 \Var[\bar{y}]$.\newline
 
 \item Application : $\mu = 1/p$, $g'(x) = -1/x^2$, donc $g'(\mu) = -p^2$, et $\Var[\bar{y}] = \dfrac{1-p}{Np^2}$.
   \[
@@ -1424,14 +1340,14 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   \begin{center}
     \small
     \begin{tabular}{cccccc}
-      \hline
+      \toprule
       $N$ & Biais$^2$ & Variance & CR & EQM & CR/Var \\
-      \hline
+      \midrule
       1 & 0,0373 & 0,1018 & 0,1250 & 0,1391 & 123\% \\
       5 & 0,0024 & 0,0281 & 0,0250 & 0,0305 & 89\% \\
       10 & 0,0006 & 0,0135 & 0,0125 & 0,0141 & 92\% \\
       50 & 0,00002 & 0,00255 & 0,00250 & 0,00257 & 98\% \\
-      \hline
+      \bottomrule
     \end{tabular}
   \end{center}
 
@@ -1454,13 +1370,13 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   \begin{center}
     \small
     \begin{tabular}{ccccccc}
-      \hline
+      \toprule
       $p$ & $\E[\hat{p}]$ & Biais & Variance & CR & EQM & CR/Var \\
-      \hline
+      \midrule
       0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\% \\
       0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\% \\
       0,8 & 0,828 & +0,028 & 0,021 & 0,0256 & 0,022 & 121\% \\
-      \hline
+      \bottomrule
     \end{tabular}
   \end{center}
   
@@ -1542,23 +1458,22 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \begin{itemize}
 
-\item Comparaison pour $N = 2$, $p = 0{,}5$ :\newline
+\item Comparaison pour $N = 2$, $p = 0{,}5$ :
   \begin{center}
   \begin{tabular}{lccc}
-  \hline
+  \toprule
   Estimateur & Variance & EQM & Biais \\
-  \hline
+  \midrule
   $\tilde{p} = (N-1)/(S-1)$ (sans biais) & $0{,}097$ & $0{,}097$ & $0$ \\
   $\hat{p} = N/S$ (EMV) & $0{,}067$ & $0{,}080$ & $0{,}114$ \\
-  \hline
+  \midrule
   Borne de Cramér-Rao & $0{,}0625$ & -- & -- \\
-  \hline
+  \bottomrule
   \end{tabular}
   \end{center}
 
-  \medskip
   
-\item $\Var[\tilde{p}] > \text{BCR}$ : l'estimateur sans biais n'atteint pas la borne. Aucun estimateur sans biais de $p$ ne l'atteint : le score est affine en $S$, et seul un estimateur affine en $S$ (donc de $1/p$) pourrait l'atteindre. La borne ne s'applique pas à $\hat{p}$, qui est biaisé.\newline
+\item $\Var[\tilde{p}] > \text{BCR}$, et aucun estimateur sans biais de $p$ n'atteint la borne : le score étant affine en $S$, seul un estimateur affine en $S$ (donc de $1/p$) le pourrait (chapitre 2, cas d'égalité). La borne ne s'applique pas à $\hat{p}$, biaisé.\newline
 
 \item Cependant :
   \[
@@ -2197,6 +2112,45 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \end{frame}
 
+\begin{frame}{Loi de Cauchy -- Plusieurs maxima locaux}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=\textwidth, height=5.2cm,
+    xlabel={$\mu$}, ylabel={$\ell(\mu) + N\ln\pi$},
+    xmin=-9, xmax=9, ymin=-10, ymax=-6,
+    axis lines=left, grid=major, grid style={dashed,gray!30},
+    tick label style={font=\scriptsize}, label style={font=\small},
+]
+\addplot[darkblue, thick, domain=-9:9, samples=300]
+  {-ln(1+(-5-x)^2) - ln(1+(0-x)^2) - ln(1+(5-x)^2)};
+\addplot[only marks, mark=*, darkred, mark size=1.5pt] coordinates {(-5,-10) (0,-10) (5,-10)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\scriptsize Échantillon $y = (-5, 0, 5)$, $\sigma = 1$ : maxima locaux en $-4{,}66$, $0$ et $4{,}66$.}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+
+\item $\ell(\mu)$ n'est \textbf{pas concave} : chaque terme l'est seulement pour $|y_i - \mu| < 1$.\newline
+
+\item L'équation du score est un polynôme de degré $2N - 1$ en $\mu$ : jusqu'à $2N - 1$ racines, dont plusieurs maxima locaux quand les observations sont dispersées.\newline
+
+\item Newton-Raphson peut converger vers un maximum local, ou diverger là où $\partial^2 \ell / \partial \mu^2 > 0$.\newline
+
+\item En pratique : partir de la médiane, comparer $\ell$ entre les racines trouvées, ou utiliser les méthodes globales du chapitre 4.
+
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
 \begin{frame}{Loi de Cauchy -- Information de Fisher pour $\mu$}
 
 \begin{itemize}
@@ -2312,13 +2266,13 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{center}
 \begin{tabular}{lccc}
-\hline
+\toprule
 Estimateur & Convergent ? & Var. asympt. & Efficacité \\
-\hline
+\midrule
 Moyenne $\bar{y}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
 Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4N) \approx 2{,}47/N$ & $81\%$ \\
 EMV $\hat{\mu}$ & Oui & $2/N$ & $100\%$ \\
-\hline
+\bottomrule
 \end{tabular}
 \end{center}
 
@@ -2594,12 +2548,12 @@ Le support $[0, \theta]$ dépend du paramètre $\theta$ !
 
 \begin{center}
 \begin{tabular}{lcc}
-\hline
+\toprule
 Cas & Variance & Écart-type \\
-\hline
+\midrule
 Cas régulier (Cramér-Rao) & $\approx c/N$ & $O(1/\sqrt{N})$ \\[0.3em]
 Loi uniforme & $\approx \theta^2/N^2$ & $O(1/N)$ \\
-\hline
+\bottomrule
 \end{tabular}
 \end{center}
 
@@ -2693,16 +2647,16 @@ Convergence vers une loi exponentielle, pas une loi normale !
 \begin{center}
 \small
 \begin{tabular}{lccc}
-\hline
+\toprule
 Loi & Param. & EMV & Variance \\
-\hline
+\midrule
 Normale & $\mu$ & $\bar{y}$ & $\dfrac{\sigma^2}{N}$ (exacte, efficace) \\[0.5em]
 Normale & $\sigma^2$ & $\frac{1}{N}\sum(y_i-\bar{y})^2$ & $\dfrac{2(N-1)\sigma^4}{N^2}$ \\[0.5em]
 Bernoulli & $p$ & $\bar{y}$ & $\dfrac{p(1-p)}{N}$ (exacte, efficace) \\[0.5em]
 Poisson & $\lambda$ & $\bar{y}$ & $\dfrac{\lambda}{N}$ (exacte, efficace) \\[0.5em]
 Exponentielle & $\lambda$ & $1/\bar{y}$ & $\dfrac{N^2\lambda^2}{(N-1)^2(N-2)}$ \\[0.5em]
 Géométrique & $p$ & $1/\bar{y}$ & $\approx \dfrac{p^2(1-p)}{N}$ \\[0.3em]
-\hline
+\bottomrule
 \end{tabular}
 \end{center}
 
@@ -2713,16 +2667,16 @@ Géométrique & $p$ & $1/\bar{y}$ & $\approx \dfrac{p^2(1-p)}{N}$ \\[0.3em]
 \begin{center}
 \small
 \begin{tabular}{lccc}
-\hline
+\toprule
 Loi & Param. & EMV & Variance \\
-\hline
+\midrule
 Gamma ($\alpha$ connu) & $\lambda$ & $\alpha/\bar{y}$ & $\dfrac{(N\alpha)^2\lambda^2}{(N\alpha-1)^2(N\alpha-2)}$ \\[0.5em]
 Log-normale & $\mu$ & $\overline{\ln y}$ & $\dfrac{\sigma^2}{N}$ (exacte) \\[0.5em]
 Pareto ($y_m$ connu) & $\alpha$ & $N/\sum\ln(y_i/y_m)$ & $\dfrac{N^2\alpha^2}{(N-1)^2(N-2)}$ \\[0.5em]
 Binomiale nég. & $p$ & $r/(r+\bar{y})$ & $\approx \dfrac{p^2(1-p)}{Nr}$ \\[0.5em]
 \textcolor{blue}{Cauchy} & $\mu$ & \textcolor{blue}{numérique} & $\approx \dfrac{2\sigma^2}{N}$ \\[0.5em]
 \textcolor{red}{Uniforme} & $\theta$ & $y_{(N)}$ & $\dfrac{N\theta^2}{(N+1)^2(N+2)}$ \\[0.3em]
-\hline
+\bottomrule
 \end{tabular}
 \end{center}
 
