@@ -589,7 +589,7 @@ BHHH converge \textbf{linéairement}, et non quadratiquement : plus d'itération
 \end{frame}
 
 %==============================================================================
-\section{Algorithme du Score}
+\section{Algorithme du score}
 %==============================================================================
 
 \begin{frame}{Score -- Principe}
@@ -624,7 +624,7 @@ BHHH converge \textbf{linéairement}, et non quadratiquement : plus d'itération
   W_{(p)} = I_N(\theta_{(p)})^{-1}
   \]
 
-\item L'algorithme du Score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique : c'est l'estimateur « espérance » de l'information du chapitre 2.
+\item L'algorithme du score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique : c'est l'estimateur « espérance » de l'information du chapitre 2.
 
 \end{itemize}
 
@@ -637,7 +637,7 @@ Si les dérivées secondes de $\ln f$ ne dépendent pas de $y$, alors :
 \[
 \E_y\left[-\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}\right] = -\frac{\partial^2 \ln f}{\partial \theta \partial \theta'}
 \]
-et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
+et l'algorithme du score est \textbf{identique} à Newton-Raphson.
 \end{alertblock}
 
 \begin{itemize}
@@ -831,7 +831,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item Correction de rang 2 : ni dérivée seconde ni inversion de matrice.\newline
 
-\item $W_{(p+1)}$ est définie positive si $W_{(p)}$ l'est et si $y_p' \delta_p > 0$ (\textbf{condition de courbure}). Elle est vérifiée si $\ell$ est strictement concave ; sinon, la recherche linéaire du pas $\lambda$ la garantit.\newline
+\item $W_{(p+1)}$ est définie positive si $W_{(p)}$ l'est et si $y_p' \delta_p > 0$ (\textbf{condition de courbure}). Elle est vérifiée si $\ell$ est strictement concave ; sinon, une recherche linéaire du pas $\lambda$ vérifiant les conditions de Wolfe la garantit.\newline
 
 \item Départ : $W_{(0)} = I_d$ (le premier pas est un pas de gradient), ou une matrice mise à l'échelle.
 
@@ -859,9 +859,9 @@ Avec $e_p = \lVert \theta_{(p)} - \hat{\theta} \rVert$, la convergence est \text
 
 \begin{itemize}
 
-\item Erreur $e_p$ pour $\ell(\theta) = 4 \ln \theta - \theta + 1{,}5$, la fonction des figures de Newton-Raphson ($\hat{\theta} = 4$, départ $\theta_{(0)} = 1{,}5$, soit $e_0 = 2{,}5$).\newline
+\item Erreur $e_p$ pour $\ell(\theta) = 4 \ln \theta - \theta + 1{,}5$, la fonction des figures de Newton-Raphson ($\hat{\theta} = 4$, départ $\theta_{(0)} = 1{,}5$, soit $e_0 = 2{,}5$). Gradient à pas fixe $W = 2$ ; BFGS avec $W_{(0)} = 2$.\newline
 
-\item Le gradient divise l'erreur par 2 à chaque itération ; Newton-Raphson double le nombre de décimales exactes ; BFGS fait presque aussi bien avec les seuls scores. {\scriptsize (Code : \texttt{codes/convergence\_quasi\_newton.py}.)}
+\item Le gradient divise l'erreur par 2 à chaque itération (asymptotiquement) ; Newton-Raphson double le nombre de décimales exactes ; BFGS fait presque aussi bien avec les seuls scores. {\scriptsize (Code : \texttt{codes/convergence\_quasi\_newton.py}.)}
 
 \end{itemize}
 
@@ -885,7 +885,7 @@ Avec $e_p = \lVert \theta_{(p)} - \hat{\theta} \rVert$, la convergence est \text
     \item $W_{(p)}$ n'est qu'une approximation de $-H^{-1}$ : pour les écarts types, on recalcule $H(\hat{\theta}_N)$ à la fin (statsmodels le fait automatiquement)
   \end{itemize}
 
-\item \textbf{Logiciels :} \texttt{scipy.optimize.minimize(method="BFGS")}, \texttt{fit(method="bfgs")} dans statsmodels (méthode par défaut pour la binomiale négative, chapitre 7 ; modèle ordonné, chapitre 6). En grande dimension, L-BFGS ne garde que les derniers couples $(\delta_p, y_p)$.
+\item \textbf{Logiciels :} \texttt{scipy.optimize.minimize(method="BFGS")}, \texttt{fit(method="bfgs")} dans statsmodels (méthode par défaut pour la binomiale négative, chapitre 7 ; choisie explicitement pour le modèle ordonné, chapitre 6). En grande dimension, L-BFGS ne garde que les derniers couples $(\delta_p, y_p)$.
 
 \end{itemize}
 
