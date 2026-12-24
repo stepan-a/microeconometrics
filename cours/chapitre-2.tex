@@ -622,9 +622,37 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
       \)
   \end{itemize}
 
-\item La borne est atteinte si et seulement si $T - \theta$ est proportionnel au score : c'est le cas de $\bar{y}$ pour les lois de Bernoulli et de Poisson (chapitre 3).\newline
+\item La borne est atteinte si et seulement si $T - \theta$ est proportionnel au score (page suivante) : c'est le cas de $\bar{y}$ pour les lois de Bernoulli et de Poisson (chapitre 3).\newline
 
 \item Pour un estimateur de biais $b(\theta)$, la borne devient $\left( 1 + b'(\theta) \right)^2 / I_N(\theta)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Normalité asymptotique -- Cas d'égalité de Cramér-Rao\complementaire}
+
+\begin{itemize}
+
+\item Pour toute constante $c$ (fonction de $\theta$, pas de $y$), avec $\Cov_\theta(T, s) = 1$ et $\Var_\theta[s] = I_N(\theta)$ :
+  \[
+  0 \leq \Var_\theta\left[ T - c \, s(\theta) \right] = \Var_\theta[T] - 2c + c^2 I_N(\theta)
+  \]
+
+\item Le trinôme est minimal en $c = 1/I_N(\theta)$ :
+  \(
+  0 \leq \Var_\theta\left[ T - s(\theta)/I_N(\theta) \right] = \Var_\theta[T] - 1/I_N(\theta)
+  \),
+  c'est la borne.\newline
+
+\item Égalité si et seulement si cette variance est nulle : la variable est alors p.s. égale à son espérance $\theta$, soit
+  \(
+  \boxed{T - \theta = s(\theta)/I_N(\theta) \text{ p.s.}}
+  \)\newline
+
+\item Bernoulli : $s(p) = N(\bar{y} - p)/\bigl(p(1-p)\bigr)$ et $I_N(p) = N/\bigl(p(1-p)\bigr)$, donc $s(p)/I_N(p) = \bar{y} - p$ : $\bar{y}$ atteint la borne.\newline
+
+\item Cas rare : $\theta + s(\theta)/I_N(\theta)$ ne doit pas dépendre de $\theta$ (loi de la famille exponentielle, $\theta$ espérance de la statistique). En général, aucun estimateur sans biais n'atteint la borne à distance finie.
 
 \end{itemize}
 
