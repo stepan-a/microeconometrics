@@ -54,7 +54,7 @@
   consultations de 10 \%, pas d'une consultation).\newline
 
 \item \textbf{MCO sur $\ln y_i$} : c'est la réponse habituelle quand les
-  effets sont proportionnels, car dans $\ln y_i = X_i\beta + \varepsilon_i$,
+  effets sont proportionnels, car dans $\ln y_i = X_i\beta + u_i$,
   $\beta_k$ est une semi-élasticité. Mais avec des comptages :
   \begin{itemize}
   \item $\ln 0$ n'existe pas, alors que les zéros sont fréquents (31 \% dans
@@ -62,9 +62,11 @@
     constante 1 modifie les estimations.\newline
 
   \item Même sans zéros, on estime $\E[\ln y_i \mid X_i]$ et non
-    $\E[y_i \mid X_i]$. Par l'inégalité de Jensen,
-    $\E[y_i \mid X_i] = e^{X_i\beta}\,\E[e^{\varepsilon_i} \mid X_i] \neq
-    e^{X_i\beta}$, avec un facteur inconnu.
+    $\E[y_i \mid X_i] = e^{X_i\beta}\,\E[e^{u_i} \mid X_i]$. Si
+    $\E[e^{u_i} \mid X_i]$ était constant, seule la constante serait
+    décalée ; mais avec de l'\textbf{hétéroscédasticité}, il dépend de $X_i$,
+    et les semi-élasticités estimées sont biaisées (Santos Silva et Tenreyro,
+    2006).
   \end{itemize}
 
 \end{itemize}
@@ -102,7 +104,7 @@
 
 \item \textbf{Chapitre 1} : le modèle de Poisson, homogène ou hétérogène
   ($\lambda_i = e^{X_i\beta + u_i}$, avec une hétérogénéité inobservée
-  $u_i$).\newline
+  $u_i$ ; on note ici $v_i = e^{u_i}$, d'où $\lambda_i v_i$).\newline
 
 \item \textbf{Chapitre 2} : la régression de Poisson, son score, son hessien,
   sa concavité, et la variance sandwich quand la loi n'est pas de Poisson.\newline
@@ -140,7 +142,7 @@
 
 \item \textbf{Moments} : $\E[y_i \mid X_i] = \Var[y_i \mid X_i] = \lambda_i$.\newline
 
-\item \textbf{Log-vraisemblance} (chapitre 2) :
+\item \textbf{Log-vraisemblance} (régression de Poisson, chapitre 2) :
   \[
   \ell(\beta) = \sum_{i=1}^{N} \bigl( y_i X_i\beta - e^{X_i\beta} - \ln y_i! \bigr)
   \]
@@ -152,7 +154,7 @@
 
 \end{frame}
 
-\begin{frame}{Poisson -- Estimation (rappel)}
+\begin{frame}{Poisson -- Estimation (rappel du chapitre 2)}
 
 \begin{itemize}
 
@@ -224,8 +226,10 @@
 \item Pour une variable binaire $D$ : moyenne des
   $e^{X_i^{(D=1)}\beta} - e^{X_i^{(D=0)}\beta}$.\newline
 
-\item Contrairement au logit, le signe de $\beta_k$ donne le sens de l'effet
-  sur l'espérance, et $e^{\beta_k}$ le résume sans dépendre de l'individu.
+\item Comme dans le logit, le signe de $\beta_k$ donne le sens de l'effet et
+  $e^{\beta_k}$ ne dépend pas de l'individu. Mais ici $e^{\beta_k}$ est un
+  rapport d'\textbf{espérances} ; dans le logit, c'est un rapport de
+  \textbf{cotes}, et non de probabilités.
 
 \end{itemize}
 
@@ -412,7 +416,7 @@ $\Var[y] = \E\bigl[\Var[y \mid v]\bigr] + \Var\bigl[\E[y \mid v]\bigr]$.
   régression sur une constante).\newline
 
 \item Indicateur simple : la statistique de Pearson
-  $\frac{1}{N - K} \sum_i (y_i - \hat\lambda_i)^2 / \hat\lambda_i$, proche de
+  $\frac{1}{N - K - 1} \sum_i (y_i - \hat\lambda_i)^2 / \hat\lambda_i$, proche de
   1 sous $H_0$.
 
 \end{itemize}
@@ -546,7 +550,7 @@ indexée par $m$.
 \begin{alertblock}{Théorème (Gouriéroux, Monfort et Trognon, 1984)}
 Si la loi supposée appartient à la famille exponentielle linéaire (Poisson,
 normale, Bernoulli, gamma\ldots) et si l'espérance conditionnelle est bien
-spécifiée, l'estimateur du pseudo-maximum de vraisemblance est convergent,
+spécifiée, l'estimateur du quasi-maximum (ou pseudo-maximum) de vraisemblance est convergent,
 quelle que soit la vraie loi.
 \end{alertblock}
 
@@ -558,7 +562,8 @@ quelle que soit la vraie loi.
 
 \item Le résultat ne demande même pas que $y_i$ soit entier : Poisson sert à
   estimer toute espérance \textbf{exponentielle} d'une variable positive
-  (dépenses, échanges commerciaux).\newline
+  (dépenses, échanges commerciaux : Santos Silva et Tenreyro, 2006, plutôt
+  que les MCO sur $\ln y_i$).\newline
 
 \item C'est le pendant des MCO avec écarts types robustes, pour un modèle
   multiplicatif.
@@ -773,8 +778,9 @@ quelle que soit la vraie loi.
   (Cameron et Trivedi, 1986). Les deux modèles ne sont pas emboîtés : on les
   compare par l'AIC ou le BIC.\newline
 
-\item NB2 est le choix par défaut (statsmodels : \texttt{loglike\_method="nb2"}),
-  car $\hat\beta_{NB2}$ reste convergent si la loi est fausse.
+\item NB2 est le choix par défaut (\texttt{loglike\_method="nb2"}) :
+  $\hat\beta_{NB2}$ reste convergent si la loi est fausse, mais ses écarts
+  types usuels sont alors faux (utiliser le sandwich).
 
 \end{itemize}
 
@@ -819,17 +825,17 @@ quelle que soit la vraie loi.
   + B(y)
   + \underbrace{\ln \frac{\alpha m}{1 + \alpha m}}_{C(m)}\, y
   \]
-  où $B(y)$ regroupe les termes en $\Gamma$ et $y!$. Avec
+  ($B(y)$ : termes en $\Gamma$ et $y!$). Avec
   $C'(m) = \frac{1}{m(1 + \alpha m)}$, le score
   $C'(\lambda_i)(y_i - \lambda_i)\, \lambda_i X_i'$ est bien celui de NB2.\newline
 
-\item Dans cette famille, $C'(m) = 1/\Var[y]$ : le score pondère $y_i - m_i$
-  par l'inverse de la variance ($1/\lambda_i$ pour Poisson).\newline
+\item $C'(m) = 1/\Var[y]$ (dériver $\sum_y C'(m)(y - m) f(y; m) = 0$ en $m$
+  donne $-C'(m) + C'(m)^2\Var[y] = 0$) : le score pondère $y_i - m_i$ par
+  l'inverse de la variance ($1/\lambda_i$ pour Poisson).\newline
 
 \item Le score en $\beta$ est donc d'espérance nulle \textbf{pour toute valeur
-  de $\alpha$}. Que $\alpha$ soit estimé ou non, $\hat\beta_{NB2}$ reste
-  convergent si la variance est fausse, et il est plus efficace si elle est
-  juste. Ce n'est pas le cas de NB1, où $y_i$ et $\lambda_i$ interagissent
+  de $\alpha$} : $\hat\beta_{NB2}$ reste convergent si la variance est
+  fausse, et il est plus efficace si elle est juste. Ce n'est pas le cas de NB1, où $y_i$ et $\lambda_i$ interagissent
   dans $\ln\Gamma(y_i + \lambda_i/\alpha)$.
 
 \end{itemize}
@@ -876,9 +882,9 @@ quelle que soit la vraie loi.
 \item \textbf{Efficacité} : si la loi binomiale négative est la bonne, son
   estimateur est plus précis que celui de Poisson.\newline
 
-\item En pratique, on estime les deux. Des coefficients proches confirment que
-  l'espérance est bien spécifiée ; des écarts nets suggèrent une erreur de
-  spécification.
+\item En pratique, on estime les deux. Des coefficients proches sont un
+  indice faible (les deux sont convergents sous la même condition sur
+  l'espérance) ; des écarts nets suggèrent une erreur de spécification.
 
 \end{itemize}
 
@@ -952,8 +958,8 @@ quelle que soit la vraie loi.
 
 \item \textbf{Probabilités} (version Poisson) :
   \[
-  \Prob(y_i = 0) = \pi_i + (1 - \pi_i) e^{-\lambda_i}, \qquad
-  \Prob(y_i = k) = (1 - \pi_i) \frac{e^{-\lambda_i}\lambda_i^k}{k!}, \quad k \geq 1
+  \Prob(y_i = 0 \mid X_i) = \pi_i + (1 - \pi_i) e^{-\lambda_i}, \quad
+  \Prob(y_i = k \mid X_i) = (1 - \pi_i) \frac{e^{-\lambda_i}\lambda_i^k}{k!}, \quad k \geq 1
   \]
   avec $\pi_i$ modélisée par un logit.\newline
 
@@ -973,7 +979,7 @@ quelle que soit la vraie loi.
 \begin{itemize}
 
 \item \textbf{Source} : l'expérience RAND sur l'assurance santé (États-Unis,
-  1971-1982), fournie par statsmodels (\texttt{sm.datasets.randhie}), comme dans
+  1974-1982), fournie par statsmodels (\texttt{sm.datasets.randhie}), comme dans
   Cameron et Trivedi (2005).\newline
 
 \item Des ménages ont été \textbf{tirés au sort} entre des contrats
@@ -1034,7 +1040,7 @@ Moyenne 2,86, variance 20,3 : une loi de Poisson de même moyenne prédirait
         \texttt{idp} & $=1$ si franchise individuelle (26\,\%) \\
         \texttt{lpi} & Logarithme du paiement forfaitaire versé pour participer \\
         \texttt{fmde} & Logarithme du plafond annuel de dépenses à charge, rapporté à la coassurance \\
-        \texttt{physlm} & $=1$ si limitation physique (12\,\%) \\
+        \texttt{physlm} & Indice de limitation physique dans $[0, 1]$ (0 pour 83\,\%, 1 pour 12\,\%) \\
         \texttt{disea} & Nombre de maladies chroniques (indice, moyenne 11,2) \\
         \texttt{hlthg}, \texttt{hlthf}, \texttt{hlthp} & Santé déclarée bonne, moyenne, mauvaise (référence : excellente) \\
         \bottomrule
@@ -1108,22 +1114,23 @@ lr = 2 * (nb.llf - pois.llf)
 
 \begin{itemize}
 
-\item \textbf{Écarts types} : les écarts types sandwich sont \textbf{2,4 à 2,9
-  fois} plus grands que ceux de Poisson. Avec les écarts types de Poisson,
+\item \textbf{Écarts types} : les écarts types sandwich sont \textbf{environ
+  2,5 fois} (2,4 à 2,9) plus grands que ceux de Poisson. Avec les écarts types de Poisson,
   « santé moyenne » serait significatif à 0,1\,\% ; il ne l'est plus.\newline
 
 \item \textbf{Régression auxiliaire} : $\hat\alpha = 1{,}65$, $t = 17{,}9$
   (forme NB2) ; $\hat\alpha = 5{,}28$, $t = 18{,}3$ (forme NB1) ; la
-  statistique de Pearson vaut 6,3 au lieu de 1. L'équidispersion est
-  nettement rejetée, quelle que soit la forme retenue.\newline
+  statistique de Pearson vaut 6,3 au lieu de 1 ($\Var \approx (1 + 5{,}28)\,\lambda_i$,
+  $\sqrt{6{,}3} \approx 2{,}5$ : le facteur des écarts types). L'équidispersion
+  est nettement rejetée, quelle que soit la forme retenue.\newline
 
 \item \textbf{Binomiale négative} : $\hat\alpha = 1{,}29$ ; $LR = 38\,072$,
   très loin du seuil de 2,71. La log-vraisemblance gagne 19\,000 points.\newline
 
 \item \textbf{Coefficients} : Poisson et binomiale négative donnent des
-  coefficients très proches, ce qui confirme que l'espérance est bien
-  spécifiée. Les écarts types de la binomiale négative sont proches des écarts
-  types sandwich.
+  coefficients très proches, ce qui ne contredit pas la spécification de
+  l'espérance (sans la prouver). Les écarts types de la binomiale négative sont
+  proches des écarts types sandwich.
 
 \end{itemize}
 
@@ -1141,7 +1148,7 @@ lr = 2 * (nb.llf - pois.llf)
         \textbf{Variable} & \textbf{Poisson} & \textbf{NB2} & \textbf{Poisson} & \textbf{NB2} \\
         \midrule
         Franchise individuelle & 0,781 & 0,765 & $-0{,}67$*** & $-0{,}72$*** \\
-        Limitation physique & 1,312 & 1,309 & $+0{,}78$*** & $+0{,}77$*** \\
+        Limitation physique (indice) & 1,312 & 1,309 & $+0{,}78$*** & $+0{,}77$*** \\
         Maladies chroniques (1 point) & 1,035 & 1,039 & $+0{,}10$*** & $+0{,}11$*** \\
         Santé mauvaise & 1,229 & 1,195 & $+0{,}65$* & $+0{,}56$* \\
         \bottomrule
@@ -1150,8 +1157,10 @@ lr = 2 * (nb.llf - pois.llf)
 
 \begin{itemize}
 
-\item Une limitation physique multiplie le nombre attendu de consultations par
-  1,31 (+31\,\%), soit 0,78 consultation de plus par an en moyenne.\newline
+\item \texttt{physlm} est un indice, non une indicatrice : une hausse d'une
+  unité (de 0 à 1) multiplie le nombre attendu de consultations par 1,31
+  (+31\,\%). L'effet marginal moyen est une dérivée (0,78 par unité) ; l'effet
+  discret moyen de 0 à 1 est de 0,85 consultation par an.\newline
 
 \item Une franchise individuelle réduit le nombre attendu de 22 à 24\,\%.
 
@@ -1163,11 +1172,12 @@ lr = 2 * (nb.llf - pois.llf)
 
 \begin{itemize}
 
-\item La coassurance $c$ entre par $\ln(1 + c)$ : passer de $c_0$ à $c_1$
-  multiplie le nombre attendu de consultations par
+\item La coassurance $c$, en points de pourcentage, entre par $\ln(1 + c)$ :
+  passer de $c_0$ à $c_1$ multiplie le nombre attendu de consultations par
   \[
   \left( \frac{1 + c_1}{1 + c_0} \right)^{\beta}
   \]
+  Ainsi, de 0 à 25\,\% : $26^{\beta}$, et non $1{,}25^{\beta}$.\newline
 
 \item Avec les estimations :
 
@@ -1178,8 +1188,8 @@ lr = 2 * (nb.llf - pois.llf)
         \toprule
         \textbf{Passage} & \textbf{Poisson} & \textbf{NB2} \\
         \midrule
-        Soins gratuits $\to$ 25\,\% & $\times\, 0{,}84$ & $\times\, 0{,}83$ \\
-        Soins gratuits $\to$ 95\,\% & $\times\, 0{,}79$ & $\times\, 0{,}77$ \\
+        Soins gratuits $\to$ 25\,\% ($26^{\beta}$) & $\times\, 0{,}84$ & $\times\, 0{,}83$ \\
+        Soins gratuits $\to$ 95\,\% ($96^{\beta}$) & $\times\, 0{,}79$ & $\times\, 0{,}77$ \\
         \bottomrule
     \end{tabular}
   \end{center}
@@ -1264,7 +1274,7 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 
 \item Mais ses coefficients s'écartent de ceux de Poisson et de NB2, qui
   restent convergents si seule l'espérance est juste. Ceux de NB1 ne le sont
-  que si sa loi est exacte.\newline
+  que si sa loi est exacte : l'écart est un signal d'alerte.\newline
 
 \item Mieux décrire la \textbf{loi} ne suffit donc pas à mieux estimer
   $\beta$ : pour les effets, Poisson ou NB2 restent plus sûrs.
@@ -1280,7 +1290,7 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \begin{itemize}
 
 \item L'\textbf{équidispersion} est très largement rejetée : les écarts types
-  de Poisson sont 2,5 fois trop petits.\newline
+  de Poisson sont environ 2,5 fois trop petits.\newline
 
 \item Les \textbf{coefficients} sont stables entre Poisson et binomiale
   négative : pour les effets sur le nombre moyen de consultations, Poisson avec
@@ -1390,8 +1400,8 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 
 \scriptsize
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\begin{itemize}\setlength{\itemsep}{6pt}
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength{\itemsep}{2pt}
 
 \item Cameron, A.C. \& Trivedi, P.K. (2013). \textit{Regression Analysis of
   Count Data}, 2nd ed., Cambridge University Press.
@@ -1413,8 +1423,8 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
-\begin{itemize}\setlength{\itemsep}{6pt}
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength{\itemsep}{2pt}
 
 \item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section and
   Panel Data}, 2nd ed., MIT Press, ch.~18.
@@ -1433,6 +1443,9 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 
 \item Mullahy, J. (1986). Specification and testing of some modified count
   data models. \textit{Journal of Econometrics}, 33(3), 341--365.
+
+\item Santos Silva, J.M.C. \& Tenreyro, S. (2006). The log of gravity.
+  \textit{Review of Economics and Statistics}, 88(4), 641--658.
 
 \end{itemize}
 \end{column}

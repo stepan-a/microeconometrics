@@ -28,7 +28,10 @@ print("Fréquences observées (0 à 10) :",
 print(f"Part au-delà de 10 : {(y > 10).mean():.3f}")
 print("Moyennes des explicatives :", df[X_vars].mean().round(3).to_dict())
 print("Coassurance (en %) :", (np.exp(df["lncoins"]) - 1).round().value_counts().sort_index().to_dict())
-for v in ["idp", "physlm", "hlthg", "hlthf", "hlthp"]:
+p = df["physlm"]
+print(f"physlm (indice dans [0, 1]) : zéros {(p == 0).mean():.3f}, uns {(p == 1).mean():.3f}, "
+      f"fractionnaires {((p > 0) & (p < 1)).mean():.3f}")
+for v in ["idp", "hlthg", "hlthf", "hlthp"]:
     print(f"  {v}: moyenne de mdvis selon {v} :", df.groupby(v)["mdvis"].mean().round(2).to_dict())
 print("  coassurance nulle / positive :",
       df.groupby(df["lncoins"] > 0)["mdvis"].agg(["mean", "var"]).round(2).to_dict())
@@ -59,7 +62,9 @@ print(f"\n% Test de surdispersion (NB2) : alpha = {aux.params.iloc[0]:.3f}, "
 aux1 = sm.OLS(aux_y, np.ones(N)).fit()
 print(f"% Test de surdispersion (NB1) : alpha = {aux1.params.iloc[0]:.3f}, "
       f"t = {aux1.tvalues.iloc[0]:.2f}")
-print(f"% Pearson / (N - K) = {(((y - lam) ** 2) / lam).sum() / (N - X.shape[1]):.2f}")
+# X.shape[1] = K + 1 (K pentes et la constante)
+pearson = (((y - lam) ** 2) / lam).sum() / (N - X.shape[1])
+print(f"% Pearson / (N - K - 1) = {pearson:.2f}, racine = {np.sqrt(pearson):.2f}")
 
 # ── 4. Binomiale négative (NB2) ──────────────────────────────────────────
 
@@ -105,7 +110,15 @@ for k, v in enumerate(X_vars):
           f"${me_p.margeff[k]:+.3f}${stars(me_p.pvalues[k])} & "
           f"${me_n.margeff[k]:+.3f}${stars(me_n.pvalues[k])} \\\\")
 
-# Effet de la coassurance : de 0 % à 25 % puis à 95 %
+# physlm est un indice continu dans [0, 1] : get_margeff donne une dérivée.
+# Effet discret moyen du passage de physlm = 0 à physlm = 1 :
+for d, r in [("Poisson", pois), ("NB2", nb)]:
+    X1, X0 = X.copy(), X.copy()
+    X1["physlm"], X0["physlm"] = 1.0, 0.0
+    print(f"% {d}: effet moyen de physlm 0 -> 1 : "
+          f"{(r.predict(X1) - r.predict(X0)).mean():+.3f}")
+
+# Effet de la coassurance (c en points de pourcentage, lncoins = ln(1 + c)) : de 0 % à 25 % puis à 95 %
 for d, r in [("Poisson", pois), ("NB2", nb), ("NB1", nb1)]:
     b = r.params["lncoins"]
     print(f"% {d}: 0 -> 25 % : facteur {np.exp(b * np.log(26)):.3f} ; "
