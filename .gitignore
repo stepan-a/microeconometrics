@@ -4,3 +4,6 @@ cours/auto/*
 ds/auto/*
 
 cours/git.hash
+
+*.vrb
+.DS_Store
