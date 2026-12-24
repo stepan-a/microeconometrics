@@ -151,3 +151,101 @@ a1 = nb1.params["alpha"]
 p1 = 1 / (1 + a1)
 print(f"% NB1 : zéros {nbinom.pmf(0, mu_1 / a1, p1).mean():.3f}, "
       f"> 10 : {nbinom.sf(10, mu_1 / a1, p1).mean():.4f}")
+
+# ── 7. Zéros en excès et modèle à deux parties ───────────────────────────
+# Les mêmes variables entrent dans les deux parties. Les probabilités
+# prédites sont calculées à la main à partir des paramètres estimés.
+
+from scipy.special import expit
+from statsmodels.discrete.count_model import (ZeroInflatedPoisson,
+                                              ZeroInflatedNegativeBinomialP)
+from statsmodels.discrete.truncated_model import TruncatedLFNegativeBinomialP
+
+K1 = X.shape[1]                      # K + 1 coefficients par partie
+ks = np.arange(11)
+
+zip_ = ZeroInflatedPoisson(y, X, exog_infl=X, inflation="logit").fit(
+    disp=0, method="bfgs", maxiter=2000)
+zinb = ZeroInflatedNegativeBinomialP(y, X, exog_infl=X, inflation="logit",
+                                     p=2).fit(disp=0, method="bfgs", maxiter=2000)
+
+
+def zi_probs(r, negbin):
+    """Probabilités moyennes P(y = 0..10) d'un modèle à zéros en excès."""
+    pi = expit(X.values @ r.params.values[:K1])          # zéro structurel
+    lam = np.exp(X.values @ r.params.values[K1:2 * K1])
+    if negbin:
+        s = 1 / r.params["alpha"]
+        f = nbinom.pmf(ks[:, None], s, s / (s + lam))
+    else:
+        f = poisson.pmf(ks[:, None], lam)
+    return (pi * (ks[:, None] == 0) + (1 - pi) * f).mean(axis=1), pi.mean()
+
+
+# Modèle à deux parties : logit pour y > 0, NB2 tronquée en zéro pour y > 0.
+# La vraisemblance se sépare : deux estimations indépendantes. Newton-Raphson
+# part des coefficients de NB2 sur les seules observations positives (BFGS
+# s'arrête trop tôt sur cette vraisemblance).
+d = (y > 0).astype(float)
+part1 = sm.Logit(d, X).fit(disp=0)
+pos = y > 0
+start = sm.NegativeBinomial(y[pos], X[pos], loglike_method="nb2").fit(
+    disp=0, maxiter=500).params.values
+part2 = TruncatedLFNegativeBinomialP(y[pos], X[pos], p=2).fit(
+    start_params=start, disp=0, method="newton", maxiter=200)
+llf_h = part1.llf + part2.llf
+k_h = len(part1.params) + len(part2.params)
+bic_h = -2 * llf_h + np.log(N) * k_h
+
+
+def hurdle_mean(Xm):
+    lam = np.exp(Xm.values @ part2.params.values[:-1])
+    s = 1 / part2.params["alpha"]
+    f0 = (s / (s + lam)) ** s
+    return part1.predict(Xm).values * lam / (1 - f0)
+
+
+lam_h = np.exp(X.values @ part2.params.values[:-1])
+s_h = 1 / part2.params["alpha"]
+f0_h = (s_h / (s_h + lam_h)) ** s_h
+p_pos = part1.predict(X).values
+P_h = np.where(ks[:, None] == 0, 1 - p_pos,
+               p_pos * nbinom.pmf(ks[:, None], s_h, s_h / (s_h + lam_h)) / (1 - f0_h)
+               ).mean(axis=1)
+
+P_nb2 = np.array([nbinom.pmf(k, size, size / (size + mu_n)).mean() for k in ks])
+P_nb1 = np.array([nbinom.pmf(k, mu_1 / a1, p1).mean() for k in ks])
+P_zip, pi_zip = zi_probs(zip_, negbin=False)
+P_zinb, pi_zinb = zi_probs(zinb, negbin=True)
+
+print("\n% ── Comparaison des modèles (zéros en excès) ──")
+print("% modèle & paramètres & log-vraisemblance & BIC & P(0) & P(1) & P(>10)")
+print(f"% observé & & & & {(y == 0).mean():.3f} & {(y == 1).mean():.3f} & {(y > 10).mean():.3f}")
+for name, r, P in [("NB2", nb, P_nb2), ("NB1", nb1, P_nb1),
+                   ("ZIP", zip_, P_zip), ("ZINB", zinb, P_zinb)]:
+    print(f"% {name} & {len(r.params)} & {r.llf:.1f} & {r.bic:.1f} & "
+          f"{P[0]:.3f} & {P[1]:.3f} & {1 - P.sum():.3f}")
+print(f"% Deux parties & {k_h} & {llf_h:.1f} & {bic_h:.1f} & "
+      f"{P_h[0]:.3f} & {P_h[1]:.3f} & {1 - P_h.sum():.3f}")
+print(f"% Part moyenne de zéros structurels : ZIP {pi_zip:.3f}, ZINB {pi_zinb:.3f}")
+print(f"% Deux parties : alpha (NB2 tronquée) = {part2.params['alpha']:.3f}")
+
+print("\n% ── Tableau LaTeX : deux parties (logit, NB2 tronquée) et NB2 ──")
+for v in X.columns:
+    print(f"    {v} & ${part1.params[v]:+.3f}${stars(part1.pvalues[v])} & "
+          f"${part2.params[v]:+.3f}${stars(part2.pvalues[v])} & "
+          f"${nb.params[v]:+.3f}${stars(nb.pvalues[v])} \\\\")
+print(f"% ZINB, partie logit (zéro structurel) : lncoins {zinb.params['inflate_lncoins']:+.3f}, "
+      f"partie comptage : lncoins {zinb.params['lncoins']:+.3f}")
+
+# Effet de la coassurance de 0 % à 95 % sur la probabilité de consulter,
+# sur le nombre de consultations des consultants et sur l'espérance
+X0, X95 = X.copy(), X.copy()
+X0["lncoins"], X95["lncoins"] = 0.0, np.log(96)
+pp0, pp95 = part1.predict(X0).values, part1.predict(X95).values
+m0, m95 = hurdle_mean(X0), hurdle_mean(X95)
+print(f"% Deux parties, coassurance 0 -> 95 % : P(y > 0) {pp0.mean():.3f} -> {pp95.mean():.3f} ; "
+      f"E[y | y > 0] {(m0 / pp0).mean():.2f} -> {(m95 / pp95).mean():.2f} ; "
+      f"E[y] {m0.mean():.2f} -> {m95.mean():.2f} (facteur {m95.mean() / m0.mean():.3f})")
+print(f"% NB2, même calcul : E[y] {nb.predict(X0).mean():.2f} -> {nb.predict(X95).mean():.2f} "
+      f"(facteur {nb.predict(X95).mean() / nb.predict(X0).mean():.3f})")

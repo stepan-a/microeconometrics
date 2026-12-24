@@ -118,7 +118,7 @@
   \item montre que son hypothèse d'\textbf{équidispersion} est presque
     toujours fausse ;\newline
   \item présente deux réponses : le \textbf{quasi-maximum de vraisemblance} et
-    la \textbf{binomiale négative}.
+    la \textbf{binomiale négative}, puis les modèles pour les \textbf{zéros}.
   \end{itemize}
 
 \end{itemize}
@@ -964,7 +964,67 @@ quelle que soit la vraie loi.
   avec $\pi_i$ modélisée par un logit.\newline
 
 \item Dans statsmodels : \texttt{ZeroInflatedPoisson},
-  \texttt{ZeroInflatedNegativeBinomialP}, \texttt{HurdleCountModel}.
+  \texttt{ZeroInflatedNegativeBinomialP} ; pour le modèle à deux parties,
+  \texttt{Logit} et \texttt{TruncatedLFNegativeBinomialP}.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Zéros -- Vraisemblance du modèle à deux parties}
+
+\begin{itemize}
+
+\item Avec $d_i = \mathbf{1}_{\{y_i > 0\}}$, $p_i = \Lambda(X_i\gamma)$ et $f_i$
+  la loi de comptage de $y_i$ sachant $X_i$ (Poisson ou NB2, d'espérance
+  $\lambda_i = e^{X_i\beta}$) :
+  \[
+  \ell(\gamma, \beta) = \underbrace{\sum_{i} \bigl[ d_i \ln p_i + (1 -
+  d_i) \ln(1 - p_i) \bigr]}_{\text{logit de } d_i} +
+  \underbrace{\sum_{i : d_i = 1} \bigl[ \ln f_i(y_i) - \ln\bigl(1 -
+  f_i(0)\bigr) \bigr]}_{\text{comptage tronqué en zéro}}
+  \]
+
+\item La première somme ne dépend que de $\gamma$, la seconde que de $\beta$
+  (et $\alpha$) : la vraisemblance \textbf{se sépare}. On estime un logit sur
+  toutes les observations, puis le modèle tronqué sur les seules valeurs
+  positives. Le logit est celui du chapitre 5.\newline
+
+\item Espérance :
+  \[
+  \E[y_i \mid X_i] = p_i \, \E[y_i \mid X_i, y_i > 0] = p_i \,
+  \frac{\lambda_i}{1 - f_i(0)}
+  \]
+  Une variable agit sur l'espérance par les deux parties.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Zéros -- Vraisemblance du modèle à zéros en excès}
+
+\begin{itemize}
+
+\item Avec $\pi_i = \Lambda(X_i\gamma)$ la probabilité d'un zéro structurel
+  et $f_i$ la loi de comptage :
+  \[
+  \ell(\gamma, \beta) = \sum_{i : y_i = 0} \ln\bigl[ \pi_i + (1 - \pi_i)
+  f_i(0) \bigr] + \sum_{i : y_i > 0} \bigl[ \ln(1 - \pi_i) + \ln f_i(y_i)
+  \bigr]
+  \]
+
+\item Un zéro peut venir des deux sources : $\gamma$ et $\beta$ sont mêlés
+  dans la première somme. La vraisemblance \textbf{ne se sépare pas} : on la
+  maximise numériquement en $(\gamma, \beta)$ (chapitre 4, par exemple
+  BFGS).\newline
+
+\item Espérance $\E[y_i \mid X_i] = (1 - \pi_i)\lambda_i$. Même avec $f_i$ de
+  Poisson, la variance $\mu_i + \frac{\pi_i}{1 - \pi_i}\mu_i^2$ dépasse
+  l'espérance (section Surdispersion).\newline
+
+\item Les deux modèles ne sont emboîtés ni l'un dans l'autre, ni dans la
+  binomiale négative : on les compare par l'AIC ou le BIC, et par les
+  fréquences prédites.
 
 \end{itemize}
 
@@ -1285,6 +1345,81 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 
 \end{frame}
 
+\begin{frame}{Application -- Zéros en excès et deux parties}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        \textbf{Modèle} & \textbf{Param.} & \textbf{Log-vrais.} & \textbf{BIC}
+        & $\Prob(0)$ & $\Prob(1)$ & $\Prob(> 10)$ \\
+        \midrule
+        Observé & & & & 31,2\,\% & 18,9\,\% & 4,7\,\% \\
+        \midrule
+        NB2 & 11 & $-43\,384$ & $86\,876$ & 32,0\,\% & 18,7\,\% & 5,1\,\% \\
+        NB1 & 11 & $-43\,279$ & $86\,667$ & 32,7\,\% & 17,6\,\% & 5,1\,\% \\
+        ZIP (Poisson) & 20 & $-54\,773$ & $109\,743$ & 31,2\,\% & 6,1\,\% & 0,9\,\% \\
+        ZINB (NB2) & 21 & $-43\,259$ & $86\,726$ & 32,8\,\% & 17,3\,\% & 5,0\,\% \\
+        Deux parties (NB2) & 21 & $-43\,101$ & $86\,409$ & 31,2\,\% & 20,2\,\% & 5,2\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item \textbf{ZIP} reproduit les zéros (29,5\,\% de zéros structurels), pas
+  le reste : la surdispersion des valeurs positives demeure.\newline
+
+\item \textbf{ZINB} est proche de NB2 (7\,\% de zéros structurels) : la
+  binomiale négative expliquait déjà les zéros.\newline
+
+\item Le modèle à \textbf{deux parties} a le meilleur BIC ; sa part de zéros
+  est exacte par construction (logit avec constante).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application -- Décision de consulter et nombre de consultations}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{lrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Deux parties}} & \\
+        \cmidrule(lr){2-3}
+        \textbf{Variable} & \textbf{Logit ($y_i > 0$)} & \textbf{NB2 tronquée ($y_i > 0$)} & \textbf{NB2} \\
+        \midrule
+        $\ln(1 + \text{coassurance})$ & $-0{,}150$*** & $-0{,}018$* & $-0{,}058$*** \\
+        Franchise individuelle & $-0{,}631$*** & $-0{,}107$*** & $-0{,}268$*** \\
+        Limitation physique & $+0{,}239$*** & $+0{,}284$*** & $+0{,}269$*** \\
+        Maladies chroniques & $+0{,}062$*** & $+0{,}029$*** & $+0{,}038$*** \\
+        Santé mauvaise & $-0{,}181$\phantom{***} & $+0{,}359$*** & $+0{,}178$*\phantom{**} \\
+        $\alpha$ & & $1{,}77$\phantom{***} & $1{,}29$\phantom{***} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\scriptsize Logit : log-rapports de chances, pas des semi-élasticités. Seuils : * 5\,\%, ** 1\,\%, *** 0,1\,\%.}
+
+\begin{itemize}
+
+\item La coassurance agit surtout sur la \textbf{décision de consulter} : de
+  0 à 95\,\%, la probabilité de consulter passe de 74\,\% à 60\,\%, le nombre
+  moyen de consultations des consultants de 4,13 à 3,89. Lecture usuelle : le
+  patient décide de la première consultation, le médecin pèse sur les
+  suivantes.\newline
+
+\item Effet sur l'espérance : facteur 0,773, contre 0,768 avec NB2. Le
+  modèle à deux parties ne change pas l'effet moyen, il le
+  \textbf{décompose}.
+
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Application -- Conclusion}
 
 \begin{itemize}
@@ -1299,10 +1434,10 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \item Pour les \textbf{probabilités}, il faut la binomiale négative : Poisson
   sous-estime les zéros d'un facteur proche de 4.\newline
 
-\item Une fois la surdispersion prise en compte, il n'y a \textbf{pas d'excès
-  de zéros} : un modèle à deux parties n'est pas nécessaire pour décrire la
-  distribution. Il peut l'être pour distinguer décision de consulter et
-  intensité du recours aux soins.
+\item Une fois la surdispersion prise en compte, la part de zéros est bien
+  prédite : il n'y a \textbf{pas d'excès de zéros}. Le modèle à deux parties
+  ajuste pourtant mieux, et montre que la coassurance agit surtout sur la
+  \textbf{décision de consulter}.
 
 \end{itemize}
 
@@ -1390,7 +1525,8 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
   de 2,71 à 5\,\%.\newline
 
 \item Comparer les \textbf{fréquences prédites et observées}, en particulier
-  la part de zéros, avant de recourir aux modèles à deux parties.
+  la part de zéros. Le modèle à \textbf{deux parties} sépare la décision de
+  participer et l'intensité.
 
 \end{enumerate}
 
