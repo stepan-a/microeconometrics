@@ -905,7 +905,7 @@ C'est un estimateur efficace (pas seulement asymptotiquement).
   I_N(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = -\E\left[-\frac{N}{\lambda^2}\right] = \frac{N}{\lambda^2}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{1}{I_N(\lambda)} = \dfrac{\lambda^2}{N}$\newline
+\item Borne de Cramér-Rao, pour un estimateur sans biais : $\dfrac{1}{I_N(\lambda)} = \dfrac{\lambda^2}{N}$ ($\hat{\lambda}$ est biaisé).\newline
 
 \item Comparaison :
   \begin{itemize}
@@ -1259,7 +1259,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item On connaît $\E[1/S]$. Pour $\E[1/S^2]$, on utilise :
   \[
-  \frac{1}{k^2} = \int_0^1 \frac{-\ln t}{1} \, t^{k-1} \, \dd t
+  \frac{1}{k^2} = \int_0^1 (-\ln t) \, t^{k-1} \, \dd t
   \]
 
 \item Il faut alors calculer l'intégrale suivante :
@@ -1291,7 +1291,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   \boxed{\Var[\hat{p}] \approx \frac{p^2(1-p)}{N}}
   \]
 
-\item Cette approximation est asymptotique : à $N$ fini elle n'est pas exacte (voir le tableau suivant), mais $N \cdot \Var[\hat{p}] \to p^2(1-p)$ quand $N \to \infty$.
+\item Cette approximation est asymptotique : à $N$ fini elle n'est pas exacte (voir le tableau « EQM vs borne de Cramér-Rao ») ; $p^2(1-p)$ est la variance de la loi limite de $\sqrt{N}(\hat{p} - p)$.
 
 \end{itemize}
 
@@ -1343,17 +1343,17 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
       \toprule
       $N$ & Biais$^2$ & Variance & CR & EQM & CR/Var \\
       \midrule
-      1 & 0,0373 & 0,1018 & 0,1250 & 0,1391 & 123\% \\
-      5 & 0,0024 & 0,0281 & 0,0250 & 0,0305 & 89\% \\
-      10 & 0,0006 & 0,0135 & 0,0125 & 0,0141 & 92\% \\
-      50 & 0,00002 & 0,00255 & 0,00250 & 0,00257 & 98\% \\
+      1 & 0,0373 & 0,1018 & 0,1250 & 0,1391 & 123\,\% \\
+      5 & 0,0024 & 0,0281 & 0,0250 & 0,0305 & 89\,\% \\
+      10 & 0,0006 & 0,0135 & 0,0125 & 0,0141 & 92\,\% \\
+      50 & 0,00002 & 0,00255 & 0,00250 & 0,00257 & 98\,\% \\
       \bottomrule
     \end{tabular}
   \end{center}
 
   \medskip
 
-\item La variance représente l'essentiel de l'EQM. La part du biais est maximale en petit échantillon (environ 27\% pour $N = 1$), puis devient négligeable.
+\item La variance représente l'essentiel de l'EQM. La part du biais est maximale en petit échantillon (environ 27\,\% pour $N = 1$), puis devient négligeable.
 
 \end{itemize}
 
@@ -1373,9 +1373,9 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
       \toprule
       $p$ & $\E[\hat{p}]$ & Biais & Variance & CR & EQM & CR/Var \\
       \midrule
-      0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\% \\
-      0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\% \\
-      0,8 & 0,828 & +0,028 & 0,021 & 0,0256 & 0,022 & 121\% \\
+      0,2 & 0,236 & +0,036 & 0,011 & 0,0064 & 0,012 & 59\,\% \\
+      0,5 & 0,549 & +0,049 & 0,028 & 0,025 & 0,031 & 89\,\% \\
+      0,8 & 0,828 & +0,028 & 0,021 & 0,0256 & 0,022 & 121\,\% \\
       \bottomrule
     \end{tabular}
   \end{center}
@@ -1597,7 +1597,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   \boxed{I_N(\lambda) = -\E\left[\frac{\partial^2 \ell}{\partial \lambda^2}\right] = \frac{N\alpha}{\lambda^2}}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{\lambda}] \geq \dfrac{\lambda^2}{N\alpha}$\newline
+\item Borne de Cramér-Rao, pour un estimateur sans biais : $\dfrac{\lambda^2}{N\alpha}$, atteinte asymptotiquement par $\hat{\lambda}$ (biaisé).\newline
 
 \item Plus $\alpha$ est grand, plus l'estimation est précise.
 
@@ -1797,7 +1797,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Donc $S = \sum_{i=1}^N z_i \sim \text{Gamma}(N, \alpha)$ et $\hat{\alpha} = N/S$.\newline
 
-\item Pour $N > 2$ : $\E[\hat{\alpha}] = \dfrac{N\alpha}{N-1}$
+\item Pour $N > 1$ : $\E[\hat{\alpha}] = \dfrac{N\alpha}{N-1}$ ; pour $N > 2$ :
   \[
   \boxed{\Var[\hat{\alpha}] = \frac{N^2 \alpha^2}{(N-1)^2(N-2)}}
   \]
@@ -1816,7 +1816,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
 
 \item Information de Fisher : $\boxed{I_N(\alpha) = \frac{N}{\alpha^2}}$\newline
 
-\item Borne de Cramér-Rao : $\Var[\hat{\alpha}] \geq \dfrac{\alpha^2}{N}$\newline
+\item Borne de Cramér-Rao, pour un estimateur sans biais : $\dfrac{\alpha^2}{N}$, atteinte asymptotiquement par $\hat{\alpha}$ (biaisé).\newline
 
 \item Même forme que pour la loi exponentielle (lien via la transformation log).
 
@@ -1928,7 +1928,7 @@ Le biais (écart entre les courbes) est toujours positif : l'estimateur surestim
   I_N(p) = \frac{Nr(1-p)/p}{(1-p)^2} + \frac{Nr}{p^2} = \boxed{\frac{Nr}{p^2(1-p)}}
   \]
 
-\item Borne de Cramér-Rao : $\Var[\hat{p}] \geq \dfrac{p^2(1-p)}{Nr}$ \checkmark
+\item Borne de Cramér-Rao, pour un estimateur sans biais : $\dfrac{p^2(1-p)}{Nr}$, égale à la variance asymptotique de $\hat{p}$ (biaisé).
 
 \end{itemize}
 
@@ -2131,7 +2131,7 @@ La loi de Cauchy n'a ni espérance ni variance !
 \end{axis}
 \end{tikzpicture}
 \end{center}
-{\scriptsize Échantillon $y = (-5, 0, 5)$, $\sigma = 1$ : maxima locaux en $-4{,}66$, $0$ et $4{,}66$.}
+{\scriptsize Échantillon $y = (-5, 0, 5)$, $\sigma = 1$ : maxima locaux en $-4{,}66$, $0$ et $4{,}66$ ; le maximum global est en $0$ (la médiane).}
 \end{column}
 \begin{column}{0.5\textwidth}
 \small
@@ -2139,11 +2139,11 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \item $\ell(\mu)$ n'est \textbf{pas concave} : chaque terme l'est seulement pour $|y_i - \mu| < 1$.\newline
 
-\item L'équation du score est un polynôme de degré $2N - 1$ en $\mu$ : jusqu'à $2N - 1$ racines, dont plusieurs maxima locaux quand les observations sont dispersées.\newline
+\item Le score est un polynôme de degré $2N - 1$ en $\mu$ : jusqu'à $2N - 1$ racines.\newline
 
-\item Newton-Raphson peut converger vers un maximum local, ou diverger là où $\partial^2 \ell / \partial \mu^2 > 0$.\newline
+\item Newton-Raphson peut converger vers un maximum local ; parti d'une zone où $\partial^2 \ell / \partial \mu^2 > 0$, il est attiré par un minimum local (ici $\pm 3{,}11$) ou diverge.\newline
 
-\item En pratique : partir de la médiane, comparer $\ell$ entre les racines trouvées, ou utiliser les méthodes globales du chapitre 4.
+\item En pratique : partir de la médiane, comparer $\ell$ entre les racines, ou méthodes globales (chapitre 4).
 
 \end{itemize}
 \end{column}
@@ -2192,7 +2192,7 @@ La loi de Cauchy n'a ni espérance ni variance !
 
 \begin{itemize}
 
-\item Borne de Cramér-Rao : $\Var[\hat{\mu}] \geq \frac{1}{I_N(\mu)} = \frac{2}{N}$\newline
+\item Borne de Cramér-Rao, pour un estimateur sans biais : $\frac{1}{I_N(\mu)} = \frac{2}{N}$\newline
 
 \item L'EMV est asymptotiquement efficace :
   \[
@@ -2270,8 +2270,8 @@ La loi de Cauchy n'a ni espérance ni variance !
 Estimateur & Convergent ? & Var. asympt. & Efficacité \\
 \midrule
 Moyenne $\bar{y}$ & \textcolor{red}{Non} & $\nexists$ & -- \\
-Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4N) \approx 2{,}47/N$ & $81\%$ \\
-EMV $\hat{\mu}$ & Oui & $2/N$ & $100\%$ \\
+Médiane $\tilde{\mu}$ & Oui & $\pi^2/(4N) \approx 2{,}47/N$ & $81\,\%$ \\
+EMV $\hat{\mu}$ & Oui & $2/N$ & $100\,\%$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -2315,7 +2315,7 @@ EMV $\hat{\mu}$ & Oui & $2/N$ & $100\%$ \\
 \item L'information de Fisher est bien définie : $I_N(\mu) = N/2$ (pour $\sigma = 1$).\newline
 \item Variance asymptotique de l'EMV : $2\sigma^2/N$.\newline
 
-\item L'EMV est plus efficace que la médiane (rapport $\approx 81\%$).\newline
+\item L'EMV est plus efficace que la médiane (rapport $\approx 81\,\%$).\newline
 
 \item L'EMV est naturellement robuste aux valeurs extrêmes.
 
@@ -2671,7 +2671,7 @@ Géométrique & $p$ & $1/\bar{y}$ & $\approx \dfrac{p^2(1-p)}{N}$ \\[0.3em]
 Loi & Param. & EMV & Variance \\
 \midrule
 Gamma ($\alpha$ connu) & $\lambda$ & $\alpha/\bar{y}$ & $\dfrac{(N\alpha)^2\lambda^2}{(N\alpha-1)^2(N\alpha-2)}$ \\[0.5em]
-Log-normale & $\mu$ & $\overline{\ln y}$ & $\dfrac{\sigma^2}{N}$ (exacte) \\[0.5em]
+Log-normale & $\mu$ & $\overline{\ln y}$ & $\dfrac{\sigma^2}{N}$ (exacte, efficace) \\[0.5em]
 Pareto ($y_m$ connu) & $\alpha$ & $N/\sum\ln(y_i/y_m)$ & $\dfrac{N^2\alpha^2}{(N-1)^2(N-2)}$ \\[0.5em]
 Binomiale nég. & $p$ & $r/(r+\bar{y})$ & $\approx \dfrac{p^2(1-p)}{Nr}$ \\[0.5em]
 \textcolor{blue}{Cauchy} & $\mu$ & \textcolor{blue}{numérique} & $\approx \dfrac{2\sigma^2}{N}$ \\[0.5em]
