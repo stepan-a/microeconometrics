@@ -611,11 +611,11 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
 
 \item \textbf{Preuve} (cas scalaire), avec $L(y; \theta)$ la densité de l'échantillon et $s(\theta) = \partial \ln L / \partial \theta$ :
   \begin{itemize}
-    \item $T$ est sans biais : $\int T(y) \, L(y; \theta) \, \dd y = \theta$ pour tout $\theta$. En dérivant :
+    \item $T$ sans biais : $\int T(y) \, L(y; \theta) \, \dd y = \theta$ pour tout $\theta$. On dérive sous l'intégrale (A7), et $\partial L / \partial \theta = s(\theta) \, L$ :
       \(
-      \int T(y) \, \dfrac{\partial L(y; \theta)}{\partial \theta} \, \dd y = \E_\theta\left[ T \, s(\theta) \right] = 1
+      \int T(y) \, \partial L(y; \theta) / \partial \theta \, \dd y = \int T(y) \, s(\theta) \, L(y; \theta) \, \dd y = \E_\theta\left[ T \, s(\theta) \right] = 1
       \)\newline
-    \item comme $\E_\theta[s(\theta)] = 0$, on a $\Cov_\theta\left( T, s(\theta) \right) = 1$ ;\newline
+    \item de même, dériver $\int L(y; \theta) \, \dd y = 1$ donne $\E_\theta[s(\theta)] = 0$, donc $\Cov_\theta\left( T, s(\theta) \right) = 1$ ;\newline
     \item par Cauchy-Schwarz :
       \(
       1 = \Cov_\theta\left( T, s(\theta) \right)^2 \leq \Var_\theta[T] \, \Var_\theta[s(\theta)] = \Var_\theta[T] \, I_N(\theta)
