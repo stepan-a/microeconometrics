@@ -604,14 +604,14 @@ Pour $N = 10$, la loi est asymétrique et décalée : espérance $\sqrt{N}/(N-1)
 \begin{frame}{Normalité asymptotique -- Borne de Cramér-Rao}
 
 \begin{alertblock}{Théorème (Cramér-Rao)}
-Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \succeq I_N(\theta)^{-1}$ (différence semi-définie positive).
+Sous (A7)--(A8), tout estimateur sans biais $T$ de $\theta$ de variance finie vérifie $\Var_\theta[T] \succeq I_N(\theta)^{-1}$ (au sens des matrices), si $\int T L \, \dd y$ se dérive sous l'intégrale.
 \end{alertblock}
 
 \begin{itemize}
 
 \item \textbf{Preuve} (cas scalaire), avec $L(y; \theta)$ la densité de l'échantillon et $s(\theta) = \partial \ln L / \partial \theta$ :
   \begin{itemize}
-    \item $T$ sans biais : $\int T(y) \, L(y; \theta) \, \dd y = \theta$ pour tout $\theta$. On dérive sous l'intégrale (A7), et $\partial L / \partial \theta = s(\theta) \, L$ :
+    \item $T$ sans biais : $\int T(y) \, L(y; \theta) \, \dd y = \theta$ pour tout $\theta$. On dérive sous l'intégrale, et $\partial L / \partial \theta = s(\theta) \, L$ :
       \(
       \int T(y) \, \partial L(y; \theta) / \partial \theta \, \dd y = \int T(y) \, s(\theta) \, L(y; \theta) \, \dd y = \E_\theta\left[ T \, s(\theta) \right] = 1
       \)\newline
@@ -664,7 +664,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
 
 \item La condition doit valoir pour tout $\theta$ : $T(y) = \theta + s(y; \theta)/I_N(\theta)$. $T$ ne dépend pas de $\theta$ : il faut que $\theta$ se simplifie à droite, comme pour Bernoulli : $p + (\bar{y} - p) = \bar{y}$.\newline
 
-\item Contre-exemple, loi exponentielle de paramètre $\lambda$ : $s(\lambda) = N/\lambda - N\bar{y}$, $I_N(\lambda) = N/\lambda^2$, d'où $\lambda + s(\lambda)/I_N(\lambda) = 2\lambda - \lambda^2 \bar{y}$, qui dépend de $\lambda$ : aucun estimateur sans biais de $\lambda$ n'atteint la borne. Pour l'espérance $\mu = 1/\lambda$, $s(\mu)/I_N(\mu) = \bar{y} - \mu$ et $\bar{y}$ l'atteint : tout dépend du paramètre.\newline
+\item Contre-exemple, loi exponentielle de paramètre $\lambda$ : $s(\lambda) = N/\lambda - N\bar{y}$, $I_N(\lambda) = N/\lambda^2$, d'où $\lambda + s(\lambda)/I_N(\lambda) = 2\lambda - \lambda^2 \bar{y}$, qui dépend de $\lambda$ : aucun estimateur sans biais n'atteint la borne en tout $\lambda$ (en un seul $\lambda_0$, il faudrait $T = 2\lambda_0 - \lambda_0^2 \bar{y}$, d'espérance $2\lambda_0 - \lambda_0^2/\lambda \neq \lambda$). Pour l'espérance $\mu = 1/\lambda$, $s(\mu)/I_N(\mu) = \bar{y} - \mu$ et $\bar{y}$ l'atteint : tout dépend du paramètre.\newline
 
 \item La condition s'écrit $s(\theta) = I_N(\theta)(T - \theta)$ ; en intégrant en $\theta$, $\ln L = a(\theta)\, T(y) + b(\theta) + c(y)$ : la loi doit être de la \textbf{famille exponentielle}, et $\theta = \E_\theta[T]$. Hors de ce cas, aucun estimateur sans biais n'atteint la borne à distance finie.
 
@@ -676,9 +676,9 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
 
 \begin{itemize}
 
-\item La variance asymptotique de $\hat{\theta}_N$ est $I_N(\theta_0)^{-1}$ : c'est la \textbf{borne de Cramér-Rao}.\newline
+\item Pour $N$ grand, la variance de $\hat{\theta}_N$ est approchée par $I_N(\theta_0)^{-1}$ : c'est la \textbf{borne de Cramér-Rao}.\newline
 
-\item La borne ne s'applique qu'aux estimateurs \textbf{sans biais}. L'EMV est en général biaisé à distance finie, mais :
+\item La borne $I_N(\theta)^{-1}$ ne s'applique qu'aux estimateurs \textbf{sans biais}. L'EMV est en général biaisé à distance finie, mais :
   \begin{itemize}
     \item la loi limite de $\sqrt{N}(\hat{\theta}_N - \theta_0)$ est centrée ;\newline
     \item sa variance asymptotique atteint la borne.
@@ -809,7 +809,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{lccc}
         \toprule
-        Variance asymptotique de $\sqrt{N}(\hat{\lambda} - \mu)$ & Hessien $J^{-1}$ & OPG $I^{-1}$ & Sandwich $J^{-1} I J^{-1}$ \\
+        Limite de $N \, \widehat{\Var}[\hat{\lambda}]$ & Hessien $J^{-1}$ & OPG $I^{-1}$ & Sandwich $J^{-1} I J^{-1}$ \\
         \midrule
         Formule & $\mu$ & $\mu^2 / \sigma^2$ & $\sigma^2$ \\
         $\mu = 2$, $\sigma^2 = 6$ (surdispersion) & $2$ & $0{,}67$ & $6$ \\
@@ -1204,7 +1204,7 @@ Soit $h : \R^d \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
         Score & $\E[s_i(\theta_0)] = 0$ & (A1), (A7) \\
         Égalité de l'information & $\E[s_i s_i'] = \E[-\partial^2 \ln f / \partial\theta\partial\theta'] = I_1(\theta_0)$ & (A1), (A7) \\
         Normalité asymptotique & $\sqrt{N}(\hat{\theta}_N - \theta_0) \dlim \mathcal{N}(0, I_1(\theta_0)^{-1})$ & (A1)--(A8) \\
-        Efficacité asymptotique & variance asymptotique $= I_N(\theta_0)^{-1}$ (Cramér-Rao) & (A1)--(A8) \\
+        Efficacité asymptotique & variance asymptotique $I_1(\theta_0)^{-1}$ (Cramér-Rao) & (A1)--(A8) \\
         Invariance & $\widehat{h(\theta)} = h(\hat{\theta}_N)$ & $h$ bijective \\
         Méthode delta & $\sqrt{N}(h(\hat{\theta}_N) - h(\theta_0)) \dlim \mathcal{N}(0, G \, \Omega \, G')$ & $h$ de classe $C^1$ \\
         Tests & $W$, $LR$, $LM \dlim \chi^2(r)$ sous $H_0 : g(\theta_0) = 0$ & (A1)--(A8) \\
