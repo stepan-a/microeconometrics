@@ -50,16 +50,44 @@
 
 \item \textbf{MCO sur $y_i$} : rien n'empêche $X_i\hat\beta < 0$ ; la variance
   augmente avec l'espérance (hétéroscédasticité) ; les effets sont additifs,
-  alors qu'ils sont souvent proportionnels.\newline
+  alors qu'ils sont souvent proportionnels (une hausse du prix réduit les
+  consultations de 10 \%, pas d'une consultation).\newline
 
-\item \textbf{MCO sur $\ln y_i$} : impossible pour $y_i = 0$, et
-  $\ln(1 + y_i)$ est arbitraire. De plus, $\E[\ln y_i] \neq \ln \E[y_i]$.\newline
+\item \textbf{MCO sur $\ln y_i$} : c'est la réponse habituelle quand les
+  effets sont proportionnels, car dans $\ln y_i = X_i\beta + \varepsilon_i$,
+  $\beta_k$ est une semi-élasticité. Mais avec des comptages :
+  \begin{itemize}
+  \item $\ln 0$ n'existe pas, alors que les zéros sont fréquents (31 \% dans
+    l'application). Utiliser $\ln(1 + y_i)$ est arbitraire : le choix de la
+    constante 1 modifie les estimations.\newline
 
-\item \textbf{Logit ordonné} : il ignore que $y_i$ est un nombre, et il
-  faudrait un seuil par valeur possible.\newline
+  \item Même sans zéros, on estime $\E[\ln y_i \mid X_i]$ et non
+    $\E[y_i \mid X_i]$. Par l'inégalité de Jensen,
+    $\E[y_i \mid X_i] = e^{X_i\beta}\,\E[e^{\varepsilon_i} \mid X_i] \neq
+    e^{X_i\beta}$, avec un facteur inconnu.
+  \end{itemize}
 
-\item On modélise la \textbf{loi} de $y_i$ sur $\N$, avec une espérance
-  conditionnelle \textbf{positive} :
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction -- Pourquoi pas un modèle ordonné ?}
+
+\begin{itemize}
+
+\item $y_i \in \{0, 1, 2, \dots\}$ est ordonné : on pourrait utiliser le
+  logit ordonné du chapitre 6.\newline
+
+\item Mais ce modèle \textbf{n'utilise que l'ordre} : il ignore que
+  $y_i$ est un nombre (4 consultations, c'est deux fois 2).\newline
+
+\item Il faut \textbf{un seuil par valeur} : dans l'application, $y_i$ prend
+  59 valeurs différentes, de 0 à 77, dont beaucoup sont rares. Il ne peut pas
+  attribuer de probabilité à une valeur jamais observée.\newline
+
+\item On modélise donc directement la \textbf{loi} de $y_i$ sur $\N$, avec
+  une espérance conditionnelle \textbf{positive} et des effets
+  proportionnels :
   \[
   \E[y_i \mid X_i] = e^{X_i\beta}
   \]
@@ -257,19 +285,79 @@
 
 \begin{itemize}
 
-\item \textbf{Hétérogénéité inobservée} (chapitre 1) : avec
-  $\lambda_i = e^{X_i\beta}\, v_i$, où $\E[v_i] = 1$ et $\Var[v_i] = \alpha$,
-  \[
-  \Var[y_i \mid X_i] = \E\bigl[\Var[y_i \mid X_i, v_i]\bigr] +
-  \Var\bigl[\E[y_i \mid X_i, v_i]\bigr] = \lambda_i + \alpha \lambda_i^2
-  \]
-  Deux individus de mêmes $X_i$ n'ont pas la même propension à consulter.\newline
+\item \textbf{Hétérogénéité inobservée} (chapitre 1) : deux individus de
+  mêmes $X_i$ n'ont pas la même propension à consulter. La variance est alors
+  $\lambda_i + \alpha\lambda_i^2 > \lambda_i$ (diapositive suivante).\newline
 
 \item \textbf{Dépendance entre événements} : une première consultation en
   entraîne d'autres (suivi, examens).\newline
 
 \item \textbf{Excès de zéros} : une partie de la population ne consulte
   jamais, quelles que soient ses caractéristiques.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Hétérogénéité inobservée}
+
+\begin{itemize}
+
+\item Modèle : $y_i \mid X_i, v_i \sim \mathcal{P}(\lambda_i v_i)$, avec
+  $\lambda_i = e^{X_i\beta}$, où $v_i$ est indépendant de $X_i$,
+  $\E[v_i] = 1$ et $\Var[v_i] = \alpha$.\newline
+
+\item À $v_i$ donné, la loi est de Poisson :
+  $\E[y_i \mid X_i, v_i] = \Var[y_i \mid X_i, v_i] = \lambda_i v_i$.\newline
+
+\item Espérance : $\E[y_i \mid X_i] = \E[\lambda_i v_i \mid X_i] = \lambda_i$,
+  inchangée.\newline
+
+\item Variance totale = moyenne des variances + variance des moyennes
+  (formule démontrée à la diapositive suivante) :
+  \[
+  \Var[y_i \mid X_i]
+  = \underbrace{\E\bigl[\lambda_i v_i \mid X_i\bigr]}_{\E[\Var[y_i \mid X_i, v_i] \mid X_i]}
+  + \underbrace{\Var\bigl[\lambda_i v_i \mid X_i\bigr]}_{\Var[\E[y_i \mid X_i, v_i] \mid X_i]}
+  = \lambda_i + \alpha\lambda_i^2
+  \]
+  Le premier terme est la variance de Poisson, le second vient de la
+  dispersion de $v_i$ entre individus de mêmes $X_i$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Formule de la variance totale}
+
+\begin{alertblock}{Variance totale}
+Pour deux variables aléatoires $y$ et $v$ :
+$\Var[y] = \E\bigl[\Var[y \mid v]\bigr] + \Var\bigl[\E[y \mid v]\bigr]$.
+\end{alertblock}
+
+\begin{itemize}
+
+\item On part de $\Var[y] = \E[y^2] - \E[y]^2$ et on conditionne par $v$
+  (espérances itérées). À $v$ fixé,
+  $\E[y^2 \mid v] = \Var[y \mid v] + \E[y \mid v]^2$, donc
+  \[
+  \E[y^2] = \E\bigl[\E[y^2 \mid v]\bigr]
+  = \E\bigl[\Var[y \mid v]\bigr] + \E\bigl[\E[y \mid v]^2\bigr],
+  \qquad
+  \E[y] = \E\bigl[\E[y \mid v]\bigr]
+  \]
+
+\item En faisant la différence :
+  \[
+  \Var[y] = \E\bigl[\Var[y \mid v]\bigr] +
+  \underbrace{\E\bigl[\E[y \mid v]^2\bigr] - \E\bigl[\E[y \mid v]\bigr]^2}_{\Var[\E[y \mid v]]}
+  \]
+  Le dernier terme est la variance de la variable aléatoire $\E[y \mid v]$,
+  fonction de $v$.\newline
+
+\item Interprétation : variance \textbf{intra} (dispersion autour de la
+  moyenne de chaque type $v$) + variance \textbf{inter} (dispersion des
+  moyennes entre types).
 
 \end{itemize}
 
@@ -305,23 +393,54 @@
 
 \begin{itemize}
 
-\item Hypothèses : $H_0 : \Var[y_i \mid X_i] = \lambda_i$ contre
-  $H_1 : \Var[y_i \mid X_i] = \lambda_i + \alpha \lambda_i^2$, $\alpha > 0$.\newline
+\item Hypothèses sur la \textbf{variance seulement}, sans hypothèse sur la
+  loi : $H_0 : \Var[y_i \mid X_i] = \lambda_i$ (équidispersion) contre
+  $H_1 : \Var[y_i \mid X_i] = \lambda_i + \alpha\, g(\lambda_i)$, $\alpha > 0$.\newline
 
-\item Sous $H_1$, $\E[(y_i - \lambda_i)^2 - y_i] = \alpha \lambda_i^2$.
-  D'où la \textbf{régression auxiliaire} de Cameron et Trivedi (1990), sans
-  constante :
+\item Sous $H_1$, $\E[(y_i - \lambda_i)^2 - y_i \mid X_i] = \alpha\,
+  g(\lambda_i)$. D'où la \textbf{régression auxiliaire} de Cameron et Trivedi
+  (1990) :
   \[
-  \frac{(y_i - \hat\lambda_i)^2 - y_i}{\hat\lambda_i} = \alpha\, \hat\lambda_i
-  + \text{erreur}
+  \frac{(y_i - \hat\lambda_i)^2 - y_i}{\hat\lambda_i} = \alpha\,
+  \frac{g(\hat\lambda_i)}{\hat\lambda_i} + \text{erreur}
   \]
-
-\item On teste $\alpha = 0$ par le $t$ de Student de $\hat\alpha$
+  On teste $\alpha = 0$ par le $t$ de Student de $\hat\alpha$
   (unilatéral).\newline
+
+\item Deux choix usuels : $g(\lambda) = \lambda^2$ (forme NB2, régression sur
+  $\hat\lambda_i$ sans constante) et $g(\lambda) = \lambda$ (forme NB1,
+  régression sur une constante).\newline
 
 \item Indicateur simple : la statistique de Pearson
   $\frac{1}{N - K} \sum_i (y_i - \hat\lambda_i)^2 / \hat\lambda_i$, proche de
   1 sous $H_0$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Portée du test}
+
+\begin{itemize}
+
+\item \textbf{$H_1$ n'impose pas de loi} : $\lambda_i + \alpha\lambda_i^2$
+  vient de toute hétérogénéité $\lambda_i v_i$ avec $\Var[v_i] = \alpha$,
+  quelle que soit la loi de $v_i$.\newline
+
+\item \textbf{Puissance} : maximale dans la direction choisie pour $g$, mais
+  le test détecte aussi les autres formes de surdispersion (le membre de
+  gauche est alors d'espérance positive).\newline
+
+\item \textbf{Il ne dit pas d'où vient la surdispersion}. Exemple : un Poisson
+  à zéros en excès ($y_i = 0$ avec probabilité $\pi$, $\mathcal{P}(\lambda_i)$
+  sinon) a pour espérance $\mu_i = (1 - \pi)\lambda_i$ et pour variance
+  \[
+  \Var[y_i \mid X_i] = \mu_i + \frac{\pi}{1 - \pi}\, \mu_i^2
+  \]
+  C'est la forme NB2, avec un mécanisme tout autre.\newline
+
+\item Le choix du modèle demande d'autres outils ; les écarts types robustes
+  restent valides quelle que soit la cause.
 
 \end{itemize}
 
@@ -356,6 +475,72 @@
 
 \end{frame}
 
+\begin{frame}{Quasi-MV -- Famille exponentielle linéaire}
+
+\begin{itemize}
+
+\item Une famille de lois, indexée par son espérance $m$, est
+  \textbf{exponentielle linéaire} si sa densité (ou ses probabilités)
+  s'écrit
+  \[
+  \ln f(y; m) = A(m) + B(y) + C(m)\, y
+  \]
+  La partie qui dépend de $m$, $A(m) + C(m)\, y$, est \textbf{linéaire en
+  $y$} ; $B(y)$ ne dépend pas de $m$.\newline
+
+\item Exemples :
+\end{itemize}
+
+\begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{llll}
+    \toprule
+    Loi & $\ln f(y; m)$ & $A(m)$ & $C(m)$ \\
+    \midrule
+    Poisson & $-m + y \ln m - \ln y!$ & $-m$ & $\ln m$ \\
+    Bernoulli & $\ln(1 - m) + y \ln \frac{m}{1 - m}$ & $\ln(1 - m)$ & $\ln \frac{m}{1 - m}$ \\
+    Normale ($\sigma^2$ donné) & $-\frac{m^2}{2\sigma^2} + \frac{m}{\sigma^2}\, y - \frac{y^2}{2\sigma^2} - \frac{1}{2} \ln(2\pi\sigma^2)$ & $-\frac{m^2}{2\sigma^2}$ & $\frac{m}{\sigma^2}$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Gamma et binomiale négative NB2 aussi. Les autres paramètres ($\sigma^2$,
+$\alpha$) prennent une valeur donnée : chaque valeur définit une famille
+indexée par $m$.
+
+\end{frame}
+
+\begin{frame}{Quasi-MV -- Pourquoi la linéarité compte}
+
+\begin{itemize}
+
+\item Pour toute loi de la famille, $\sum_y f(y; m) = 1$ (ou $\int$) et
+  $\E[y] = m$. En dérivant la première égalité par rapport à $m$ :
+  \[
+  \E\bigl[A'(m) + C'(m)\, y\bigr] = 0 \quad\Longrightarrow\quad
+  A'(m) = -C'(m)\, m
+  \]
+
+\item Avec $m_i = m(X_i, \beta)$, le score de l'observation $i$ est donc
+  \[
+  \frac{\partial \ln f(y_i; m_i)}{\partial \beta}
+  = \bigl[A'(m_i) + C'(m_i)\, y_i\bigr] \frac{\partial m_i}{\partial \beta}
+  = C'(m_i)\, (y_i - m_i)\, \frac{\partial m_i}{\partial \beta}
+  \]
+
+\item Il ne dépend de $y_i$ qu'à travers $y_i - m_i$ : il est
+  \textbf{d'espérance nulle dès que $\E[y_i \mid X_i] = m_i$}, quelle que soit
+  la vraie loi de $y_i$. La condition du premier ordre reste valide, donc
+  $\hat\beta$ est convergent.\newline
+
+\item Poisson : $C'(m) = 1/m$ et $\partial m_i/\partial\beta = m_i X_i'$, d'où
+  le score $X_i'(y_i - \lambda_i)$.
+
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Quasi-MV -- Pourquoi Poisson ?}
 
 \begin{alertblock}{Théorème (Gouriéroux, Monfort et Trognon, 1984)}
@@ -367,9 +552,9 @@ quelle que soit la vraie loi.
 
 \begin{itemize}
 
-\item La loi de Poisson est dans cette famille : son score
-  $\sum_i X_i'(y_i - \lambda_i)$ est d'espérance nulle dès que
-  $\E[y_i \mid X_i] = \lambda_i$.\newline
+\item La réciproque vaut aussi : hors de cette famille, une erreur sur la loi
+  rend en général l'estimateur non convergent, même avec une espérance bien
+  spécifiée.\newline
 
 \item Le résultat ne demande même pas que $y_i$ soit entier : Poisson sert à
   estimer toute espérance \textbf{exponentielle} d'une variable positive
@@ -413,6 +598,66 @@ quelle que soit la vraie loi.
 
 \end{frame}
 
+\begin{frame}{Binomiale négative -- Calcul de la loi (1/2)\complementaire}
+
+\begin{itemize}
+
+\item Notons $a = \alpha^{-1}$. La densité de la loi gamma de forme $a$ et
+  d'échelle $\alpha$ est
+  \[
+  g(v) = \frac{v^{a - 1}\, e^{-v/\alpha}}{\Gamma(a)\, \alpha^{a}}, \qquad v > 0
+  \]
+
+\item \textbf{Fonction gamma} : $\Gamma(s) = \int_0^\infty u^{s-1} e^{-u}\, \dd u$
+  pour $s > 0$, avec $\Gamma(s + 1) = s\, \Gamma(s)$ et
+  $\Gamma(k + 1) = k!$.\newline
+
+\item Avec le changement de variable $u = bv$ ($b > 0$), on en déduit
+  l'intégrale qui sert dans tous les calculs :
+  \[
+  \boxed{\int_0^\infty v^{s-1} e^{-bv}\, \dd v = \frac{\Gamma(s)}{b^{s}}}
+  \]
+
+\item Avec $s = a$ et $b = 1/\alpha$, elle montre que $g$ intègre bien à 1.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Calcul de la loi (2/2)\complementaire}
+
+\begin{itemize}
+
+\item $v_i$ n'est pas observé : on fait la moyenne de la probabilité de
+  Poisson sur la loi de $v_i$,
+  \begin{align*}
+  \Prob(y_i = k \mid X_i) &= \int_0^\infty
+  \frac{e^{-\lambda_i v} (\lambda_i v)^k}{k!}\,
+  \frac{v^{a - 1}\, e^{-v/\alpha}}{\Gamma(a)\, \alpha^{a}}\, \dd v \\
+  &= \frac{\lambda_i^k}{k!\, \Gamma(a)\, \alpha^{a}}
+  \int_0^\infty v^{k + a - 1} e^{-(\lambda_i + 1/\alpha) v}\, \dd v
+  \end{align*}
+
+\item L'intégrale est celle de la page précédente, avec $s = k + a$ et
+  $b = \lambda_i + 1/\alpha = (1 + \alpha\lambda_i)/\alpha$ :
+  \[
+  \Prob(y_i = k \mid X_i)
+  = \frac{\lambda_i^k}{k!\, \Gamma(a)\, \alpha^{a}}\,
+    \Gamma(k + a) \left( \frac{\alpha}{1 + \alpha\lambda_i} \right)^{k + a}
+  \]
+
+\item On regroupe les puissances : $\lambda_i^k \alpha^{k + a} / \alpha^a =
+  (\alpha\lambda_i)^k$, d'où
+  \[
+  \Prob(y_i = k \mid X_i) = \frac{\Gamma(k + a)}{\Gamma(a)\, k!}
+  \left( \frac{1}{1 + \alpha\lambda_i} \right)^{a}
+  \left( \frac{\alpha\lambda_i}{1 + \alpha\lambda_i} \right)^{k}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Binomiale négative -- Moments}
 
 \begin{itemize}
@@ -431,8 +676,105 @@ quelle que soit la vraie loi.
   Poisson.\newline
 
 \item C'est le modèle \textbf{NB2} (variance quadratique en $\lambda_i$). Le
-  modèle \textbf{NB1} suppose $\Var[y_i \mid X_i] = (1 + \delta)\lambda_i$ :
-  variance proportionnelle à l'espérance.
+  modèle \textbf{NB1} suppose $\Var[y_i \mid X_i] = (1 + \alpha)\lambda_i$ :
+  variance proportionnelle à l'espérance (voir plus loin).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Calcul des moments (1/2)\complementaire}
+
+\begin{itemize}
+
+\item \textbf{Moments de $v_i$}. Avec $a = \alpha^{-1}$ et l'intégrale
+  $\int_0^\infty v^{s-1} e^{-bv}\, \dd v = \Gamma(s)/b^{s}$ :
+  \[
+  \E[v_i] = \frac{1}{\Gamma(a)\, \alpha^{a}} \int_0^\infty v^{a} e^{-v/\alpha}\,
+  \dd v = \frac{\Gamma(a + 1)\, \alpha^{a + 1}}{\Gamma(a)\, \alpha^{a}}
+  = a\alpha = 1
+  \]
+  \[
+  \E[v_i^2] = \frac{\Gamma(a + 2)\, \alpha^{a + 2}}{\Gamma(a)\, \alpha^{a}}
+  = (a + 1)\, a\, \alpha^2 = 1 + \alpha,
+  \qquad
+  \Var[v_i] = \E[v_i^2] - \E[v_i]^2 = \alpha
+  \]
+  \vspace{0.3em}
+
+\item \textbf{Moments de Poisson} à $v_i$ donné :
+  $\E[y_i \mid X_i, v_i] = \lambda_i v_i$ et
+  $\E[y_i^2 \mid X_i, v_i] = \lambda_i v_i + \lambda_i^2 v_i^2$ (variance plus
+  carré de l'espérance).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Calcul des moments (2/2)\complementaire}
+
+\begin{itemize}
+
+\item \textbf{Espérance} (espérances itérées, $v_i$ indépendant de $X_i$) :
+  \[
+  \E[y_i \mid X_i] = \E\bigl[\lambda_i v_i \mid X_i\bigr] = \lambda_i\, \E[v_i]
+  = \lambda_i
+  \]
+
+\item \textbf{Second moment} :
+  \[
+  \E[y_i^2 \mid X_i] = \E\bigl[\lambda_i v_i + \lambda_i^2 v_i^2 \mid X_i\bigr]
+  = \lambda_i + \lambda_i^2 (1 + \alpha)
+  \]
+
+\item \textbf{Variance} :
+  \[
+  \Var[y_i \mid X_i] = \E[y_i^2 \mid X_i] - \E[y_i \mid X_i]^2
+  = \lambda_i + \lambda_i^2 (1 + \alpha) - \lambda_i^2
+  = \lambda_i + \alpha\lambda_i^2
+  \]
+  On retrouve le résultat obtenu avec la formule de la variance totale
+  (section Surdispersion), qui n'utilisait que $\E[v_i] = 1$ et
+  $\Var[v_i] = \alpha$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- NB1 et NB2}
+
+\begin{itemize}
+
+\item Il n'y a qu'\textbf{une} loi binomiale négative, de paramètres $\nu > 0$
+  (forme) et $\mu$ (espérance) :
+  $\Var[y] = \mu + \mu^2/\nu$ (mélange Poisson-gamma, ou nombre d'échecs avant
+  le $\nu$-ième succès dans des épreuves de Bernoulli).\newline
+
+\item Pour en faire un \textbf{modèle de régression}, on pose
+  $\mu_i = \lambda_i = e^{X_i\beta}$ et on choisit comment $\nu_i$ varie :
+\end{itemize}
+
+\begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{llll}
+    \toprule
+    Modèle & Forme $\nu_i$ & $\Var[y_i \mid X_i]$ & Famille exp. linéaire \\
+    \midrule
+    NB2 & $1/\alpha$ (constante) & $\lambda_i + \alpha\lambda_i^2$ & oui (pour chaque $\alpha$) \\
+    NB1 & $\lambda_i/\alpha$ & $(1 + \alpha)\lambda_i$ & non \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Le chiffre est l'exposant de $\lambda_i$ dans le terme de surdispersion
+  (Cameron et Trivedi, 1986). Les deux modèles ne sont pas emboîtés : on les
+  compare par l'AIC ou le BIC.\newline
+
+\item NB2 est le choix par défaut (statsmodels : \texttt{loglike\_method="nb2"}),
+  car $\hat\beta_{NB2}$ reste convergent si la loi est fausse.
 
 \end{itemize}
 
@@ -459,8 +801,36 @@ quelle que soit la vraie loi.
   observations à forte variance.\newline
 
 \item Ce score est d'espérance nulle dès que l'espérance est bien spécifiée,
-  quel que soit $\alpha$ : $\hat\beta_{NB2}$ reste convergent si la variance
-  est fausse (ce n'est pas le cas de NB1).
+  quel que soit $\alpha$ (diapositive suivante).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Lien avec le quasi-MV}
+
+\begin{itemize}
+
+\item Pour \textbf{chaque valeur de $\alpha$}, les lois NB2 indexées par $m$
+  forment une famille exponentielle linéaire :
+  \[
+  \ln f(y; m) =
+  \underbrace{-\alpha^{-1} \ln(1 + \alpha m)}_{A(m)}
+  + B(y)
+  + \underbrace{\ln \frac{\alpha m}{1 + \alpha m}}_{C(m)}\, y
+  \]
+  où $B(y)$ regroupe les termes en $\Gamma$ et $y!$. Avec
+  $C'(m) = \frac{1}{m(1 + \alpha m)}$, le score
+  $C'(\lambda_i)(y_i - \lambda_i)\, \lambda_i X_i'$ est bien celui de NB2.\newline
+
+\item Dans cette famille, $C'(m) = 1/\Var[y]$ : le score pondère $y_i - m_i$
+  par l'inverse de la variance ($1/\lambda_i$ pour Poisson).\newline
+
+\item Le score en $\beta$ est donc d'espérance nulle \textbf{pour toute valeur
+  de $\alpha$}. Que $\alpha$ soit estimé ou non, $\hat\beta_{NB2}$ reste
+  convergent si la variance est fausse, et il est plus efficace si elle est
+  juste. Ce n'est pas le cas de NB1, où $y_i$ et $\lambda_i$ interagissent
+  dans $\ln\Gamma(y_i + \lambda_i/\alpha)$.
 
 \end{itemize}
 
@@ -742,9 +1112,10 @@ lr = 2 * (nb.llf - pois.llf)
   fois} plus grands que ceux de Poisson. Avec les écarts types de Poisson,
   « santé moyenne » serait significatif à 0,1\,\% ; il ne l'est plus.\newline
 
-\item \textbf{Régression auxiliaire} : $\hat\alpha = 1{,}65$, $t = 17{,}9$ ;
-  la statistique de Pearson vaut 6,3 au lieu de 1. L'équidispersion est
-  nettement rejetée.\newline
+\item \textbf{Régression auxiliaire} : $\hat\alpha = 1{,}65$, $t = 17{,}9$
+  (forme NB2) ; $\hat\alpha = 5{,}28$, $t = 18{,}3$ (forme NB1) ; la
+  statistique de Pearson vaut 6,3 au lieu de 1. L'équidispersion est
+  nettement rejetée, quelle que soit la forme retenue.\newline
 
 \item \textbf{Binomiale négative} : $\hat\alpha = 1{,}29$ ; $LR = 38\,072$,
   très loin du seuil de 2,71. La log-vraisemblance gagne 19\,000 points.\newline
@@ -854,6 +1225,53 @@ lr = 2 * (nb.llf - pois.llf)
 {\small Poisson prédit 8,3\,\% de zéros (31,2\,\% observés) et 0,6\,\% de
 valeurs au-delà de 10 (4,7\,\%). La binomiale négative reproduit la
 distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
+
+\end{frame}
+
+\begin{frame}{Application -- NB1 ou NB2 ?}
+
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Variable} & \textbf{NB1} & \textbf{NB2} \\
+        \midrule
+        $\ln(1 + \text{coassurance})$ & $-0{,}065$ & $-0{,}058$ \\
+        Franchise individuelle & $-0{,}296$ & $-0{,}268$ \\
+        Limitation physique & $+0{,}191$ & $+0{,}269$ \\
+        Maladies chroniques & $+0{,}032$ & $+0{,}038$ \\
+        Santé mauvaise & $+0{,}112$ & $+0{,}178$ \\
+        \midrule
+        $\alpha$ & $3{,}73$ & $1{,}29$ \\
+        Log-vraisemblance & $-43\,279$ & $-43\,384$ \\
+        BIC & $86\,667$ & $86\,876$ \\
+        Zéros (observés : 31,2\,\%) & 32,7\,\% & 32,0\,\% \\
+        Facteur 0 $\to$ 95\,\% & 0,74 & 0,77 \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+\end{column}
+\begin{column}{0.49\textwidth}
+\small
+\begin{itemize}
+
+\item NB1 : $\Var[y_i \mid X_i] = 4{,}7\,\lambda_i$. Avec le même nombre de
+  paramètres, sa log-vraisemblance est supérieure de 105 : l'AIC et le BIC
+  préfèrent \textbf{NB1}.\newline
+
+\item Mais ses coefficients s'écartent de ceux de Poisson et de NB2, qui
+  restent convergents si seule l'espérance est juste. Ceux de NB1 ne le sont
+  que si sa loi est exacte.\newline
+
+\item Mieux décrire la \textbf{loi} ne suffit donc pas à mieux estimer
+  $\beta$ : pour les effets, Poisson ou NB2 restent plus sûrs.
+
+\end{itemize}
+\end{column}
+\end{columns}
 
 \end{frame}
 
@@ -973,20 +1391,21 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \scriptsize
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\begin{itemize}
+\begin{itemize}\setlength{\itemsep}{6pt}
 
 \item Cameron, A.C. \& Trivedi, P.K. (2013). \textit{Regression Analysis of
-  Count Data}, 2nd ed., Cambridge University Press.\newline
+  Count Data}, 2nd ed., Cambridge University Press.
 
 \item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics:
-  Methods and Applications}, Cambridge University Press, ch.~20.\newline
+  Methods and Applications}, Cambridge University Press, ch.~20.
 
-\item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section and
-  Panel Data}, 2nd ed., MIT Press, ch.~18.\newline
+\item Cameron, A.C. \& Trivedi, P.K. (1986). Econometric models based on
+  count data: comparisons and applications of some estimators and tests.
+  \textit{Journal of Applied Econometrics}, 1(1), 29--53.
 
 \item Cameron, A.C. \& Trivedi, P.K. (1990). Regression-based tests for
   overdispersion in the Poisson model. \textit{Journal of Econometrics},
-  46(3), 347--364.\newline
+  46(3), 347--364.
 
 \item Lambert, D. (1992). Zero-inflated Poisson regression, with an
   application to defects in manufacturing. \textit{Technometrics}, 34(1),
@@ -995,19 +1414,22 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{itemize}
+\begin{itemize}\setlength{\itemsep}{6pt}
+
+\item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section and
+  Panel Data}, 2nd ed., MIT Press, ch.~18.
 
 \item Gouriéroux, C., Monfort, A. \& Trognon, A. (1984). Pseudo maximum
   likelihood methods: applications to Poisson models. \textit{Econometrica},
-  52(3), 701--720.\newline
+  52(3), 701--720.
 
 \item Hausman, J., Hall, B. \& Griliches, Z. (1984). Econometric models for
   count data with an application to the patents-R\&D relationship.
-  \textit{Econometrica}, 52(4), 909--938.\newline
+  \textit{Econometrica}, 52(4), 909--938.
 
 \item Manning, W. \textit{et al.} (1987). Health insurance and the demand for
   medical care: evidence from a randomized experiment. \textit{American
-  Economic Review}, 77(3), 251--277.\newline
+  Economic Review}, 77(3), 251--277.
 
 \item Mullahy, J. (1986). Specification and testing of some modified count
   data models. \textit{Journal of Econometrics}, 33(3), 341--365.

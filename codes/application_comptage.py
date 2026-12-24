@@ -45,14 +45,20 @@ pois_rob = sm.Poisson(y, X).fit(disp=0, cov_type="HC0")
 print(pois.summary())
 
 # ── 3. Test de surdispersion (Cameron et Trivedi, 1990) ──────────────────
+# Le test ne porte que sur la variance, sans hypothèse sur la loi.
 # Régression sans constante de ((y - lambda)^2 - y) / lambda sur lambda :
-# H0 : alpha = 0 (équidispersion) contre Var = lambda + alpha lambda^2.
+# H0 : alpha = 0 (équidispersion) contre Var = lambda + alpha lambda^2 (NB2).
+# Régression du même membre de gauche sur une constante :
+# H0 : alpha = 0 contre Var = (1 + alpha) lambda (NB1).
 
 lam = pois.predict(X)
 aux_y = ((y - lam) ** 2 - y) / lam
 aux = sm.OLS(aux_y, lam).fit()
-print(f"\n% Test de surdispersion : alpha = {aux.params.iloc[0]:.3f}, "
+print(f"\n% Test de surdispersion (NB2) : alpha = {aux.params.iloc[0]:.3f}, "
       f"t = {aux.tvalues.iloc[0]:.2f}")
+aux1 = sm.OLS(aux_y, np.ones(N)).fit()
+print(f"% Test de surdispersion (NB1) : alpha = {aux1.params.iloc[0]:.3f}, "
+      f"t = {aux1.tvalues.iloc[0]:.2f}")
 print(f"% Pearson / (N - K) = {(((y - lam) ** 2) / lam).sum() / (N - X.shape[1]):.2f}")
 
 # ── 4. Binomiale négative (NB2) ──────────────────────────────────────────
@@ -66,6 +72,20 @@ print(f"\n% alpha = {alpha:.3f} ({nb.bse['alpha']:.3f}), LR = {lr:.1f} "
       f"p = {0.5 * chi2.sf(lr, 1):.3g}")
 print(f"% llf : Poisson = {pois.llf:.1f}, NB2 = {nb.llf:.1f}")
 print(f"% AIC : Poisson = {pois.aic:.1f}, NB2 = {nb.aic:.1f}")
+
+# ── 4 bis. Binomiale négative NB1 : Var = (1 + alpha) lambda ─────────────
+# NB1 et NB2 ne sont pas emboîtés : on les compare par l'AIC et le BIC.
+
+nb1 = sm.NegativeBinomial(y, X, loglike_method="nb1").fit(disp=0, maxiter=500)
+print(nb1.summary())
+print(f"\n% NB1 : alpha = {nb1.params['alpha']:.3f} ({nb1.bse['alpha']:.3f}), "
+      f"llf = {nb1.llf:.1f}")
+print(f"% AIC : NB1 = {nb1.aic:.1f}, NB2 = {nb.aic:.1f} ; "
+      f"BIC : NB1 = {nb1.bic:.1f}, NB2 = {nb.bic:.1f}")
+print("\n% ── Tableau LaTeX : NB1 et NB2 ──")
+for v in X.columns:
+    print(f"    {v} & ${nb1.params[v]:+.3f}${stars(nb1.pvalues[v])} & $({nb1.bse[v]:.3f})$ & "
+          f"${nb.params[v]:+.3f}${stars(nb.pvalues[v])} & $({nb.bse[v]:.3f})$ \\\\")
 
 print("\n% ── Tableau LaTeX : Poisson (é.t. classiques et sandwich), NB2 ──")
 for v in X.columns:
@@ -86,7 +106,7 @@ for k, v in enumerate(X_vars):
           f"${me_n.margeff[k]:+.3f}${stars(me_n.pvalues[k])} \\\\")
 
 # Effet de la coassurance : de 0 % à 25 % puis à 95 %
-for d, r in [("Poisson", pois), ("NB2", nb)]:
+for d, r in [("Poisson", pois), ("NB2", nb), ("NB1", nb1)]:
     b = r.params["lncoins"]
     print(f"% {d}: 0 -> 25 % : facteur {np.exp(b * np.log(26)):.3f} ; "
           f"0 -> 95 % : facteur {np.exp(b * np.log(96)):.3f}")
@@ -111,3 +131,10 @@ pn10 = nbinom.sf(10, size, size / (size + mu_n)).mean()
 print(f"% > 10 : observé {obs10:.4f}, Poisson {pp10:.4f}, NB2 {pn10:.4f}")
 print(f"% Zéros : observé {(y == 0).mean():.3f}, Poisson {np.exp(-mu_p).mean():.3f}, "
       f"NB2 {rows[0][3]:.3f}")
+
+# NB1 : paramètre de forme lambda_i / alpha, probabilité 1 / (1 + alpha)
+mu_1 = nb1.predict(X).values
+a1 = nb1.params["alpha"]
+p1 = 1 / (1 + a1)
+print(f"% NB1 : zéros {nbinom.pmf(0, mu_1 / a1, p1).mean():.3f}, "
+      f"> 10 : {nbinom.sf(10, mu_1 / a1, p1).mean():.4f}")
