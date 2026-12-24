@@ -44,7 +44,7 @@
 
 \begin{itemize}
 
-\item La variable expliquée $y_i$ a, conditionnellement aux variables explicatives $X_i$, une densité (ou une probabilité) notée $f(y_i | X_i; \theta)$, où $\theta \in \Theta \subseteq \R^p$ est le paramètre inconnu.\newline
+\item La variable expliquée $y_i$ a, conditionnellement aux variables explicatives $X_i$, une densité (ou une probabilité) notée $f(y_i | X_i; \theta)$, où $\theta \in \Theta \subseteq \R^d$ est le paramètre inconnu.\newline
 
 \item Les $N$ observations $(y_1, \dots, y_N)$ sont supposées \textbf{indépendantes}. La vraisemblance est :
   \[
@@ -172,7 +172,7 @@
 
 \item Les solutions des conditions du premier ordre sont des \textbf{candidats} : il faut vérifier la condition du second ordre et comparer les maxima locaux.\newline
 
-\item Si $\ell$ est strictement concave, le maximum est unique et donné par les conditions du premier ordre.\newline
+\item Si $\ell$ est strictement concave et si le maximum existe, il est unique et donné par les conditions du premier ordre (il peut ne pas exister : séparation parfaite, chapitre 5).\newline
 
 \item Deux situations :
   \begin{itemize}
@@ -194,7 +194,7 @@ On note $\theta_0$ la vraie valeur, inconnue, du paramètre.
 
 \begin{itemize}
 
-\item[(A1)] Les couples $(y_i, X_i)$ sont i.i.d. et le modèle est \textbf{bien spécifié} : la densité de $y_i$ sachant $X_i$ est $f(y | X_i; \theta_0)$, avec $\theta_0 \in \Theta \subseteq \R^p$.\newline
+\item[(A1)] Les couples $(y_i, X_i)$ sont i.i.d. et le modèle est \textbf{bien spécifié} : la densité de $y_i$ sachant $X_i$ est $f(y | X_i; \theta_0)$, avec $\theta_0 \in \Theta \subseteq \R^d$.\newline
 
 \item[(A2)] L'espace des paramètres $\Theta$ est \textbf{compact}.\newline
 
@@ -363,7 +363,7 @@ Sous les hypothèses (A1) à (A6), l'estimateur du maximum de vraisemblance est 
 
 \begin{itemize}
 
-\item Score individuel : $s_i(\theta) = \dfrac{\partial \ln f(y_i; \theta)}{\partial \theta}$ (vecteur $p \times 1$), et $s(\theta) = \sum_{i=1}^{N} s_i(\theta)$.\newline
+\item Score individuel : $s_i(\theta) = \dfrac{\partial \ln f(y_i; \theta)}{\partial \theta}$ (vecteur $d \times 1$), et $s(\theta) = \sum_{i=1}^{N} s_i(\theta)$.\newline
 
 \item \textbf{Propriété :} $\E_{\theta}\left[ s_i(\theta) \right] = 0$. En effet, avec $(\ln u)' = u'/u$ et (A7) :
   \[
@@ -385,7 +385,7 @@ Sous les hypothèses (A1) à (A6), l'estimateur du maximum de vraisemblance est 
 
 \begin{itemize}
 
-\item L'espérance étant nulle, la variance du score est (matrice $p \times p$) :
+\item L'espérance étant nulle, la variance du score est (matrice $d \times d$) :
   \[
   \Var_\theta\left[ s_i(\theta) \right] = \E_\theta\left[ \frac{\partial \ln f(y; \theta)}{\partial \theta} \frac{\partial \ln f(y; \theta)}{\partial \theta'} \right]
   \]
@@ -450,6 +450,7 @@ Sous les hypothèses (A1) à (A6), l'estimateur du maximum de vraisemblance est 
   \[
   I_N(\theta) = \Var\left[ s(\theta) \right] = \E\left[ -\frac{\partial^2 \ell(\theta)}{\partial \theta \partial \theta'} \right] = N \, I_1(\theta)
   \]
+  Conditionnellement à $X$, les $y_i$ ne sont plus identiquement distribués : $I_N(\theta)$ est la somme des informations individuelles conditionnelles, $\sum_{i} \E\left[ s_i s_i' | X_i \right]$.
 
 \end{itemize}
 
@@ -552,7 +553,7 @@ où $I_1(\theta_0)$ est la matrice d'information de Fisher, évaluée en $\theta
 
 \begin{frame}{Normalité asymptotique -- Simulation}
 
-Loi exponentielle, $\lambda_0 = 1$ : $\hat{\lambda} = 1/\bar{y}$ et $I_1(\lambda) = 1/\lambda^2$, donc $\sqrt{N}(\hat{\lambda} - \lambda_0) \dlim \mathcal{N}(0, 1)$. Histogrammes de $\sqrt{N}(\hat{\lambda} - \lambda_0)$ sur 20~000 échantillons simulés, et densité limite en rouge :
+Loi exponentielle, $\lambda_0 = 1$ : $\hat{\lambda} = 1/\bar{y}$ et $I_1(\lambda) = 1/\lambda^2$ (chapitre 3), donc $\sqrt{N}(\hat{\lambda} - \lambda_0) \dlim \mathcal{N}(0, 1)$. Histogrammes de $\sqrt{N}(\hat{\lambda} - \lambda_0)$ sur 20~000 échantillons simulés, et densité limite en rouge :
 
 \begin{center}
 \begin{tikzpicture}
@@ -700,7 +701,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
 
 \item Intervalle de confiance asymptotique à 95~\% : $\hat{\theta}_k \pm 1{,}96 \, \hat{\sigma}_k$.\newline
 
-\item Ce sont les écarts-types et les $z$ reportés par les logiciels (voir les applications Logit et Probit).
+\item Ce sont les écarts-types et les $z$ reportés par les logiciels (voir les applications Logit et Probit du chapitre 5).
 
 \end{itemize}
 
@@ -737,7 +738,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
   \[
   \theta^* = \argmax_{\theta \in \Theta} \E\left[ \ln f(y_i | X_i; \theta) \right]
   \]
-  qui donne la loi du modèle la plus proche de la vraie loi (au sens de Kullback-Leibler). On parle de \textbf{quasi} (ou pseudo) maximum de vraisemblance.\newline
+  qui donne la loi du modèle la plus proche de la vraie loi (au sens de Kullback-Leibler). On parle de \textbf{quasi-maximum de vraisemblance} (ou pseudo-maximum de vraisemblance).\newline
 
 \item L'égalité de l'information ne tient plus : $J = \E\left[ -\dfrac{\partial^2 \ln f(y_i | X_i; \theta^*)}{\partial \theta \partial \theta'} \right]$ et $I = \Var\left[ s_i(\theta^*) \right]$ diffèrent. La preuve de la normalité asymptotique donne alors :
   \[
@@ -790,7 +791,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
 
 \begin{itemize}
 
-\item $y_i \in \N$ est un comptage (nombre de visites chez le médecin, de brevets, d'accidents) et $X_i$ un vecteur ligne $1 \times p$ de variables explicatives, constante comprise.\newline
+\item $y_i \in \N$ est un comptage (nombre de visites chez le médecin, de brevets, d'accidents) et $X_i$ un vecteur ligne $1 \times (K+1)$ : la constante et $K$ variables explicatives.\newline
 
 \item Conditionnellement à $X_i$, $y_i$ suit une loi de Poisson de paramètre :
   \[
@@ -822,7 +823,7 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
   \[
   H(\beta) = -\sum_{i=1}^{N} \lambda_i X_i' X_i
   \]
-  défini négatif si la matrice $X$ est de rang $p$ : $\ell$ est \textbf{strictement concave}, le maximum est unique. $\hat{\beta}$ n'a pas de forme analytique : on le calcule par Newton-Raphson (chapitre 4).\newline
+  défini négatif si la matrice $X$ est de rang $K + 1$ : $\ell$ est \textbf{strictement concave}, le maximum, s'il existe, est unique. $\hat{\beta}$ n'a pas de forme analytique : on le calcule par Newton-Raphson (chapitre 4).\newline
 
 \item $H$ ne dépend pas de $y$ : il est égal à son espérance, et Newton-Raphson coïncide avec l'algorithme du score.
 
@@ -847,6 +848,8 @@ Sous (A7), tout estimateur sans biais $T$ de $\theta$ vérifie $\Var_\theta[T] \
   \[
   \widehat{\Var}_{\text{rob}}[\hat{\beta}] = \left( \sum_{i=1}^{N} \hat{\lambda}_i X_i' X_i \right)^{-1} \left( \sum_{i=1}^{N} (y_i - \hat{\lambda}_i)^2 X_i' X_i \right) \left( \sum_{i=1}^{N} \hat{\lambda}_i X_i' X_i \right)^{-1}
   \]
+
+\item Le chapitre 7 développe ce modèle (surdispersion, binomiale négative).
 
 \end{itemize}
 
@@ -883,7 +886,7 @@ Soit $\hat{\theta}_N$ l'estimateur du maximum de vraisemblance de $\theta$ et $\
 
 \begin{itemize}
 
-\item Certaines log-vraisemblances ne sont concaves que pour un paramétrage bien précis (par exemple le modèle Tobit).\newline
+\item Certaines log-vraisemblances ne sont concaves que pour un paramétrage bien précis (par exemple le modèle Tobit, non traité dans ce cours).\newline
 
 \item On estime alors dans ce paramétrage : le maximum ne dépend pas du paramétrage, et les algorithmes usuels convergent vers lui.\newline
 
@@ -902,10 +905,10 @@ Soit $\hat{\theta}_N$ l'estimateur du maximum de vraisemblance de $\theta$ et $\
 \begin{frame}{Méthode delta -- Théorème}
 
 \begin{alertblock}{Théorème (méthode delta)}
-Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel que $\sqrt{N} (\hat{\theta}_N - \theta_0) \dlim \mathcal{N}(0, \Omega)$. Alors :
+Soit $h : \R^d \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel que $\sqrt{N} (\hat{\theta}_N - \theta_0) \dlim \mathcal{N}(0, \Omega)$. Alors :
 \[
 \sqrt{N} \left( h(\hat{\theta}_N) - h(\theta_0) \right) \dlim \mathcal{N}\left( 0, G \, \Omega \, G' \right)
-\qquad \text{avec } G = \frac{\partial h}{\partial \theta'}(\theta_0) \ (q \times p)
+\qquad \text{avec } G = \frac{\partial h}{\partial \theta'}(\theta_0) \ (q \times d)
 \]
 \end{alertblock}
 
@@ -958,7 +961,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
   \[
   H_0 : g(\theta_0) = 0 \qquad \text{contre} \qquad H_1 : g(\theta_0) \neq 0
   \]
-  où $g : \R^p \to \R^r$ est de classe $C^1$ et $G(\theta) = \dfrac{\partial g}{\partial \theta'}(\theta)$ ($r \times p$) est de rang $r$.\newline
+  où $g : \R^d \to \R^r$ est de classe $C^1$ et $G(\theta) = \dfrac{\partial g}{\partial \theta'}(\theta)$ ($r \times d$) est de rang $r$.\newline
 
 \item Exemples : $\theta_k = 0$ ($r = 1$) ; $\theta_2 = \theta_3 = 0$ ($r = 2$) ; $\theta_2 = \theta_3$ ; $\theta_2 \theta_3 = 1$.\newline
 
@@ -975,7 +978,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
 
 \end{frame}
 
-\begin{frame}{Tests -- Illustration ($p = r = 1$, $H_0 : \theta_0 = c$)}
+\begin{frame}{Tests -- Illustration ($d = r = 1$, $H_0 : \theta_0 = c$)}
 
 \begin{columns}[T]
 \begin{column}{0.55\textwidth}
@@ -1033,7 +1036,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
   \sqrt{N} \, g(\hat{\theta}_N) \dlim \mathcal{N}\left( 0, G \, I_1(\theta_0)^{-1} G' \right)
   \]
 
-\item Si $Z \sim \mathcal{N}(0, \Sigma)$ avec $\Sigma$ inversible ($r \times r$), alors $Z' \Sigma^{-1} Z \sim \chi^2(r)$. D'où :
+\item Si $Z \sim \mathcal{N}(0, \Sigma)$ avec $\Sigma$ inversible ($r \times r$), alors $Z' \Sigma^{-1} Z \sim \chi^2(r)$ : c'est la somme des carrés des $r$ composantes de $\Sigma^{-1/2} Z \sim \mathcal{N}(0, I_r)$, des $\mathcal{N}(0,1)$ indépendantes. D'où :
   \[
   \boxed{W = g(\hat{\theta}_N)' \left[ \hat{G} \, \widehat{\Var}[\hat{\theta}_N] \, \hat{G}' \right]^{-1} g(\hat{\theta}_N) \dlim \chi^2(r)}
   \]
@@ -1080,7 +1083,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
   \]
   où $\tilde{I}$ est un estimateur de $I_1(\theta_0)$ calculé en $\tilde{\theta}_N$ (hessien, OPG ou espérance).\newline
 
-\item Le nom vient du lagrangien $\ell(\theta) - \lambda' g(\theta)$ : à l'optimum contraint, $s(\tilde{\theta}_N) = G(\tilde{\theta}_N)' \tilde{\lambda}$. Tester $s(\tilde{\theta}_N) = 0$ revient à tester $\tilde{\lambda} = 0$, c'est-à-dire que la contrainte ne coûte rien.\newline
+\item Le nom vient du lagrangien $\ell(\theta) - \eta' g(\theta)$ : à l'optimum contraint, $s(\tilde{\theta}_N) = G(\tilde{\theta}_N)' \tilde{\eta}$. Tester $s(\tilde{\theta}_N) = 0$ revient à tester $\tilde{\eta} = 0$, c'est-à-dire que la contrainte ne coûte rien.\newline
 
 \item Seul le modèle \textbf{contraint} est estimé : utile quand le modèle non contraint est difficile à estimer (variables omises, hétéroscédasticité, surdispersion).
 
@@ -1124,7 +1127,7 @@ Soit $h : \R^p \to \R^q$ de classe $C^1$ et $\hat{\theta}_N$ un estimateur tel q
         \midrule
         Modèle non contraint & oui & oui & non \\
         Modèle contraint & non & oui & oui \\
-        Variance de l'estimateur & oui & non & oui \\
+        Estimation de l'information & oui (en $\hat{\theta}_N$) & non & oui (en $\tilde{\theta}_N$) \\
         Invariant à l'écriture de $H_0$ & non & oui & oui \\
         \bottomrule
     \end{tabular}

@@ -48,9 +48,9 @@
 
 \item $\ell(\theta)$ : log-vraisemblance (fonction à maximiser)\newline
 
-\item $s(\theta) = \dfrac{\partial \ell(\theta)}{\partial \theta}$ : \textbf{score} (gradient, vecteur $p \times 1$)\newline
+\item $s(\theta) = \dfrac{\partial \ell(\theta)}{\partial \theta}$ : \textbf{score} (gradient, vecteur $d \times 1$)\newline
 
-\item $H(\theta) = \dfrac{\partial^2 \ell(\theta)}{\partial \theta \partial \theta'}$ : \textbf{hessien} (matrice $p \times p$)\newline
+\item $H(\theta) = \dfrac{\partial^2 \ell(\theta)}{\partial \theta \partial \theta'}$ : \textbf{hessien} (matrice $d \times d$)\newline
 
 \item Contributions individuelles :
   \[
@@ -225,7 +225,7 @@
 \item Importance pratique :
   \begin{itemize}
     \item Si $H(\hat{\theta}_N) \not\prec 0$ : on n'est pas à un maximum !\newline
-    \item L'inverse du hessien estime la variance : $\widehat{\mathrm{Var}}(\hat{\theta}_N) \approx -H(\hat{\theta}_N)^{-1}$\newline
+    \item L'inverse du hessien estime la variance : $\widehat{\Var}[\hat{\theta}_N] \approx -H(\hat{\theta}_N)^{-1}$\newline
     \item Si $H$ n'est pas définie négative $\Rightarrow$ variance non définie positive $\Rightarrow$ inutilisable
   \end{itemize}
 
@@ -278,7 +278,7 @@
   où :
   \begin{itemize}
     \item $s(\theta_{(p)})$ : gradient (score) au point courant\newline
-    \item $W_{(p)}$ : matrice de pondération ($p \times p$, symétrique)\newline
+    \item $W_{(p)}$ : matrice de pondération ($d \times d$, symétrique)\newline
     \item $\lambda \in (0, 1]$ : paramètre de pas (\textit{step size})\newline
   \end{itemize}
 
@@ -433,7 +433,7 @@ Si $W_{(p)}$ est symétrique définie positive, alors pour $\lambda$ suffisammen
     \item Convergence rapide (quadratique près de l'optimum)\newline
     \item Peu d'itérations en général\newline
     \item Vérifie la CSO (on calcule $H$ à chaque itération)\newline
-    \item Fournit la variance : $\widehat{\mathrm{Var}}(\hat{\theta}_N) \approx -H(\hat{\theta}_N)^{-1}$\newline
+    \item Fournit la variance : $\widehat{\Var}[\hat{\theta}_N] \approx -H(\hat{\theta}_N)^{-1}$\newline
   \end{itemize}
 
 \item \textbf{Inconvénients :}
@@ -528,10 +528,12 @@ Près de l'optimum, la convergence est quadratique : Newton-Raphson converge sou
   \]
   où $s_i(\theta) = \frac{\partial \ln f(y_i | X_i, \theta)}{\partial \theta}$ et $s(\theta) = \sum_i s_i(\theta)$.\newline
 
-\item En notation compacte, soit $S$ la matrice $N \times p$ des scores individuels (ligne $i$ : $s_i'$) :
+\item En notation compacte, soit $S$ la matrice $N \times d$ des scores individuels (ligne $i$ : $s_i'$) :
   \[
   W_{(p)} = (S'S)^{-1}
   \]
+
+\item $S'S/N$ est l'estimateur OPG de l'information du chapitre 2.
 
 \end{itemize}
 
@@ -594,6 +596,8 @@ BHHH converge \textbf{linéairement}, et non quadratiquement : plus d'itération
 
 \item \textbf{Idée :} comme BHHH, remplacer $-H$ par une matrice définie positive. BHHH prend les produits croisés du score ; l'algorithme du score prend leur espérance (information de Fisher).\newline
 
+\item En anglais : \textit{Fisher scoring}. Le nom ne vient pas de l'usage du score $s$ (toutes les méthodes l'utilisent), mais de l'information \textbf{espérée}.\newline
+
 \item Approximation :
   \[
   -H(\theta) \approx \sum_{i=1}^{N} \E_y\left[\frac{\partial \ln f_i}{\partial \theta}\frac{\partial \ln f_i}{\partial \theta'}\right] = \sum_{i=1}^{N} I_i(\theta) = I_N(\theta)
@@ -618,7 +622,7 @@ BHHH converge \textbf{linéairement}, et non quadratiquement : plus d'itération
   W_{(p)} = I_N(\theta_{(p)})^{-1}
   \]
 
-\item L'algorithme du Score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique.
+\item L'algorithme du Score utilise l'information de Fisher \textbf{théorique} plutôt qu'empirique : c'est l'estimateur « espérance » de l'information du chapitre 2.
 
 \end{itemize}
 
@@ -640,8 +644,10 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
   \begin{itemize}
     \item \textbf{Logit} : $H$ ne dépend que de $X$ et $\theta$\newline
     \item \textbf{Poisson} : idem\newline
-    \item Modèle linéaire gaussien
+    \item Modèle linéaire gaussien (à $\sigma^2$ donné)
   \end{itemize}
+
+\item Contre-exemple : \textbf{Probit}, dont le hessien dépend de $y$ (chapitre 5) : l'algorithme du score diffère alors de Newton-Raphson.
 
 \end{itemize}
 
@@ -658,9 +664,10 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \item Si $H(\theta_{(p)})$ n'est pas définie négative au point $\theta_{(p)}$ :
   \begin{itemize}
     \item La direction de Newton-Raphson n'est plus une direction de montée\newline
-    \item L'algorithme peut diverger\newline
-    \item BHHH peut avoir une valeur propre nulle $\Rightarrow$ non inversible\newline
+    \item L'algorithme peut diverger
   \end{itemize}
+
+\item BHHH n'utilise pas $H$, mais $S'S$ peut être singulière (valeur propre nulle) et donc non inversible.
 
 \end{itemize}
 
@@ -687,13 +694,13 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item On remplace $H(\theta_{(p)})$ par :
   \[
-  \boxed{\tilde{H}_{(p)} = H(\theta_{(p)}) - (1 + \alpha)\mu_H I_k}
+  \boxed{\tilde{H}_{(p)} = H(\theta_{(p)}) - (1 + \alpha)\mu_H I_d}
   \]
   où :
   \begin{itemize}
     \item $\mu_H$ : plus grande valeur propre de $H(\theta_{(p)})$ (supposée $> 0$)\newline
     \item $\alpha > 0$ : paramètre choisi par l'utilisateur (petit)\newline
-    \item $I_k$ : matrice identité de dimension $k$ (taille de $\theta$)
+    \item $I_d$ : matrice identité de dimension $d$ (taille de $\theta$)
   \end{itemize}
 
 \end{itemize}
@@ -704,14 +711,14 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \begin{itemize}
 
-\item Si $\lambda_1, \ldots, \lambda_k$ sont les valeurs propres de $H$, alors les valeurs propres de $\tilde{H}$ sont :
+\item Si $\mu_1, \ldots, \mu_d$ sont les valeurs propres de $H$ (avec $\mu_H = \max_j \mu_j$), alors les valeurs propres de $\tilde{H}$ sont :
   \[
-  \tilde{\lambda}_j = \lambda_j - (1+\alpha)\mu_H
+  \tilde{\mu}_j = \mu_j - (1+\alpha)\mu_H \leq -\alpha \mu_H
   \]
 
-\item En particulier, pour $\lambda_j = \mu_H$ (la plus grande) :
+\item En particulier, pour $\mu_j = \mu_H$ (la plus grande) :
   \[
-  \tilde{\lambda}_j = \mu_H - (1+\alpha)\mu_H = -\alpha \mu_H < 0
+  \tilde{\mu}_j = \mu_H - (1+\alpha)\mu_H = -\alpha \mu_H < 0
   \]
 
 \item Toutes les valeurs propres de $\tilde{H}$ sont strictement négatives $\Rightarrow$ $\tilde{H} \prec 0$.
@@ -727,7 +734,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 \item Règle complète :
   \[
   \theta_{(p+1)} = \begin{cases}
-      \theta_{(p)} - \lambda \left(H(\theta_{(p)}) - (1+\alpha)\mu_H I_k\right)^{-1} s(\theta_{(p)}) & \text{si } \mu_H > 0 \\[0.3cm]
+      \theta_{(p)} - \lambda \left(H(\theta_{(p)}) - (1+\alpha)\mu_H I_d\right)^{-1} s(\theta_{(p)}) & \text{si } \mu_H > 0 \\[0.3cm]
       \theta_{(p)} - \lambda H(\theta_{(p)})^{-1} s(\theta_{(p)}) & \text{si } \mu_H < 0
   \end{cases}
   \]
@@ -736,7 +743,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item Si $\mu_H > 0$ : on modifie $H$ pour le rendre défini négatif.\newline
 
-\item Cas limite $\mu_H = 0$ : $H$ est singulière et la correction $(1+\alpha)\mu_H$ est nulle ; on prend $\tilde{H}_{(p)} = H(\theta_{(p)}) - \alpha I_k$.
+\item Cas limite $\mu_H = 0$ : $H$ est singulière et la correction $(1+\alpha)\mu_H$ est nulle ; on prend $\tilde{H}_{(p)} = H(\theta_{(p)}) - \alpha I_d$.
 
 \end{itemize}
 
@@ -748,16 +755,13 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item Commencer avec une petite valeur : $\alpha = 0{,}01$ ou $0{,}1$.\newline
 
-\item Observer l'évolution de $\mu_H$ au fil des itérations :
+\item Levenberg-Marquardt \textbf{ajuste $\alpha$ à chaque itération} :
   \begin{itemize}
-    \item Si $\mu_H$ croît : $\alpha$ trop élevé\newline
-    \item Si $\mu_H$ tend vers 0 : $\alpha$ trop petit\newline
-    \item Valeur correcte : comportement intermédiaire\newline
+    \item si $\ell$ augmente, on accepte le pas et on diminue $\alpha$ (on se rapproche de Newton-Raphson) ;\newline
+    \item si $\ell$ diminue, on rejette le pas et on augmente $\alpha$ (pas plus court, proche d'un pas de gradient).
   \end{itemize}
 
-\item L'algorithme peut être sensible à de petites variations de $\alpha$ (ex. : $\alpha = 0{,}1$ fonctionne, $\alpha = 0{,}2$ diverge).\newline
-
-\item Une fois $\alpha$ trouvé pour un échantillon, on le garde généralement constant.
+\item La version à $\alpha$ constant est la méthode \textit{quadratic hill-climbing} de Goldfeld, Quandt et Trotter (1966). Elle peut être sensible au choix de $\alpha$ ; la règle adaptative évite de le régler à la main.
 
 \end{itemize}
 
@@ -769,7 +773,7 @@ et l'algorithme du Score est \textbf{identique} à Newton-Raphson.
 
 \item \textbf{Modèles à objectif non concave :}
   \begin{itemize}
-    \item Tobit généralisé (modèle de Heckman)\newline
+    \item Tobit généralisé (modèle de Heckman, non traité dans ce cours)\newline
     \item Moindres carrés non linéaires\newline
     \item Modèles à équations simultanées\newline
     \item Certains modèles de mélange\newline
@@ -902,7 +906,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
   \boxed{\hat{\theta} = \argmax_{\theta \in \mathcal{G}} \ell(\theta), \qquad \mathcal{G} = \{\theta_1, \theta_2, \ldots, \theta_M\}}
   \]
 
-\item \textbf{Construction de la grille} (en dimension $k$) : si chaque composante prend $m$ valeurs, alors $M = m^k$ points.\newline
+\item \textbf{Construction de la grille} (en dimension $d$) : si chaque composante prend $m$ valeurs, alors $M = m^d$ points.\newline
 
 \item \textbf{Avantages :}
   \begin{itemize}
@@ -911,7 +915,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
     \item Ne nécessite aucune dérivée\newline
   \end{itemize}
 
-\item \textbf{Inconvénient majeur :} malédiction de la dimension ($m^k$ croît exponentiellement).
+\item \textbf{Inconvénient majeur :} malédiction de la dimension ($m^d$ croît exponentiellement).
 
 \end{itemize}
 
@@ -931,7 +935,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
                 \pgfmathsetmacro{\yval}{0.5*sin(2*\x r) - 0.08*(\x-2.5)^2 + 2.5}
                 \fill[darkred] (\x, \yval) circle (2pt);
             }
-            \node[below, font=\small] at (2.5,-0.4) {$k=1$, $m=9$, $M=9$};
+            \node[below, font=\small] at (2.5,-0.4) {$d=1$, $m=9$, $M=9$};
         \end{scope}
         % 2D
         \begin{scope}[shift={(3.5,0)}]
@@ -942,7 +946,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
                     \fill[darkred] (\x, \y) circle (1.5pt);
                 }
             }
-            \node[below, font=\small] at (2,-0.4) {$k=2$, $m=7$, $M=49$};
+            \node[below, font=\small] at (2,-0.4) {$d=2$, $m=7$, $M=49$};
         \end{scope}
     \end{tikzpicture}
 \end{center}
@@ -953,7 +957,7 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
     \small
     \begin{tabular}{lccccc}
         \toprule
-        Dimension $k$ & 1 & 2 & 5 & 10 & 20 \\
+        Dimension $d$ & 1 & 2 & 5 & 10 & 20 \\
         \midrule
         Points ($m=10$) & 10 & 100 & $10^5$ & $10^{10}$ & $10^{20}$ \\
         \bottomrule
@@ -975,8 +979,8 @@ $\star$ = faible, $\star\star$ = moyen, $\star\star\star$ = élevé
 \item \textbf{Avantages par rapport à la grille :}
   \begin{itemize}
     \item Pas de structure rigide $\Rightarrow$ explore mieux en grande dimension\newline
-    \item Coût fixe en $M$ (indépendant de $k$)\newline
-    \item Si une seule composante de $\theta$ influence $\ell$, la recherche aléatoire explore $M$ valeurs de cette composante, contre $m = M^{1/k}$ pour la grille\newline
+    \item Coût fixe en $M$ (indépendant de $d$)\newline
+    \item Si une seule composante de $\theta$ influence $\ell$, la recherche aléatoire explore $M$ valeurs de cette composante, contre $m = M^{1/d}$ pour la grille\newline
   \end{itemize}
 
 \item \textbf{Inconvénient :} pas de garantie de couverture uniforme.
@@ -1037,9 +1041,9 @@ En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs 
 
 \item \textbf{Problème :} un tirage purement aléatoire peut laisser des «~trous~» dans l'espace de recherche.\newline
 
-\item \textbf{Séquences à faible discrépance} (\textit{quasi-Monte Carlo}) : suites \textbf{déterministes} qui remplissent l'hypercube $[0,1]^k$ de manière plus uniforme qu'un tirage aléatoire.\newline
+\item \textbf{Séquences à faible discrépance} (\textit{quasi-Monte Carlo}) : suites \textbf{déterministes} qui remplissent l'hypercube $[0,1]^d$ de manière plus uniforme qu'un tirage aléatoire.\newline
 
-\item \textbf{Avantage :} pour un budget de $M$ évaluations, les points couvrent l'espace plus régulièrement. En intégration numérique, l'erreur décroît en $O((\ln M)^k / M)$ au lieu de $O(1/\sqrt{M})$.\newline
+\item \textbf{Avantage :} pour un budget de $M$ évaluations, les points couvrent l'espace plus régulièrement. En intégration numérique, l'erreur décroît en $O((\ln M)^d / M)$ au lieu de $O(1/\sqrt{M})$.\newline
 
 \item \textbf{Exemples classiques :} suite de Halton, suite de Sobol'. L'hypercube latin poursuit le même objectif avec un tirage aléatoire stratifié.
 
@@ -1068,7 +1072,7 @@ En projetant sur $\theta_1$, la recherche aléatoire explore \textbf{25 valeurs 
 \end{tabular}
 \end{center}
 
-\item En dimension $k$ : on utilise une base première \textbf{différente} par dimension ($b_1=2$, $b_2=3$, $b_3=5$, \ldots). Le point $n$ est $(\phi_2(n),\, \phi_3(n),\, \phi_5(n),\, \ldots)$.
+\item En dimension $d$ : on utilise une base première \textbf{différente} par dimension ($b_1=2$, $b_2=3$, $b_3=5$, \ldots). Le point $n$ est $(\phi_2(n),\, \phi_3(n),\, \phi_5(n),\, \ldots)$.
 
 \end{itemize}
 
@@ -1260,12 +1264,12 @@ En dimension 3, la suite de Sobol' remplit le cube $[0,1]^3$ de manière \textbf
 
 \item Schémas classiques :
   \begin{itemize}
-    \item \textbf{Géométrique :} $T_p = \alpha^p T_0$, \quad $\alpha \in (0{,}9 \,;\, 0{,}99)$\newline
+    \item \textbf{Géométrique :} $T_p = \rho^p T_0$, \quad $\rho \in (0{,}9 \,;\, 0{,}99)$\newline
     \item \textbf{Logarithmique :} $T_p = T_0 \dfrac{\ln 2}{\ln(p+2)}$ \quad (converge si $T_0$ est assez grand, mais très lentement)\newline
     \item \textbf{Linéaire :} $T_p = T_0\left(1 - \dfrac{p}{P}\right)$, \quad $P$ = nombre total d'itérations\newline
   \end{itemize}
 
-\item En pratique, le schéma géométrique avec $\alpha \approx 0{,}95$ est le plus utilisé.
+\item En pratique, le schéma géométrique avec $\rho \approx 0{,}95$ est le plus utilisé.
 
 \end{itemize}
 
@@ -1442,7 +1446,7 @@ Chaque particule ({\color{darkblue}$\bullet$}) est attirée vers le meilleur glo
 
 \item En pratique, on les utilise pour \textbf{trouver un bon point de départ} $\theta_{(0)}$, puis on affine avec une méthode de gradient (Newton-Raphson, BHHH, etc.).\newline
 
-\item Le recuit simulé est le plus utilisé en économétrie pour les fonctions non concaves.
+\item Par exemple : le recuit simulé localise la région du maximum global, puis Levenberg-Marquardt ou Newton-Raphson affine la solution.
 
 \end{itemize}
 
