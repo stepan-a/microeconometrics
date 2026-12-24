@@ -112,8 +112,10 @@ for j in range(J - 1):
 for d in ["logit", "probit"]:
     print(f"% {d}: llf = {res[d].llf:.1f}")
 
-print("\n% Rapport probit / logit :",
+print("\n% Rapport probit / logit (pentes) :",
       (res["probit"].params[X_vars] / res["logit"].params[X_vars]).round(3).to_dict())
+print("% Rapport probit / logit (seuils) :",
+      (al["probit"][0] / al["logit"][0]).round(3))
 
 # Âge auquel l'indice X beta est maximal : -beta_1 / (2 beta_2)
 for d in ["logit", "probit"]:

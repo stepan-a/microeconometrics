@@ -227,8 +227,8 @@ modalités aux dernières.
   \]
 
 \item Pour les lois normale et logistique (densités log-concaves),
-  $\ell$ est \textbf{concave} en $\theta$ (Pratt, 1981) : un maximum, s'il
-  existe, est unique.\newline
+  $\ell$ est \textbf{concave} en $\theta = (\beta, \alpha)$ (Pratt, 1981) : un
+  maximum, s'il existe, est unique si $X$ est de plein rang.\newline
 
 \item \textbf{Contrainte d'ordre} $\alpha_1 < \cdots < \alpha_{J-1}$ : on
   l'impose en estimant des paramètres libres $\gamma$ :
@@ -264,8 +264,10 @@ modalités aux dernières.
   - d_{i,m+1} \frac{f_{im}}{F_{i,m+1} - F_{im}} \right]
   \]
 
-\item Newton-Raphson, BHHH ou BFGS (chapitre 4) convergent en quelques
-  itérations grâce à la concavité.
+\item Newton-Raphson ou BHHH (chapitre 4) convergent en quelques
+  itérations grâce à la concavité en $(\beta, \alpha)$ (la reparamétrisation
+  en $\gamma$ ne la conserve pas forcément). statsmodels utilise ici BFGS,
+  une méthode de quasi-Newton non traitée au chapitre 4.
 
 \end{itemize}
 
@@ -530,7 +532,8 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   \[
   \frac{P_{ij}}{P_{il}} = e^{V_{ij} - V_{il}}
   \]
-  Cette propriété, centrale, est discutée à la section 5.
+  Cette propriété, centrale, est discutée dans la section sur l'indépendance des alternatives non
+  pertinentes (IIA).
 
 \end{itemize}
 
@@ -581,7 +584,8 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   \]
 
 \item \textbf{Normalisation} : $\beta_1 = 0$ (alternative 1 de référence).
-  Il reste $(J - 1) \times K$ paramètres.\newline
+  Avec $K$ variables explicatives et la constante, il reste
+  $(J - 1)(K + 1)$ paramètres.\newline
 
 \item \textbf{Probabilités} :
   \[
@@ -619,7 +623,7 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   -\sum_{i=1}^{N} P_{ij} \bigl(\mathbf{1}_{\{j = m\}} - P_{im}\bigr) X_i'X_i
   \]
   Il est défini négatif : $\ell$ est \textbf{strictement concave}, et
-  Newton-Raphson coïncide avec la méthode du score.
+  Newton-Raphson coïncide avec l'algorithme du score.
 
 \end{itemize}
 
@@ -716,7 +720,7 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   \[
   \ell_0 = N \sum_{j=1}^{J} \hat p_j \ln \hat p_j \qquad (\hat p_j :
   \text{fréquence de } j), \qquad
-  LR \overset{a}{\sim} \chi^2\bigl((J-1)(K-1)\bigr)
+  LR \overset{a}{\sim} \chi^2\bigl((J-1)K\bigr)
   \]
   Pseudo-R² de McFadden : $1 - \ell(\hat\theta)/\ell_0$.\newline
 
@@ -726,7 +730,7 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
 
 \item \textbf{Regroupement de deux alternatives} $j$ et $m$ : si
   $\beta_j = \beta_m$ (hors constante), les variables ne les distinguent
-  pas. Test de Wald à $K - 1$ degrés de liberté.
+  pas. Test de Wald à $K$ degrés de liberté.
 
 \end{itemize}
 
@@ -833,8 +837,9 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   \]
 
 \item \textbf{En pratique} : $\hat V_R - \hat V_F$ n'est pas toujours définie
-  positive et $HM$ peut être \textbf{négatif}, ce qu'on interprète comme un
-  non-rejet. Le test a une faible puissance dans les petits échantillons.
+  positive et $HM$ peut être \textbf{négatif} : on ne rejette pas, mais le
+  test ne dit alors rien. Il a une faible puissance dans les petits
+  échantillons.
 
 \end{itemize}
 
@@ -890,7 +895,7 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   avec la \textbf{valeur inclusive} $I_{im} = \ln \sum_{l \in B_m}
   e^{V_{il}/\lambda_m}$ (utilité attendue du nid).\newline
 
-\item $1 - \lambda_m$ mesure la corrélation des chocs dans le nid $m$.
+\item $1 - \lambda_m^2$ est la corrélation des chocs dans le nid $m$.
   $\lambda_m = 1$ pour tous les nids : retour au logit multinomial.
   Tester $\lambda_m = 1$ est un test de l'IIA.\newline
 
@@ -918,7 +923,7 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
 
 \item Au-delà de $J = 3$ ou $4$, on la calcule par \textbf{simulation} :
   simulateur GHK (Geweke, Hajivassiliou, Keane), puis \textbf{maximum de
-  vraisemblance simulé} (intégration de Monte-Carlo, chapitre 4).\newline
+  vraisemblance simulé} (intégration de Monte-Carlo).\newline
 
 \item Identification délicate : seules les différences comptent, donc seule
   une matrice de dimension $J - 1$, normalisée, est identifiée.
@@ -1070,7 +1075,7 @@ delta.}
 \end{center}
 
 {\small $\ell_0 = -53\,193$ ; $LR = 9\,280$ pour 6 degrés de liberté
-($\chi^2_{0{,}95}(6) = 12{,}59$). Rapport probit/logit entre 0,53 et 0,59.}
+($\chi^2_{0{,}95}(6) = 12{,}59$). Rapport probit/logit entre 0,53 et 0,59 pour les pentes.}
 
 \end{frame}
 
@@ -1405,9 +1410,10 @@ P = mnl.predict()
     $HM = -171$ ;\newline
   \item sans « indépendant » : écarts encore plus faibles ; $HM = -8{,}4$.
   \end{itemize}
-  Statistiques négatives ($\hat V_R - \hat V_F$ non définie positive) :
-  l'IIA n'est \textbf{pas rejetée}. Les coefficients restreints sont
-  très proches des coefficients complets.
+  Statistiques négatives ($\hat V_R - \hat V_F$ non définie positive) : le
+  test est ici \textbf{peu informatif}, il ne valide pas l'IIA. Ce sont les
+  coefficients, très proches, qui ne la contredisent pas (autre outil : test
+  de Small-Hsiao).
 
 \end{itemize}
 
