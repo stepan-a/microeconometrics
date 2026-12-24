@@ -1,0 +1,1021 @@
+\synctex=1
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage{variables-qualitatives}
+
+\title{Modèles de comptage}
+\subtitle{Économétrie des variables qualitatives}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Plan}
+\tableofcontents
+\end{frame}
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+\begin{frame}{Introduction -- Exemples}
+
+\begin{itemize}
+
+\item Une \textbf{variable de comptage} prend ses valeurs dans
+  $\N = \{0, 1, 2, \ldots\}$ : elle compte des événements sur une période
+  donnée.\newline
+
+\item Exemples :
+  \begin{itemize}
+  \item nombre de consultations médicales dans l'année ;\newline
+  \item nombre de brevets déposés par une entreprise ;\newline
+  \item nombre de sinistres déclarés à un assureur ;\newline
+  \item nombre d'accidents sur un tronçon de route, nombre d'enfants.
+  \end{itemize}
+
+\item Traits communs : des valeurs \textbf{petites}, souvent beaucoup de
+  \textbf{zéros}, une distribution \textbf{asymétrique} avec quelques valeurs
+  très grandes.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction -- Pourquoi des modèles spécifiques ?}
+
+\begin{itemize}
+
+\item \textbf{MCO sur $y_i$} : rien n'empêche $X_i\hat\beta < 0$ ; la variance
+  augmente avec l'espérance (hétéroscédasticité) ; les effets sont additifs,
+  alors qu'ils sont souvent proportionnels.\newline
+
+\item \textbf{MCO sur $\ln y_i$} : impossible pour $y_i = 0$, et
+  $\ln(1 + y_i)$ est arbitraire. De plus, $\E[\ln y_i] \neq \ln \E[y_i]$.\newline
+
+\item \textbf{Logit ordonné} : il ignore que $y_i$ est un nombre, et il
+  faudrait un seuil par valeur possible.\newline
+
+\item On modélise la \textbf{loi} de $y_i$ sur $\N$, avec une espérance
+  conditionnelle \textbf{positive} :
+  \[
+  \E[y_i \mid X_i] = e^{X_i\beta}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction -- Ce que l'on sait déjà}
+
+\begin{itemize}
+
+\item \textbf{Chapitre 1} : le modèle de Poisson, homogène ou hétérogène
+  ($\lambda_i = e^{X_i\beta + u_i}$, avec une hétérogénéité inobservée
+  $u_i$).\newline
+
+\item \textbf{Chapitre 2} : la régression de Poisson, son score, son hessien,
+  sa concavité, et la variance sandwich quand la loi n'est pas de Poisson.\newline
+
+\item \textbf{Chapitre 3} : l'estimateur du maximum de vraisemblance du
+  paramètre d'une loi de Poisson est $\bar y$.\newline
+
+\item Ce chapitre :
+  \begin{itemize}
+  \item interprète la régression de Poisson ;\newline
+  \item montre que son hypothèse d'\textbf{équidispersion} est presque
+    toujours fausse ;\newline
+  \item présente deux réponses : le \textbf{quasi-maximum de vraisemblance} et
+    la \textbf{binomiale négative}.
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Régression de Poisson}
+%==============================================================================
+
+\begin{frame}{Poisson -- Modèle}
+
+\begin{itemize}
+
+\item Conditionnellement à $X_i$ (vecteur ligne, avec une constante), $y_i$
+  suit une loi de Poisson :
+  \[
+  \Prob(y_i = k \mid X_i) = \frac{e^{-\lambda_i} \lambda_i^k}{k!}, \qquad
+  \lambda_i = e^{X_i\beta}, \qquad k \in \N
+  \]
+
+\item \textbf{Moments} : $\E[y_i \mid X_i] = \Var[y_i \mid X_i] = \lambda_i$.\newline
+
+\item \textbf{Log-vraisemblance} (chapitre 2) :
+  \[
+  \ell(\beta) = \sum_{i=1}^{N} \bigl( y_i X_i\beta - e^{X_i\beta} - \ln y_i! \bigr)
+  \]
+
+\item Le terme $\ln y_i!$ ne dépend pas de $\beta$ : il n'intervient pas dans
+  l'estimation.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Poisson -- Estimation (rappel)}
+
+\begin{itemize}
+
+\item \textbf{Score} et \textbf{hessien} :
+  \[
+  s(\beta) = \sum_{i=1}^{N} X_i' (y_i - \lambda_i), \qquad
+  H(\beta) = -\sum_{i=1}^{N} \lambda_i X_i'X_i
+  \]
+
+\item $H$ est défini négatif : $\ell$ est \textbf{strictement concave}, et
+  Newton-Raphson converge en quelques itérations.\newline
+
+\item Avec une constante, la condition du premier ordre impose
+  $\sum_i y_i = \sum_i \hat\lambda_i$ : la moyenne prédite est égale à la
+  moyenne observée.\newline
+
+\item \textbf{Variance} sous l'hypothèse de Poisson :
+  \[
+  \widehat{\Var}[\hat\beta] = \Bigl( \sum_{i=1}^{N} \hat\lambda_i X_i'X_i \Bigr)^{-1}
+  \]
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Poisson -- Rapport d'incidence}
+
+\begin{itemize}
+
+\item Le modèle est \textbf{multiplicatif} :
+  \[
+  \E[y_i \mid X_i] = e^{\beta_0} \times e^{\beta_1 x_{i1}} \times \cdots \times
+  e^{\beta_K x_{iK}}
+  \]
+
+\item Une hausse d'une unité de $x_k$ multiplie le nombre attendu par
+  \[
+  \boxed{e^{\beta_k}}
+  \]
+  le \textbf{rapport d'incidence} (\textit{incidence rate ratio}). Pour
+  $\beta_k$ petit, c'est une hausse d'environ $100\,\beta_k$\,\%.\newline
+
+\item $\beta_k$ est une \textbf{semi-élasticité} :
+  $\beta_k = \partial \ln \E[y_i \mid X_i] / \partial x_{ik}$.\newline
+
+\item Si la variable entre en logarithme, $x_{ik} = \ln z_{ik}$, alors
+  $\beta_k$ est une \textbf{élasticité} de $\E[y_i \mid X_i]$ par rapport à
+  $z_{ik}$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Poisson -- Effets marginaux}
+
+\begin{itemize}
+
+\item L'effet sur le nombre attendu dépend de l'individu :
+  \[
+  \frac{\partial \E[y_i \mid X_i]}{\partial x_{ik}} = \lambda_i \beta_k
+  \]
+
+\item \textbf{Effet marginal moyen} : avec une constante, il est simple, car
+  la moyenne des $\hat\lambda_i$ est égale à $\bar y$ :
+  \[
+  \frac{1}{N} \sum_{i=1}^{N} \hat\lambda_i \hat\beta_k = \bar{y}\, \hat\beta_k
+  \]
+
+\item Pour une variable binaire $D$ : moyenne des
+  $e^{X_i^{(D=1)}\beta} - e^{X_i^{(D=0)}\beta}$.\newline
+
+\item Contrairement au logit, le signe de $\beta_k$ donne le sens de l'effet
+  sur l'espérance, et $e^{\beta_k}$ le résume sans dépendre de l'individu.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Poisson -- Durée d'exposition}
+
+\begin{itemize}
+
+\item Les individus ne sont pas toujours observés pendant la même durée $t_i$
+  (assurés une partie de l'année, routes de longueurs différentes).\newline
+
+\item Le nombre attendu est proportionnel à la durée :
+  \[
+  \E[y_i \mid X_i, t_i] = t_i \, e^{X_i\beta} = e^{\ln t_i + X_i\beta}
+  \]
+
+\item $\ln t_i$ entre comme une variable dont le coefficient est
+  \textbf{fixé à 1} (\textit{offset}). $e^{X_i\beta}$ est alors un
+  \textbf{taux} par unité de temps.\newline
+
+\item Avec statsmodels : \texttt{sm.Poisson(y, X, exposure=t)} ou
+  \texttt{offset=np.log(t)}.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Surdispersion}
+%==============================================================================
+
+\begin{frame}{Surdispersion -- Équidispersion}
+
+\begin{itemize}
+
+\item La loi de Poisson n'a qu'un paramètre : elle impose
+  \[
+  \Var[y_i \mid X_i] = \E[y_i \mid X_i]
+  \]
+  C'est l'hypothèse d'\textbf{équidispersion}.\newline
+
+\item Dans les données, on observe presque toujours une variance plus grande
+  que l'espérance : la \textbf{surdispersion}.\newline
+
+\item Exemple (application) : 2,86 consultations en moyenne, variance de 20,3,
+  sept fois plus grande. Les variables explicatives n'en expliquent qu'une
+  petite partie.\newline
+
+\item La sous-dispersion ($\Var < \E$) existe, mais elle est rare.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Causes}
+
+\begin{itemize}
+
+\item \textbf{Hétérogénéité inobservée} (chapitre 1) : avec
+  $\lambda_i = e^{X_i\beta}\, v_i$, où $\E[v_i] = 1$ et $\Var[v_i] = \alpha$,
+  \[
+  \Var[y_i \mid X_i] = \E\bigl[\Var[y_i \mid X_i, v_i]\bigr] +
+  \Var\bigl[\E[y_i \mid X_i, v_i]\bigr] = \lambda_i + \alpha \lambda_i^2
+  \]
+  Deux individus de mêmes $X_i$ n'ont pas la même propension à consulter.\newline
+
+\item \textbf{Dépendance entre événements} : une première consultation en
+  entraîne d'autres (suivi, examens).\newline
+
+\item \textbf{Excès de zéros} : une partie de la population ne consulte
+  jamais, quelles que soient ses caractéristiques.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Conséquences}
+
+\begin{itemize}
+
+\item \textbf{Les coefficients restent convergents} si l'espérance
+  $e^{X_i\beta}$ est bien spécifiée : le score
+  $\sum_i X_i'(y_i - \lambda_i)$ ne fait intervenir que l'espérance.\newline
+
+\item \textbf{Les écarts types de Poisson sont trop petits} : ils supposent
+  $\Var[y_i \mid X_i] = \lambda_i$. Les statistiques $t$ sont gonflées, et
+  l'on conclut trop souvent à un effet significatif.\newline
+
+\item \textbf{Les probabilités prédites sont fausses} : trop peu de zéros et
+  trop peu de grandes valeurs, trop de valeurs moyennes.\newline
+
+\item Deux réponses :
+  \begin{itemize}
+  \item garder Poisson pour $\beta$, corriger la variance
+    (\textbf{quasi-maximum de vraisemblance}) ;\newline
+  \item changer de loi (\textbf{binomiale négative}).
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Surdispersion -- Test}
+
+\begin{itemize}
+
+\item Hypothèses : $H_0 : \Var[y_i \mid X_i] = \lambda_i$ contre
+  $H_1 : \Var[y_i \mid X_i] = \lambda_i + \alpha \lambda_i^2$, $\alpha > 0$.\newline
+
+\item Sous $H_1$, $\E[(y_i - \lambda_i)^2 - y_i] = \alpha \lambda_i^2$.
+  D'où la \textbf{régression auxiliaire} de Cameron et Trivedi (1990), sans
+  constante :
+  \[
+  \frac{(y_i - \hat\lambda_i)^2 - y_i}{\hat\lambda_i} = \alpha\, \hat\lambda_i
+  + \text{erreur}
+  \]
+
+\item On teste $\alpha = 0$ par le $t$ de Student de $\hat\alpha$
+  (unilatéral).\newline
+
+\item Indicateur simple : la statistique de Pearson
+  $\frac{1}{N - K} \sum_i (y_i - \hat\lambda_i)^2 / \hat\lambda_i$, proche de
+  1 sous $H_0$.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Quasi-maximum de vraisemblance}
+%==============================================================================
+
+\begin{frame}{Quasi-MV -- Principe}
+
+\begin{itemize}
+
+\item On maximise la log-vraisemblance de Poisson \textbf{sans croire} que la
+  loi est de Poisson : seule l'espérance $\E[y_i \mid X_i] = e^{X_i\beta}$ est
+  supposée correcte.\newline
+
+\item $\hat\beta$ est \textbf{convergent} et asymptotiquement normal, avec la
+  \textbf{variance sandwich} (chapitre 2) :
+  \[
+  \widehat{\Var}_{\text{rob}}[\hat\beta] = \Bigl( \sum_{i} \hat\lambda_i X_i'X_i
+  \Bigr)^{-1} \Bigl( \sum_{i} (y_i - \hat\lambda_i)^2 X_i'X_i \Bigr) \Bigl(
+  \sum_{i} \hat\lambda_i X_i'X_i \Bigr)^{-1}
+  \]
+
+\item Avec statsmodels : \texttt{sm.Poisson(y, X).fit(cov\_type="HC0")}.\newline
+
+\item Il ne faut plus utiliser les probabilités $\Prob(y_i = k)$ de Poisson :
+  seule l'espérance est interprétable.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Quasi-MV -- Pourquoi Poisson ?}
+
+\begin{alertblock}{Théorème (Gouriéroux, Monfort et Trognon, 1984)}
+Si la loi supposée appartient à la famille exponentielle linéaire (Poisson,
+normale, Bernoulli, gamma\ldots) et si l'espérance conditionnelle est bien
+spécifiée, l'estimateur du pseudo-maximum de vraisemblance est convergent,
+quelle que soit la vraie loi.
+\end{alertblock}
+
+\begin{itemize}
+
+\item La loi de Poisson est dans cette famille : son score
+  $\sum_i X_i'(y_i - \lambda_i)$ est d'espérance nulle dès que
+  $\E[y_i \mid X_i] = \lambda_i$.\newline
+
+\item Le résultat ne demande même pas que $y_i$ soit entier : Poisson sert à
+  estimer toute espérance \textbf{exponentielle} d'une variable positive
+  (dépenses, échanges commerciaux).\newline
+
+\item C'est le pendant des MCO avec écarts types robustes, pour un modèle
+  multiplicatif.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Binomiale négative}
+%==============================================================================
+
+\begin{frame}{Binomiale négative -- Mélange Poisson-gamma}
+
+\begin{itemize}
+
+\item On modélise l'hétérogénéité inobservée :
+  \[
+  y_i \mid X_i, v_i \sim \mathcal{P}\bigl(\lambda_i v_i\bigr), \qquad
+  \lambda_i = e^{X_i\beta}
+  \]
+  où $v_i$, indépendant de $X_i$, suit une loi \textbf{gamma} d'espérance 1 et
+  de variance $\alpha$ (forme $1/\alpha$, échelle $\alpha$).\newline
+
+\item $v_i$ n'est pas observé : on l'intègre. La loi de $y_i$ sachant $X_i$
+  est une \textbf{binomiale négative} :
+  \[
+  \Prob(y_i = k \mid X_i) = \frac{\Gamma(k + \alpha^{-1})}{\Gamma(\alpha^{-1})\, k!}
+  \left( \frac{1}{1 + \alpha\lambda_i} \right)^{\alpha^{-1}}
+  \left( \frac{\alpha\lambda_i}{1 + \alpha\lambda_i} \right)^{k}
+  \]
+
+\item Le choix de la loi gamma donne cette formule fermée, comme la loi de
+  Gumbel donnait le logit au chapitre 6.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Moments}
+
+\begin{itemize}
+
+\item \textbf{Espérance} : la même que dans le modèle de Poisson,
+  \[
+  \E[y_i \mid X_i] = \lambda_i = e^{X_i\beta}
+  \]
+  Les coefficients s'interprètent de la même façon (rapports d'incidence).\newline
+
+\item \textbf{Variance} :
+  \[
+  \boxed{\Var[y_i \mid X_i] = \lambda_i + \alpha \lambda_i^2 > \lambda_i}
+  \]
+  $\alpha$ mesure la surdispersion. Quand $\alpha \to 0$, on retrouve la loi de
+  Poisson.\newline
+
+\item C'est le modèle \textbf{NB2} (variance quadratique en $\lambda_i$). Le
+  modèle \textbf{NB1} suppose $\Var[y_i \mid X_i] = (1 + \delta)\lambda_i$ :
+  variance proportionnelle à l'espérance.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Log-vraisemblance}
+
+\begin{itemize}
+
+\item Avec $\theta = (\beta, \alpha)$ :
+  \begin{align*}
+  \ell(\theta) = \sum_{i=1}^{N} \Bigl[ & \ln \Gamma(y_i + \alpha^{-1}) -
+  \ln \Gamma(\alpha^{-1}) - \ln y_i! \\
+  & - (y_i + \alpha^{-1}) \ln(1 + \alpha\lambda_i) + y_i \ln(\alpha\lambda_i)
+  \Bigr]
+  \end{align*}
+
+\item \textbf{Score en $\beta$} :
+  \[
+  \frac{\partial \ell}{\partial \beta} = \sum_{i=1}^{N} X_i'\,
+  \frac{y_i - \lambda_i}{1 + \alpha\lambda_i}
+  \]
+  C'est le score de Poisson, avec des poids qui réduisent l'influence des
+  observations à forte variance.\newline
+
+\item Ce score est d'espérance nulle dès que l'espérance est bien spécifiée,
+  quel que soit $\alpha$ : $\hat\beta_{NB2}$ reste convergent si la variance
+  est fausse (ce n'est pas le cas de NB1).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Test de $\alpha = 0$}
+
+\begin{itemize}
+
+\item Poisson est le cas particulier $\alpha = 0$ : on compare les deux
+  modèles par un \textbf{test LR} (chapitre 2),
+  \[
+  LR = 2 \bigl[ \ell_{NB}(\hat\beta, \hat\alpha) - \ell_{P}(\tilde\beta) \bigr]
+  \]
+
+\item \textbf{Difficulté} : $\alpha \geq 0$, et sous $H_0$ le paramètre est
+  \textbf{au bord} de l'espace des paramètres. La loi limite n'est pas
+  $\chi^2(1)$ mais un mélange :
+  \[
+  LR \overset{a}{\sim} \tfrac{1}{2} \chi^2(0) + \tfrac{1}{2} \chi^2(1)
+  \]
+  ($\chi^2(0)$ : masse en 0). La moitié du temps, $\hat\alpha = 0$ et $LR = 0$.\newline
+
+\item Seuil à 5\,\% : $\chi^2_{0{,}90}(1) = 2{,}71$, au lieu de $3{,}84$.
+  La $p$-valeur est la moitié de celle du $\chi^2(1)$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Binomiale négative -- Poisson ou binomiale négative ?}
+
+\begin{itemize}
+
+\item \textbf{Pour l'espérance} ($\beta$, rapports d'incidence, effets
+  marginaux) : Poisson avec variance sandwich suffit, et c'est l'estimateur le
+  plus robuste.\newline
+
+\item \textbf{Pour les probabilités} (part de zéros, probabilité de plus de
+  10 consultations) : il faut une loi correcte, donc la binomiale négative,
+  ou mieux.\newline
+
+\item \textbf{Efficacité} : si la loi binomiale négative est la bonne, son
+  estimateur est plus précis que celui de Poisson.\newline
+
+\item En pratique, on estime les deux. Des coefficients proches confirment que
+  l'espérance est bien spécifiée ; des écarts nets suggèrent une erreur de
+  spécification.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Excès de zéros}
+%==============================================================================
+
+\begin{frame}{Zéros -- Diagnostic}
+
+\begin{itemize}
+
+\item Comparer la part observée de zéros à la part prédite :
+  \[
+  \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}_{\{y_i = 0\}}
+  \qquad \text{et} \qquad
+  \frac{1}{N} \sum_{i=1}^{N} \widehat{\Prob}(y_i = 0 \mid X_i)
+  \]
+  avec $\widehat{\Prob}(y_i = 0 \mid X_i) = e^{-\hat\lambda_i}$ pour Poisson.\newline
+
+\item Même comparaison pour $k = 1, 2, \ldots$ : un graphique des fréquences
+  observées et prédites.\newline
+
+\item La surdispersion produit à elle seule davantage de zéros : il faut
+  d'abord essayer la binomiale négative.\newline
+
+\item Si les zéros restent sous-estimés, c'est souvent qu'ils ont une
+  \textbf{autre origine} que les valeurs positives.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Zéros -- Modèle à deux parties}
+
+\begin{itemize}
+
+\item \textbf{Idée} (\textit{hurdle}, Mullahy, 1986) : la décision de
+  consulter et le nombre de consultations relèvent de processus différents.\newline
+
+\item \textbf{Première partie} : un modèle dichotomique (logit, probit) pour
+  $\Prob(y_i > 0 \mid X_i)$.\newline
+
+\item \textbf{Seconde partie} : une loi de comptage $f$ \textbf{tronquée en
+  zéro} pour les valeurs positives :
+  \[
+  \Prob(y_i = k \mid X_i) = \Prob(y_i > 0 \mid X_i) \,
+  \frac{f(k \mid X_i)}{1 - f(0 \mid X_i)}, \qquad k \geq 1
+  \]
+
+\item Les deux parties ont leurs propres coefficients : une variable peut agir
+  sur le fait de consulter, mais pas sur le nombre de consultations.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Zéros -- Modèle à zéros en excès}
+
+\begin{itemize}
+
+\item \textbf{Idée} (\textit{zero-inflated}, Lambert, 1992) : deux types
+  d'individus :
+  \begin{itemize}
+  \item avec la probabilité $\pi_i$, l'individu ne consulte \textbf{jamais}
+    (zéro structurel) ;\newline
+  \item avec la probabilité $1 - \pi_i$, il suit un modèle de comptage, qui
+    peut aussi donner zéro.
+  \end{itemize}
+
+\item \textbf{Probabilités} (version Poisson) :
+  \[
+  \Prob(y_i = 0) = \pi_i + (1 - \pi_i) e^{-\lambda_i}, \qquad
+  \Prob(y_i = k) = (1 - \pi_i) \frac{e^{-\lambda_i}\lambda_i^k}{k!}, \quad k \geq 1
+  \]
+  avec $\pi_i$ modélisée par un logit.\newline
+
+\item Dans statsmodels : \texttt{ZeroInflatedPoisson},
+  \texttt{ZeroInflatedNegativeBinomialP}, \texttt{HurdleCountModel}.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Application}
+%==============================================================================
+
+\begin{frame}{Application -- Données}
+
+\begin{itemize}
+
+\item \textbf{Source} : l'expérience RAND sur l'assurance santé (États-Unis,
+  1971-1982), fournie par statsmodels (\texttt{sm.datasets.randhie}), comme dans
+  Cameron et Trivedi (2005).\newline
+
+\item Des ménages ont été \textbf{tirés au sort} entre des contrats
+  d'assurance plus ou moins généreux : la part des frais restant à charge
+  (\textbf{coassurance}) va de 0\,\% (soins gratuits) à 100\,\%.\newline
+
+\item \textbf{Variable expliquée} : le nombre de consultations médicales
+  dans l'année (\texttt{mdvis}), $N = 20\,190$ observations.\newline
+
+\item Le tirage au sort rend l'effet de la coassurance \textbf{causal}, à la
+  différence de la limite de crédit du chapitre 5.\newline
+
+\item Les mêmes personnes sont observées plusieurs années, mais l'identifiant
+  n'est pas fourni : les écarts types ignorent cette dépendance.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application -- Distribution des consultations}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.2cm,
+    ybar, bar width=12pt,
+    xmin=-0.7, xmax=10.7,
+    axis lines=left,
+    ymin=0, ymax=0.35,
+    xtick={0,...,10}, xticklabels={0,1,2,3,4,5,6,7,8,9,10},
+    xlabel={nombre de consultations}, ylabel={fréquence},
+    yticklabel style={/pgf/number format/fixed},
+    every axis x label/.style={at={(current axis.right of origin)}, anchor=north east, yshift=-18pt},
+]
+\addplot[fill=lightblue, draw=darkblue] coordinates {
+  (0,0.3124) (1,0.1891) (2,0.1385) (3,0.0933) (4,0.0666) (5,0.0479)
+  (6,0.0341) (7,0.0263) (8,0.0202) (9,0.0142) (10,0.0102)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+{\small 31\,\% de zéros ; 4,7\,\% des observations dépassent 10 (jusqu'à 77).
+Moyenne 2,86, variance 20,3 : une loi de Poisson de même moyenne prédirait
+5,7\,\% de zéros.}
+
+\end{frame}
+
+\begin{frame}{Application -- Variables explicatives}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lp{9.5cm}}
+        \toprule
+        \textbf{Variable} & \textbf{Description} \\
+        \midrule
+        \texttt{lncoins} & $\ln(1 + \text{coassurance en \%})$ ; coassurance de 0, 25, 50, 95 ou 100\,\% \\
+        \texttt{idp} & $=1$ si franchise individuelle (26\,\%) \\
+        \texttt{lpi} & Logarithme du paiement forfaitaire versé pour participer \\
+        \texttt{fmde} & Logarithme du plafond annuel de dépenses à charge, rapporté à la coassurance \\
+        \texttt{physlm} & $=1$ si limitation physique (12\,\%) \\
+        \texttt{disea} & Nombre de maladies chroniques (indice, moyenne 11,2) \\
+        \texttt{hlthg}, \texttt{hlthf}, \texttt{hlthp} & Santé déclarée bonne, moyenne, mauvaise (référence : excellente) \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Les quatre premières variables décrivent le \textbf{contrat}, les autres
+l'\textbf{état de santé}.
+
+\end{frame}
+
+\begin{frame}[fragile]{Application -- Syntaxe Python}
+
+\small
+\begin{verbatim}
+import numpy as np
+import statsmodels.api as sm
+
+# Poisson : écarts types classiques, puis sandwich (quasi-MV)
+pois = sm.Poisson(y, X).fit()
+pois_rob = sm.Poisson(y, X).fit(cov_type="HC0")
+
+# Binomiale négative NB2 : alpha est estimé avec beta
+nb = sm.NegativeBinomial(y, X, loglike_method="nb2").fit()
+
+# Rapports d'incidence et effets marginaux moyens
+irr = np.exp(nb.params)
+ame = nb.get_margeff(dummy=True)
+
+# Test LR de alpha = 0 (paramètre au bord : p-valeur divisée par 2)
+lr = 2 * (nb.llf - pois.llf)
+\end{verbatim}
+
+{\small Script complet : \texttt{codes/application\_comptage.py}.}
+
+\end{frame}
+
+\begin{frame}{Application -- Résultats}
+
+\begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{Poisson}} & \multicolumn{2}{c}{\textbf{Binomiale négative}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-6}
+        \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{(sandwich)} & \textbf{Coef.} & \textbf{(é.t.)} \\
+        \midrule
+        Constante & $+0{,}700$ & $(0{,}011)$ & $(0{,}029)$*** & $+0{,}664$*** & $(0{,}025)$ \\
+        $\ln(1 + \text{coassurance})$ & $-0{,}053$ & $(0{,}003)$ & $(0{,}007)$*** & $-0{,}058$*** & $(0{,}006)$ \\
+        Franchise individuelle & $-0{,}247$ & $(0{,}011)$ & $(0{,}027)$*** & $-0{,}268$*** & $(0{,}023)$ \\
+        Paiement de participation & $+0{,}035$ & $(0{,}002)$ & $(0{,}005)$*** & $+0{,}041$*** & $(0{,}004)$ \\
+        Plafond de dépenses & $-0{,}035$ & $(0{,}002)$ & $(0{,}004)$*** & $-0{,}038$*** & $(0{,}003)$ \\
+        Limitation physique & $+0{,}272$ & $(0{,}012)$ & $(0{,}033)$*** & $+0{,}269$*** & $(0{,}030)$ \\
+        Maladies chroniques & $+0{,}034$ & $(0{,}001)$ & $(0{,}002)$*** & $+0{,}038$*** & $(0{,}001)$ \\
+        Santé bonne & $-0{,}013$ & $(0{,}009)$ & $(0{,}022)$ & $-0{,}044$* & $(0{,}020)$ \\
+        Santé moyenne & $+0{,}054$ & $(0{,}015)$ & $(0{,}042)$ & $+0{,}017$ & $(0{,}036)$ \\
+        Santé mauvaise & $+0{,}206$ & $(0{,}026)$ & $(0{,}077)$** & $+0{,}178$* & $(0{,}074)$ \\
+        \midrule
+        $\alpha$ & & & & $1{,}293$ & $(0{,}019)$ \\
+        Log-vraisemblance & \multicolumn{3}{c}{$-62\,420$} & \multicolumn{2}{c}{$-43\,384$} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+{\small Étoiles de Poisson calculées avec les écarts types sandwich.}
+
+\end{frame}
+
+\begin{frame}{Application -- Surdispersion}
+
+\begin{itemize}
+
+\item \textbf{Écarts types} : les écarts types sandwich sont \textbf{2,4 à 2,9
+  fois} plus grands que ceux de Poisson. Avec les écarts types de Poisson,
+  « santé moyenne » serait significatif à 0,1\,\% ; il ne l'est plus.\newline
+
+\item \textbf{Régression auxiliaire} : $\hat\alpha = 1{,}65$, $t = 17{,}9$ ;
+  la statistique de Pearson vaut 6,3 au lieu de 1. L'équidispersion est
+  nettement rejetée.\newline
+
+\item \textbf{Binomiale négative} : $\hat\alpha = 1{,}29$ ; $LR = 38\,072$,
+  très loin du seuil de 2,71. La log-vraisemblance gagne 19\,000 points.\newline
+
+\item \textbf{Coefficients} : Poisson et binomiale négative donnent des
+  coefficients très proches, ce qui confirme que l'espérance est bien
+  spécifiée. Les écarts types de la binomiale négative sont proches des écarts
+  types sandwich.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application -- Rapports d'incidence et effets moyens}
+
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcccc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Rapport d'incidence}} & \multicolumn{2}{c}{\textbf{Effet marginal moyen}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Variable} & \textbf{Poisson} & \textbf{NB2} & \textbf{Poisson} & \textbf{NB2} \\
+        \midrule
+        Franchise individuelle & 0,781 & 0,765 & $-0{,}67$*** & $-0{,}72$*** \\
+        Limitation physique & 1,312 & 1,309 & $+0{,}78$*** & $+0{,}77$*** \\
+        Maladies chroniques (1 point) & 1,035 & 1,039 & $+0{,}10$*** & $+0{,}11$*** \\
+        Santé mauvaise & 1,229 & 1,195 & $+0{,}65$* & $+0{,}56$* \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{itemize}
+
+\item Une limitation physique multiplie le nombre attendu de consultations par
+  1,31 (+31\,\%), soit 0,78 consultation de plus par an en moyenne.\newline
+
+\item Une franchise individuelle réduit le nombre attendu de 22 à 24\,\%.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application -- Effet du partage des coûts}
+
+\begin{itemize}
+
+\item La coassurance $c$ entre par $\ln(1 + c)$ : passer de $c_0$ à $c_1$
+  multiplie le nombre attendu de consultations par
+  \[
+  \left( \frac{1 + c_1}{1 + c_0} \right)^{\beta}
+  \]
+
+\item Avec les estimations :
+
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Passage} & \textbf{Poisson} & \textbf{NB2} \\
+        \midrule
+        Soins gratuits $\to$ 25\,\% & $\times\, 0{,}84$ & $\times\, 0{,}83$ \\
+        Soins gratuits $\to$ 95\,\% & $\times\, 0{,}79$ & $\times\, 0{,}77$ \\
+        \bottomrule
+    \end{tabular}
+  \end{center}
+
+\item Laisser 95\,\% des frais à charge réduit les consultations d'environ
+  \textbf{20\,\%} : la demande de soins réagit à leur prix. C'est la
+  conclusion principale de l'expérience RAND (Manning \textit{et al.}, 1987).
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Application -- Fréquences prédites}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=5.4cm,
+    ybar, bar width=5pt,
+    xmin=-0.7, xmax=10.7,
+    axis lines=left,
+    ymin=0, ymax=0.35,
+    xtick={0,...,10},
+    xlabel={nombre de consultations}, ylabel={fréquence},
+    yticklabel style={/pgf/number format/fixed},
+    legend style={at={(0.98,0.95)}, anchor=north east, draw=none, font=\small},
+    every axis x label/.style={at={(current axis.right of origin)}, anchor=north east, yshift=-18pt},
+]
+\addplot[fill=lightblue, draw=darkblue] coordinates {
+  (0,0.3124) (1,0.1891) (2,0.1385) (3,0.0933) (4,0.0666) (5,0.0479)
+  (6,0.0341) (7,0.0263) (8,0.0202) (9,0.0142) (10,0.0102)};
+\addplot[fill=red!25, draw=darkred] coordinates {
+  (0,0.0831) (1,0.1881) (2,0.2260) (3,0.1932) (4,0.1333) (5,0.0800)
+  (6,0.0441) (7,0.0233) (8,0.0122) (9,0.0066) (10,0.0037)};
+\addplot[fill=lightgreen, draw=darkgreen] coordinates {
+  (0,0.3197) (1,0.1873) (2,0.1266) (3,0.0896) (4,0.0651) (5,0.0481)
+  (6,0.0360) (7,0.0273) (8,0.0208) (9,0.0160) (10,0.0124)};
+\legend{Observé, Poisson, Binomiale négative}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+{\small Poisson prédit 8,3\,\% de zéros (31,2\,\% observés) et 0,6\,\% de
+valeurs au-delà de 10 (4,7\,\%). La binomiale négative reproduit la
+distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
+
+\end{frame}
+
+\begin{frame}{Application -- Conclusion}
+
+\begin{itemize}
+
+\item L'\textbf{équidispersion} est très largement rejetée : les écarts types
+  de Poisson sont 2,5 fois trop petits.\newline
+
+\item Les \textbf{coefficients} sont stables entre Poisson et binomiale
+  négative : pour les effets sur le nombre moyen de consultations, Poisson avec
+  écarts types sandwich suffit.\newline
+
+\item Pour les \textbf{probabilités}, il faut la binomiale négative : Poisson
+  sous-estime les zéros d'un facteur proche de 4.\newline
+
+\item Une fois la surdispersion prise en compte, il n'y a \textbf{pas d'excès
+  de zéros} : un modèle à deux parties n'est pas nécessaire pour décrire la
+  distribution. Il peut l'être pour distinguer décision de consulter et
+  intensité du recours aux soins.
+
+\end{itemize}
+
+\end{frame}
+
+%==============================================================================
+\section{Récapitulatif}
+%==============================================================================
+
+\begin{frame}{Récapitulatif -- Démarche}
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={rectangle, draw=darkblue, fill=lightblue, text width=3.4cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    res/.style={rectangle, draw=darkgreen, fill=lightgreen, text width=3.4cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    alt/.style={rectangle, draw=orange, fill=lightorange, text width=3.4cm,
+                align=center, minimum height=0.8cm, rounded corners, font=\small},
+    arrow/.style={->, >=stealth, thick, darkblue}
+]
+\node[box] (p) at (0,0) {Régression de Poisson};
+\node[box] (t) at (0,-1.5) {Test de surdispersion};
+\node[res] (q) at (-4.2,-3.1) {Espérance seule : Poisson, é.t. sandwich};
+\node[res] (nb) at (0,-3.1) {Probabilités : binomiale négative};
+\node[box] (z) at (4.2,-3.1) {Fréquences prédites (zéros)};
+\node[alt] (h) at (4.2,-4.7) {Deux parties ou zéros en excès};
+
+\draw[arrow] (p) -- (t);
+\draw[arrow] (t) -- (q);
+\draw[arrow] (t) -- (nb);
+\draw[arrow] (nb) -- (z);
+\draw[arrow] (z) -- node[right, font=\scriptsize] {zéros sous-estimés} (h);
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Formules}
+
+\begin{itemize}
+
+\item \textbf{Poisson} :
+  \[
+  \E[y_i \mid X_i] = \Var[y_i \mid X_i] = \lambda_i = e^{X_i\beta}, \qquad
+  s(\beta) = \sum_i X_i'(y_i - \lambda_i)
+  \]
+
+\item \textbf{Interprétation} : rapport d'incidence $e^{\beta_k}$ ; effet
+  marginal moyen $\bar y\, \hat\beta_k$.\newline
+
+\item \textbf{Binomiale négative (NB2)} :
+  \[
+  \E[y_i \mid X_i] = \lambda_i, \qquad \Var[y_i \mid X_i] = \lambda_i + \alpha
+  \lambda_i^2
+  \]
+
+\item \textbf{Test de $\alpha = 0$} : $LR \overset{a}{\sim} \frac{1}{2}\chi^2(0)
+  + \frac{1}{2}\chi^2(1)$, seuil à 5\,\% de 2,71.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Points clés}
+
+\small
+\begin{enumerate}
+
+\item Un comptage se modélise avec une espérance \textbf{exponentielle} :
+  les coefficients sont des semi-élasticités, $e^{\beta_k}$ un rapport
+  d'incidence.\newline
+
+\item La loi de Poisson impose l'\textbf{équidispersion}, presque toujours
+  rejetée.\newline
+
+\item Sous surdispersion, $\hat\beta$ de Poisson reste \textbf{convergent} si
+  l'espérance est bien spécifiée, mais ses écarts types sont trop petits :
+  utiliser la \textbf{variance sandwich}.\newline
+
+\item La \textbf{binomiale négative} modélise l'hétérogénéité inobservée par un
+  mélange Poisson-gamma : même espérance, variance plus grande.\newline
+
+\item Le test de $\alpha = 0$ porte sur un paramètre \textbf{au bord} : seuil
+  de 2,71 à 5\,\%.\newline
+
+\item Comparer les \textbf{fréquences prédites et observées}, en particulier
+  la part de zéros, avant de recourir aux modèles à deux parties.
+
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Récapitulatif -- Références}
+
+\scriptsize
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+
+\item Cameron, A.C. \& Trivedi, P.K. (2013). \textit{Regression Analysis of
+  Count Data}, 2nd ed., Cambridge University Press.\newline
+
+\item Cameron, A.C. \& Trivedi, P.K. (2005). \textit{Microeconometrics:
+  Methods and Applications}, Cambridge University Press, ch.~20.\newline
+
+\item Wooldridge, J. (2010). \textit{Econometric Analysis of Cross Section and
+  Panel Data}, 2nd ed., MIT Press, ch.~18.\newline
+
+\item Cameron, A.C. \& Trivedi, P.K. (1990). Regression-based tests for
+  overdispersion in the Poisson model. \textit{Journal of Econometrics},
+  46(3), 347--364.\newline
+
+\item Lambert, D. (1992). Zero-inflated Poisson regression, with an
+  application to defects in manufacturing. \textit{Technometrics}, 34(1),
+  1--14.
+
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+
+\item Gouriéroux, C., Monfort, A. \& Trognon, A. (1984). Pseudo maximum
+  likelihood methods: applications to Poisson models. \textit{Econometrica},
+  52(3), 701--720.\newline
+
+\item Hausman, J., Hall, B. \& Griliches, Z. (1984). Econometric models for
+  count data with an application to the patents-R\&D relationship.
+  \textit{Econometrica}, 52(4), 909--938.\newline
+
+\item Manning, W. \textit{et al.} (1987). Health insurance and the demand for
+  medical care: evidence from a randomized experiment. \textit{American
+  Economic Review}, 77(3), 251--277.\newline
+
+\item Mullahy, J. (1986). Specification and testing of some modified count
+  data models. \textit{Journal of Econometrics}, 33(3), 341--365.
+
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\end{document}
