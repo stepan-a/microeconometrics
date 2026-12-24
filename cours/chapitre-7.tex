@@ -1168,7 +1168,7 @@ lr = 2 * (nb.llf - pois.llf)
     \end{tabular}
 \end{center}
 
-{\small Étoiles de Poisson calculées avec les écarts types sandwich.}
+{\small *, **, *** : significatif au seuil de 5\,\%, 1\,\%, 0,1\,\% (test $z$). Étoiles de Poisson calculées avec les écarts types sandwich.}
 
 \end{frame}
 
@@ -1186,7 +1186,8 @@ lr = 2 * (nb.llf - pois.llf)
   $\sqrt{6{,}3} \approx 2{,}5$ : le facteur des écarts types). L'équidispersion
   est nettement rejetée, quelle que soit la forme retenue.\newline
 
-\item \textbf{Binomiale négative} : $\hat\alpha = 1{,}29$ ; $LR = 38\,072$,
+\item \textbf{Binomiale négative} : $\hat\alpha = 1{,}29$ par MV (la régression
+  auxiliaire, simple estimateur des moments, donnait 1,65) ; $LR = 38\,072$,
   très loin du seuil de 2,71. La log-vraisemblance gagne 19\,000 points.\newline
 
 \item \textbf{Coefficients} : Poisson et binomiale négative donnent des
@@ -1330,7 +1331,8 @@ distribution : 32,0\,\% de zéros, 5,1\,\% au-delà de 10.}
 \small
 \begin{itemize}
 
-\item NB1 : $\Var[y_i \mid X_i] = 4{,}7\,\lambda_i$. Avec le même nombre de
+\item NB1 : $\Var[y_i \mid X_i] = 4{,}7\,\lambda_i$ par MV (6,3 par la
+  régression auxiliaire). Avec le même nombre de
   paramètres, sa log-vraisemblance est supérieure de 105 : l'AIC et le BIC
   préfèrent \textbf{NB1}.\newline
 
