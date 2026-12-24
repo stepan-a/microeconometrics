@@ -313,8 +313,9 @@ modalités aux dernières.
   signe de $\beta_k$.\newline
 
 \item \textbf{Modalités intermédiaires} : le signe dépend de la position de
-  $X_i\beta$ par rapport aux seuils. La masse quitte la modalité par le bas
-  et y entre par le haut.\newline
+  $X_i\beta$ par rapport aux seuils. Quand $X_i\beta$ augmente, la masse
+  entre dans la modalité par son seuil inférieur et en sort par son seuil
+  supérieur.\newline
 
 \item Les effets somment à zéro sur $j$ : ce que gagnent certaines modalités,
   d'autres le perdent.
@@ -551,8 +552,8 @@ P_{ij} = \frac{e^{V_{ij}}}{\sum_{l=1}^{J} e^{V_{il}}}
   G(\varepsilon + V_{ij} - V_{il}) \, \dd\varepsilon
   \]
 
-\item Le terme $l = j$ du produit est $\exp(-e^{-\varepsilon})$, déjà présent
-  dans $g$ ; avec $S_{ij} = \sum_{l} e^{V_{il} - V_{ij}}$ :
+\item Le facteur $\exp(-e^{-\varepsilon})$ de $g$ joue le rôle du terme
+  $l = j$ absent du produit ; avec $S_{ij} = \sum_{l} e^{V_{il} - V_{ij}}$ :
   \[
   P_{ij} = \int_{-\infty}^{+\infty} e^{-\varepsilon}
   \exp\bigl(-e^{-\varepsilon} S_{ij}\bigr) \, \dd\varepsilon
@@ -1182,9 +1183,9 @@ positif avant 44 ans et négatif après.}
         \midrule
         Âge (décennies) & $3{,}29$ & $1{,}64$ & $1{,}44$ & $2{,}55$ \\
         Âge au carré & $-0{,}37$ & $-0{,}19$ & $-0{,}16$ & $-0{,}29$ \\
-        Femme & $-0{,}87$ & $-0{,}88$ & $-0{,}90$ & $-0{,}86$ \\
+        Femme & $-0{,}87$ & $-0{,}88$ & $-0{,}90$ & $-0{,}85$ \\
         Marié(e) & $+0{,}34$ & $+0{,}29$ & $+0{,}32$ & $+0{,}29$ \\
-        Diplôme $\geq$ Bachelor & $+0{,}64$ & $+1{,}06$ & $+1{,}04$ & $+0{,}97$ \\
+        Diplôme $\geq$ Bachelor & $+0{,}64$ & $+1{,}06$ & $+1{,}04$ & $+0{,}96$ \\
         High school / College & $+0{,}41$ & $+0{,}45$ & $+0{,}41$ & $+0{,}44$ \\
         \bottomrule
     \end{tabular}
@@ -1196,7 +1197,7 @@ positif avant 44 ans et négatif après.}
 
 \item \textbf{Âge} et \textbf{bachelor} (écarts types de 0,04 à 0,07) :
   l'âge joue surtout sur le temps partiel, le diplôme sur les semaines
-  longues. L'hypothèse des droites parallèles est rejetée pour ces variables.
+  longues. L'hypothèse des droites parallèles est clairement contredite pour ces variables.
 
 \end{itemize}
 
