@@ -272,3 +272,11 @@ for i, var in enumerate(X_vars):
     if var in quant_vars:
         print(f"% {var:15s}: Logit = {el_logit.margeff[i]:+.4f}{significance(el_logit.pvalues[i])}, "
               f"Probit = {el_probit.margeff[i]:+.4f}{significance(el_probit.pvalues[i])}")
+
+# ── Distribution des heures travaillées (diapositive descriptive) ───────
+
+classes_h = pd.cut(df["hours_per_week"], [0, 10, 20, 30, 39, 40, 45, 50, 60, 99],
+                   labels=["1-10", "11-20", "21-30", "31-39", "40", "41-45",
+                           "46-50", "51-60", "61-99"])
+print("\n% Heures par semaine (%) :",
+      (classes_h.value_counts(normalize=True, sort=False) * 100).round(1).to_dict())

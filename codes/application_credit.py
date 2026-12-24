@@ -59,6 +59,18 @@ print(f"\nN = {len(y)}, taux de défaut = {y.mean():.3f}")
 print(f"\nStatistiques descriptives :")
 print(df[X_vars + ["DEFAULT"]].describe().round(2))
 
+# Chiffres des diapositives descriptives
+print(f"\n% Défauts : {int(y.sum())} sur {len(y)} ({y.mean():.1%})")
+print("% Variables binaires : proportion et taux de défaut")
+df["MALE"] = 1 - df["FEMALE"]
+for v in ["FEMALE", "MALE", "MARRIED", "GRADUATE", "UNIVERSITY", "LATE_SEPT"]:
+    print(f"%   {v:<11} prop. {df[v].mean():.1%}, défaut {y[df[v] == 1].mean():.1%}")
+print(f"% Défaut sans retard en septembre : {y[df['LATE_SEPT'] == 0].mean():.1%}")
+# Classes fermées à gauche : [0, 50[, [50, 100[, ..., [500, +inf[
+classes = pd.cut(df["LIMIT_K"], [0, 50, 100, 200, 500, np.inf], right=False)
+print("% Taux de défaut par limite de crédit (milliers NT$) :",
+      (y.groupby(classes, observed=True).mean() * 100).round(1).to_dict())
+
 # ── 3. Estimation Logit et Probit ────────────────────────────────────────
 
 logit = sm.Logit(y, X).fit(disp=0)
