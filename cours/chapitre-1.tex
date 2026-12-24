@@ -957,15 +957,15 @@ Effets marginaux constants & Modèle mal spécifié & \textbf{Élevée} \\
     \Prob(y_i = 1 \mid X_i) = F\left(\frac{X_i\beta - s}{\sigma}\right)
     \]
 
-    \item On n'observe que le signe de $y_i^* - s$ : multiplier $(\beta, s, \sigma)$ par une constante positive, ou augmenter d'autant le seuil $s$ et la constante $\beta_1$ de $X_i\beta$, ne change aucune probabilité.\newline
+    \item On n'observe que le signe de $y_i^* - s$ : multiplier $(\beta, s, \sigma)$ par une constante positive, ou augmenter d'autant le seuil $s$ et la constante $\beta_0$ de $X_i\beta$, ne change aucune probabilité.\newline
 
-    \item Seuls $\beta/\sigma$ et $(\beta_1 - s)/\sigma$ (constante moins seuil) sont \textbf{identifiés}. On \textbf{normalise} donc :
+    \item Seuls les rapports $\beta_k/\sigma$ des pentes ($k = 1, \ldots, K$) et $(\beta_0 - s)/\sigma$ (constante moins seuil) sont \textbf{identifiés}. On \textbf{normalise} donc :
     \begin{itemize}
         \item le seuil à $s = 0$ (la constante l'absorbe) ;\newline
         \item l'échelle : $\sigma = 1$ pour le Probit, loi logistique standard (variance $\pi^2/3$) pour le Logit.
     \end{itemize}
 
-    \item Le modèle ordonné (plus loin) repose sur les mêmes normalisations : $\sigma = 1$, et c'est alors la constante que l'on retire, les seuils restant libres.
+    \item Le modèle ordonné (plus loin) repose sur les mêmes normalisations d'échelle ($\sigma = 1$ ou loi logistique standard), et c'est alors la constante que l'on retire, les seuils restant libres.
 \end{itemize}
 
 \end{frame}
