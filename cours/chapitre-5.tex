@@ -235,8 +235,9 @@ La densité logistique ressemble à la densité normale mais avec des
   \ell(y \mid X, \beta) = \sum_{i=1}^{N} \left[ y_i \ln \Lambda(m_i) + (1-y_i) \ln(1 - \Lambda(m_i)) \right]
   \]
 
-\item La log-vraisemblance du Logit est \textbf{concave} $\Rightarrow$
-  maximum unique, algorithmes standards convergent.
+\item La log-vraisemblance du Logit est \textbf{strictement concave} ($X$ de
+  rang plein) $\Rightarrow$ maximum unique s'il existe (voir la séparation),
+  vers lequel les algorithmes standards convergent.
 
 \end{itemize}
 
@@ -351,7 +352,7 @@ La densité logistique ressemble à la densité normale mais avec des
   \ell(y \mid X, \beta) = \sum_{i=1}^{N} \left[ y_i \ln \Phi(m_i) + (1-y_i) \ln(1 - \Phi(m_i)) \right]
   \]
 
-\item Comme pour le Logit, la log-vraisemblance est \textbf{concave}.
+\item Comme pour le Logit, la log-vraisemblance est \textbf{strictement concave} ($X$ de rang plein) : maximum unique s'il existe.
 
 \end{itemize}
 
@@ -424,7 +425,7 @@ Le hessien \textbf{dépend de $y$} $\Rightarrow$ Score $\neq$ Newton-Raphson.
 
 \item \textbf{Newton-Raphson} : expression complète du hessien.\newline
 
-\item L'algorithme du Score est souvent préféré : moins de calculs que N-R,
+\item L'algorithme du score est souvent préféré : moins de calculs que N-R,
   plus stable que BHHH.
 
 \end{itemize}
@@ -1007,7 +1008,7 @@ le taux de défaut passe de 13,8\% (sans retard) à 50,3\% (avec retard).
             bar width=1.2cm,
             width=12cm, height=5.5cm,
             ylabel={Taux de défaut (\%)},
-            symbolic x coords={$<$50, 50--100, 100--200, 200--500, $>$500},
+            symbolic x coords={$<$50, 50--100, 100--200, 200--500, $\geq$500},
             xtick=data,
             xlabel={Limite de crédit (milliers NT\$)},
             ymin=0, ymax=45,
@@ -1019,7 +1020,7 @@ le taux de défaut passe de 13,8\% (sans retard) à 50,3\% (avec retard).
             draw=darkblue,
         ]
         \addplot coordinates {
-            ($<$50, 36.1) (50--100, 26.0) (100--200, 20.8) (200--500, 15.5) ($>$500, 11.2)
+            ($<$50, 36.1) (50--100, 26.0) (100--200, 20.8) (200--500, 15.5) ($\geq$500, 11.2)
         };
         \end{axis}
     \end{tikzpicture}
@@ -1074,7 +1075,7 @@ odds_ratios = np.exp(logit.params)
         Limite crédit (milliers NT\$) & $-0{,}0025$*** & $(0{,}0001)$ & $-0{,}0014$*** & $(0{,}0001)$ \\
         Femme & $-0{,}158$*** & $(0{,}031)$ & $-0{,}088$*** & $(0{,}018)$ \\
         Marié(e) & $+0{,}172$*** & $(0{,}034)$ & $+0{,}096$*** & $(0{,}020)$ \\
-        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $(0{,}047)$ & $+0{,}044$ & $(0{,}027)$ \\
+        Diplôme 3\textsuperscript{e} cycle & $+0{,}080$ & $(0{,}047)$ & $+0{,}044$ & $(0{,}026)$ \\
         Diplôme universitaire & $+0{,}120$** & $(0{,}042)$ & $+0{,}065$** & $(0{,}024)$ \\
         Âge & $+0{,}005$** & $(0{,}002)$ & $+0{,}003$** & $(0{,}001)$ \\
         Retard paiement sept. & $+1{,}751$*** & $(0{,}031)$ & $+1{,}042$*** & $(0{,}019)$ \\
@@ -1100,7 +1101,7 @@ en fonction du risque qu'elle anticipe.}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{lrrr}
         \toprule
-        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $\frac{\sqrt{3}}{\pi} \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
         \midrule
         Limite crédit & $-0{,}0025$ & $-0{,}0014$ & $-0{,}0014$ \\
         Femme & $-0{,}158$ & $-0{,}087$ & $-0{,}088$ \\
@@ -1476,16 +1477,16 @@ non-monotonie.
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
         \textbf{Variable} & \textbf{Coef.} & \textbf{(é.t.)} & \textbf{Coef.} & \textbf{(é.t.)} \\
         \midrule
-        Constante & $-7{,}260$*** & $(0{,}111)$ & $-4{,}119$*** & $(0{,}060)$ \\
+        Constante & $-7{,}260$*** & $(0{,}111)$ & $-4{,}119$*** & $(0{,}059)$ \\
         Âge & $+0{,}032$*** & $(0{,}001)$ & $+0{,}019$*** & $(0{,}001)$ \\
         Femme & $-0{,}085$* & $(0{,}038)$ & $-0{,}074$*** & $(0{,}021)$ \\
         Marié(e) & $+2{,}288$*** & $(0{,}035)$ & $+1{,}283$*** & $(0{,}019)$ \\
         Blanc & $+0{,}246$*** & $(0{,}044)$ & $+0{,}133$*** & $(0{,}025)$ \\
         Diplôme $\geq$ Bachelor & $+3{,}016$*** & $(0{,}065)$ & $+1{,}694$*** & $(0{,}034)$ \\
         High school / College & $+1{,}497$*** & $(0{,}062)$ & $+0{,}819$*** & $(0{,}033)$ \\
-        Heures / semaine & $+0{,}032$*** & $(0{,}001)$ & $+0{,}018$*** & $(0{,}001)$ \\
+        Heures / semaine & $+0{,}031$*** & $(0{,}001)$ & $+0{,}018$*** & $(0{,}001)$ \\
         \midrule
-        Log-vraisemblance & \multicolumn{2}{c}{$-17\,358$} & \multicolumn{2}{c}{$-17\,314$} \\
+        Log-vraisemblance & \multicolumn{2}{c}{$-17\,358$} & \multicolumn{2}{c}{$-17\,313$} \\
         $N$ & \multicolumn{2}{c}{$45\,222$} & \multicolumn{2}{c}{$45\,222$} \\
         \bottomrule
     \end{tabular}
@@ -1504,15 +1505,15 @@ déterminants du revenu élevé sont le \textbf{diplôme} et le
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{lrrr}
         \toprule
-        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $0{,}55 \times \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
+        \textbf{Variable} & $\hat\beta_{\text{Logit}}$ & $\frac{\sqrt{3}}{\pi} \hat\beta_{\text{Logit}}$ & $\hat\beta_{\text{Probit}}$ \\
         \midrule
         Âge & $+0{,}032$ & $+0{,}018$ & $+0{,}019$ \\
         Femme & $-0{,}085$ & $-0{,}047$ & $-0{,}074$ \\
         Marié(e) & $+2{,}288$ & $+1{,}262$ & $+1{,}283$ \\
-        Blanc & $+0{,}246$ & $+0{,}136$ & $+0{,}133$ \\
+        Blanc & $+0{,}246$ & $+0{,}135$ & $+0{,}133$ \\
         Diplôme $\geq$ Bachelor & $+3{,}016$ & $+1{,}663$ & $+1{,}694$ \\
         High school / College & $+1{,}497$ & $+0{,}826$ & $+0{,}819$ \\
-        Heures / semaine & $+0{,}032$ & $+0{,}017$ & $+0{,}018$ \\
+        Heures / semaine & $+0{,}031$ & $+0{,}017$ & $+0{,}018$ \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1538,7 +1539,7 @@ significatif en Logit) est plus marqué.
         Blanc & $+0{,}246$ & $1{,}279$ & $+27{,}9$\% \\
         Diplôme $\geq$ Bachelor & $+3{,}016$ & $20{,}407$ & $+1\,941$\% \\
         High school / College & $+1{,}497$ & $4{,}470$ & $+347$\% \\
-        Heures / semaine (1h) & $+0{,}032$ & $1{,}032$ & $+3{,}2$\% \\
+        Heures / semaine (1h) & $+0{,}031$ & $1{,}032$ & $+3{,}2$\% \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1612,7 +1613,7 @@ incrémental}.
         Marié(e) & $0{,}361$ & $0{,}054$ & $+0{,}307$ \\
         Blanc & $0{,}147$ & $0{,}119$ & $+0{,}028$ \\
         Diplôme $\geq$ Bachelor & $0{,}385$ & $0{,}030$ & $+0{,}355$ \\
-        High school / College & $0{,}121$ & $0{,}030$ & $+0{,}091$ \\
+        High school / College & $0{,}120$ & $0{,}030$ & $+0{,}091$ \\
         \bottomrule
     \end{tabular}
 \end{center}
@@ -1671,7 +1672,7 @@ de \textbf{3\% à 38\%}.
     \end{tabular}
 \end{center}
 
-Diplômes : par rapport à la catégorie de référence. Pour High school / College, l'effet au point moyen (9 points) est nettement inférieur à l'effet moyen (14 points) : sans diplôme, l'individu moyen a une probabilité de 3\%, dans la zone plate de la courbe logistique, alors que beaucoup d'individus sont dans la zone où elle est plus pentue.
+Diplômes : par rapport à la catégorie de référence. Pour High school / College, l'effet au point moyen (9 points) est nettement inférieur à l'effet moyen (13,5 points) : sans diplôme, l'individu moyen a une probabilité de 3\%, dans la zone plate de la courbe logistique, alors que beaucoup d'individus sont dans la zone où elle est plus pentue.
 
 \end{frame}
 
