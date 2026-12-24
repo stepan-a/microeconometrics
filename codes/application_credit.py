@@ -86,6 +86,29 @@ def significance(pval):
     else:
         return ""
 
+def effet_incremental(res, X, var, autres=(), at="overall"):
+    """Effet incrémental de la variable binaire `var` (passage de 0 à 1).
+
+    Les indicatrices `autres` de la même variable catégorielle sont mises à 0
+    dans les deux situations : on compare la modalité `var` à la catégorie de
+    référence, et non à un individu fictif qui aurait une fraction de diplôme.
+    at="overall" : moyenne des effets individuels ; at="mean" : au point moyen.
+    Renvoie (p1, p0, delta, écart-type par la méthode delta).
+    """
+    Z = X.mean().to_frame().T if at == "mean" else X.copy()
+    Z1, Z0 = Z.copy(), Z.copy()
+    Z1[var], Z0[var] = 1, 0
+    for a in autres:
+        Z1[a], Z0[a] = 0, 0
+    b = res.params.values
+    m1, m0 = Z1.values @ b, Z0.values @ b
+    p1, p0 = res.model.cdf(m1), res.model.cdf(m0)
+    grad = (res.model.pdf(m1)[:, None] * Z1.values
+            - res.model.pdf(m0)[:, None] * Z0.values).mean(axis=0)
+    se = np.sqrt(grad @ res.cov_params().values @ grad)
+    return p1.mean(), p0.mean(), (p1 - p0).mean(), se
+
+
 var_labels = {
     "const": "Constante",
     "LIMIT_K": "Limite crédit (milliers NT\\$)",
@@ -175,14 +198,10 @@ binary_vars = ["FEMALE", "MARRIED", "GRADUATE", "UNIVERSITY", "LATE_SEPT"]
 X_mean = X.mean()
 m0 = logit.predict(X_mean.to_frame().T).values[0]
 
+EDUC = ['GRADUATE', 'UNIVERSITY']  # indicatrices d'une même variable catégorielle
 for var in binary_vars:
-    X1 = X_mean.copy()
-    X0 = X_mean.copy()
-    X1[var] = 1
-    X0[var] = 0
-    p1 = logit.predict(X1.to_frame().T).values[0]
-    p0 = logit.predict(X0.to_frame().T).values[0]
-    delta = p1 - p0
+    autres = [a for a in EDUC if a != var] if var in EDUC else []
+    p1, p0, delta, _ = effet_incremental(logit, X, var, autres, at="mean")
     label = var_labels.get(var, var)
     print(f"% {label:35s}: P(Y=1|X=1) = {p1:.4f}, P(Y=1|X=0) = {p0:.4f}, Delta = {delta:+.4f}")
 
@@ -229,3 +248,24 @@ for i, var in enumerate(X_vars):
     print(f"% {var:15s}: Logit EMM = {ame_logit.margeff[i]:+.4f} (é.t. {ame_logit.margeff_se[i]:.4f}), "
           f"au point moyen = {mem_logit.margeff[i]:+.4f} | Probit EMM = {ame_probit.margeff[i]:+.4f}, "
           f"au point moyen = {mem_probit.margeff[i]:+.4f}")
+
+print("\n% Diplômes : comparaison avec la catégorie de référence (autre indicatrice à 0)")
+for var in EDUC:
+    autres = [a for a in EDUC if a != var]
+    for name, res in [("Logit", logit), ("Probit", probit)]:
+        _, _, d_mean, s_mean = effet_incremental(res, X, var, autres, at="mean")
+        _, _, d_all, s_all = effet_incremental(res, X, var, autres, at="overall")
+        print(f"% {var:15s} {name:6s}: EMM = {d_all:+.4f} (é.t. {s_all:.4f}, "
+              f"{significance(2 * norm.sf(abs(d_all / s_all)))}), "
+              f"au point moyen = {d_mean:+.4f} (é.t. {s_mean:.4f}, "
+              f"{significance(2 * norm.sf(abs(d_mean / s_mean)))})")
+
+# ── 12. Élasticités au point moyen (variables continues) ────────────────
+
+print("\n\n% ── Élasticités au point moyen ──")
+el_logit = logit.get_margeff(at="mean", method="eyex")
+el_probit = probit.get_margeff(at="mean", method="eyex")
+for i, var in enumerate(X_vars):
+    if var in quant_vars:
+        print(f"% {var:15s}: Logit = {el_logit.margeff[i]:+.4f}{significance(el_logit.pvalues[i])}, "
+              f"Probit = {el_probit.margeff[i]:+.4f}{significance(el_probit.pvalues[i])}")
