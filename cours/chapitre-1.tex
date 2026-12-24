@@ -97,12 +97,12 @@
 
 \begin{frame}{Sans constante -- Formalisation}
     \begin{itemize}
-        \item \textbf{Variable qualitative} à $p$ modalités (groupes). Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
+        \item \textbf{Variable qualitative} à $J$ modalités (groupes). Pour un échantillon de $N$ individus, on définit les ensembles d'indices :
         \[
-        G_j = \{i : \text{individu } i \text{ appartient au groupe } j\}, \quad j = 1, \ldots, p
+        G_j = \{i : \text{individu } i \text{ appartient au groupe } j\}, \quad j = 1, \ldots, J
         \]
 
-        \item Les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{p} G_j = \{1, \ldots, N\}$.\newline
+        \item Les $G_j$ forment une \textbf{partition} : non vides, disjoints deux à deux ($G_j \cap G_k = \emptyset$ pour $j \neq k$) et $\bigcup_{j=1}^{J} G_j = \{1, \ldots, N\}$.\newline
 
         \item \textbf{Indicatrices} associées :
         \[
@@ -134,15 +134,15 @@
     \begin{itemize}
         \item Le modèle linéaire s'écrit :
         \[
-        y_i = \sum_{j=1}^{p} \beta_j D_{ji} + u_i, \quad i = 1, \ldots, N
+        y_i = \sum_{j=1}^{J} \beta_j D_{ji} + u_i, \quad i = 1, \ldots, N
         \]
 
         \item Hypothèses classiques sur les perturbations :
         \[
-        \E[u_i \mid D_{1i}, \ldots, D_{pi}] = 0, \quad \E[u_i^2] = \sigma_u^2, \quad \E[u_i u_{i'}] = 0 \text{ pour } i \neq i'
+        \E[u_i \mid D_{1i}, \ldots, D_{Ji}] = 0, \quad \E[u_i^2] = \sigma_u^2, \quad \E[u_i u_{i'}] = 0 \text{ pour } i \neq i'
         \]
 
-        \item \textbf{Interprétation} : l'espérance conditionnelle dans le groupe $j$ est $\E[y_i \mid D_{1i}, \ldots, D_{pi}] = \beta_j$ pour $i \in G_j$. Les coefficients sont donc les \textbf{moyennes conditionnelles par groupe}.
+        \item \textbf{Interprétation} : l'espérance conditionnelle dans le groupe $j$ est $\E[y_i \mid D_{1i}, \ldots, D_{Ji}] = \beta_j$ pour $i \in G_j$. Les coefficients sont donc les \textbf{moyennes conditionnelles par groupe}.
     \end{itemize}
 \end{frame}
 
@@ -165,8 +165,8 @@
     \begin{itemize}
         \item Pour chaque individu $i$, on définit le vecteur ligne des indicatrices et le vecteur des paramètres :
         \[
-        D_i = (D_{1i}, D_{2i}, \ldots, D_{pi})_{1 \times p}, \qquad
-        \beta = \begin{pmatrix} \beta_1 \\ \beta_2 \\ \vdots \\ \beta_p \end{pmatrix}_{p \times 1}
+        D_i = (D_{1i}, D_{2i}, \ldots, D_{Ji})_{1 \times J}, \qquad
+        \beta = \begin{pmatrix} \beta_1 \\ \beta_2 \\ \vdots \\ \beta_J \end{pmatrix}_{J \times 1}
         \]
 
         \item Le modèle individuel s'écrit :
@@ -187,11 +187,11 @@
 
         \item \textbf{Calcul de $D_i' D_i$}, avec l'idempotence et l'exclusivité mutuelle :
         \[
-        D_i' D_i = \begin{pmatrix} D_{1i} \\ \vdots \\ D_{pi} \end{pmatrix} (D_{1i}, \ldots, D_{pi}) = \begin{pmatrix}
+        D_i' D_i = \begin{pmatrix} D_{1i} \\ \vdots \\ D_{Ji} \end{pmatrix} (D_{1i}, \ldots, D_{Ji}) = \begin{pmatrix}
             D_{1i} & 0 & \cdots & 0 \\
             0 & D_{2i} & \cdots & 0 \\
             \vdots & & \ddots & \vdots \\
-            0 & 0 & \cdots & D_{pi}
+            0 & 0 & \cdots & D_{Ji}
         \end{pmatrix}
         \]
     \end{itemize}
@@ -205,7 +205,7 @@
             N_1 & 0 & \cdots & 0 \\
             0 & N_2 & \cdots & 0 \\
             \vdots & & \ddots & \vdots \\
-            0 & 0 & \cdots & N_p
+            0 & 0 & \cdots & N_J
         \end{pmatrix}
         \]
         où $N_j = \sum_{i=1}^{N} D_{ji}$ est l'effectif du groupe $j$.
@@ -213,7 +213,7 @@
 
     \begin{alertblock}{Estimateur des MCO}
         \[
-        \hat{\beta}_j = \frac{1}{N_j} \sum_{i \in G_j} y_i = \bar{y}_j, \qquad j = 1, \ldots, p
+        \hat{\beta}_j = \frac{1}{N_j} \sum_{i \in G_j} y_i = \bar{y}_j, \qquad j = 1, \ldots, J
         \]
         L'estimateur est la moyenne arithmétique de $y$ dans chaque groupe.
     \end{alertblock}
@@ -226,11 +226,11 @@
         \sum_{i=1}^{N} D_i' y_i = \begin{pmatrix}
             \sum_{i=1}^{N} D_{1i} y_i \\
             \vdots \\
-            \sum_{i=1}^{N} D_{pi} y_i
+            \sum_{i=1}^{N} D_{Ji} y_i
         \end{pmatrix} = \begin{pmatrix}
             \sum_{i \in G_1} y_i \\
             \vdots \\
-            \sum_{i \in G_p} y_i
+            \sum_{i \in G_J} y_i
         \end{pmatrix}
         \]
 
@@ -239,15 +239,15 @@
         \hat{\beta} = \begin{pmatrix}
             1/N_1 & & 0 \\
             & \ddots & \\
-            0 & & 1/N_p
+            0 & & 1/N_J
         \end{pmatrix} \begin{pmatrix}
             \sum_{i \in G_1} y_i \\
             \vdots \\
-            \sum_{i \in G_p} y_i
+            \sum_{i \in G_J} y_i
         \end{pmatrix} = \begin{pmatrix}
             \bar{y}_1 \\
             \vdots \\
-            \bar{y}_p
+            \bar{y}_J
         \end{pmatrix}
         \]
     \end{itemize}
@@ -261,7 +261,7 @@
     \begin{itemize}
         \item Le terme constant $e = (1, \ldots, 1)'$ (vecteur de uns, de dimension $N \times 1$) est égal à la somme des vecteurs colonnes d'indicatrices :
         \[
-        e = \sum_{j=1}^{p} \bm{D}_j
+        e = \sum_{j=1}^{J} \bm{D}_j
         \]
         car tout individu appartient à exactement un groupe.\newline
 
@@ -287,13 +287,13 @@
 \begin{frame}{Avec constante -- Démonstration}
     \small
     \begin{itemize}
-        \item La prévision du modèle avec constante s'écrit $\hat{y} = c_0 e + \sum_{j \neq k} c_j \bm{D}_j$. En remplaçant $e = \sum_{j=1}^{p} \bm{D}_j$ :
+        \item La prévision du modèle avec constante s'écrit $\hat{y} = c_0 e + \sum_{j \neq k} c_j \bm{D}_j$. En remplaçant $e = \sum_{j=1}^{J} \bm{D}_j$ :
         \begin{align*}
-            \hat{y} &= c_0 \sum_{j=1}^{p} \bm{D}_j + \sum_{j \neq k} c_j \bm{D}_j \\
-            &= (c_0 + c_1) \bm{D}_1 + \cdots + c_0 \bm{D}_k + \cdots + (c_0 + c_p) \bm{D}_p
+            \hat{y} &= c_0 \sum_{j=1}^{J} \bm{D}_j + \sum_{j \neq k} c_j \bm{D}_j \\
+            &= (c_0 + c_1) \bm{D}_1 + \cdots + c_0 \bm{D}_k + \cdots + (c_0 + c_J) \bm{D}_J
         \end{align*}
 
-        \item La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{p} \beta_j \bm{D}_j$. Les deux modèles engendrent le même espace (celui des $\bm{D}_j$, puisque $e = \sum_j \bm{D}_j$) : leurs prévisions MCO coïncident.\newline
+        \item La prévision du modèle sans constante est $\hat{y} = \sum_{j=1}^{J} \beta_j \bm{D}_j$. Les deux modèles engendrent le même espace (celui des $\bm{D}_j$, puisque $e = \sum_j \bm{D}_j$) : leurs prévisions MCO coïncident.\newline
 
         \item Les $\bm{D}_j$ étant linéairement indépendants, la décomposition est unique et on identifie :
         \[
@@ -323,7 +323,7 @@
     \begin{itemize}
         \item \textbf{Test de Fisher} : sur le modèle avec terme constant, il teste l'hypothèse
         \[
-        H_0 : c_1 = c_2 = \cdots = c_{k-1} = c_{k+1} = \cdots = c_p = 0
+        H_0 : c_1 = c_2 = \cdots = c_{k-1} = c_{k+1} = \cdots = c_J = 0
         \]
         ce qui équivaut à
         \[
@@ -345,7 +345,7 @@
         \[
         y_i = X_i \gamma + D_i \beta + u_i, \qquad \E[u_i \mid X_i, D_i] = 0
         \]
-        où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times p)$.\newline
+        où $X_i$ est de dimension $(1 \times m)$, \textbf{sans constante} (sinon colinéarité parfaite avec $\sum_j D_{ji} = 1$), et $D_i$ de dimension $(1 \times J)$.\newline
 
         \item \textbf{Espérance conditionnelle} dans le groupe $j$ :
         \[
@@ -364,7 +364,7 @@
 
         \item Les résultats précédents restent valables :
         \begin{itemize}
-            \item avec une constante et $p-1$ indicatrices, le terme constant représente le coefficient de l'indicatrice retirée ;\newline
+            \item avec une constante et $J-1$ indicatrices, le terme constant représente le coefficient de l'indicatrice retirée ;\newline
             \item les autres coefficients mesurent l'écart à cette référence ;\newline
             \item ces écarts sont \textbf{contrôlés pour les autres variables} $X$.
         \end{itemize}
@@ -458,9 +458,9 @@
         \end{pmatrix}
         \]
 
-        \item \textbf{Application aux indicatrices} : avec $D_i = (D_{1i}, \ldots, D_{pi})$ vecteur $(1 \times p)$ et $X_i$ vecteur $(1 \times m)$,
+        \item \textbf{Application aux indicatrices} : avec $D_i = (D_{1i}, \ldots, D_{Ji})$ vecteur $(1 \times J)$ et $X_i$ vecteur $(1 \times m)$,
         \[
-        D_i \otimes X_i = (D_{1i} X_i, D_{2i} X_i, \ldots, D_{pi} X_i)_{1 \times pm}
+        D_i \otimes X_i = (D_{1i} X_i, D_{2i} X_i, \ldots, D_{Ji} X_i)_{1 \times Jm}
         \]
         Chaque bloc $D_{ji} X_i$ correspond aux variables $X$ \textbf{multipliées par l'indicatrice} du groupe $j$. Avec $D_i$ scalaire, $D_i \otimes X_i = D_i X_i$.
     \end{itemize}
@@ -502,11 +502,11 @@
 
 \begin{frame}{Interactions -- Cas polytomique}
     \begin{itemize}
-        \item Avec $p$ groupes ($D_i$ redevient le vecteur ligne $(1 \times p)$) et des produits croisés :
+        \item Avec $J$ groupes ($D_i$ redevient le vecteur ligne $(1 \times J)$) et des produits croisés :
         \[
-        y_i = D_i \beta + (D_i \otimes X_i) c + u_i, \qquad c = (c_1', \ldots, c_p')'
+        y_i = D_i \beta + (D_i \otimes X_i) c + u_i, \qquad c = (c_1', \ldots, c_J')'
         \]
-        où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{p} X_i D_{ji} = X_i$.\newline
+        où $c_j$ est de dimension $(m \times 1)$, et où le terme en $X$ seul est retiré car $\sum_{j=1}^{J} X_i D_{ji} = X_i$.\newline
 
         \item L'espérance conditionnelle dans le groupe $j$ et l'écart $\Delta_i$ entre les groupes $j$ et $k$ pour un individu de caractéristiques $X_i$ sont :
         \[
@@ -758,13 +758,13 @@ Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{y}_i = X_i\ha
 };
 
 % Droite MCO
-\addplot[domain=-2:6, samples=100, red, very thick] {0.1 + 0.2*x};
+\addplot[domain=-2:6, samples=100, red, very thick] {0.064 + 0.223*x};
 
 % Zone problématique < 0
-\fill[red!20, opacity=0.5] (axis cs:-2,-0.3) rectangle (axis cs:-0.5,0);
+\fill[red!20, opacity=0.5] (axis cs:-2,-0.3) rectangle (axis cs:-0.29,0);
 
 % Zone problématique > 1
-\fill[red!20, opacity=0.5] (axis cs:4.5,1) rectangle (axis cs:6,1.3);
+\fill[red!20, opacity=0.5] (axis cs:4.2,1) rectangle (axis cs:6,1.3);
 
 % Lignes de référence
 \addplot[dashed, black, thick] coordinates {(-2,0) (6,0)};
@@ -773,7 +773,7 @@ Le modèle linéaire n'impose \textbf{aucune contrainte} sur $\hat{y}_i = X_i\ha
 \node[red] at (axis cs:-1.2,-0.15) {\small $\hat{P} < 0$ !};
 \node[red] at (axis cs:5.3,1.15) {\small $\hat{P} > 1$ !};
 
-\legend{Observations, MPL : $\hat{y} = 0{,}1 + 0{,}2X$}
+\legend{Observations, MPL (MCO) : $\hat{y} = 0{,}064 + 0{,}223X$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
